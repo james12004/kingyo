@@ -1,0 +1,2587 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>撈字金魚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --night:#0d2138; --night2:#122e4d; --indigo:#1d4066; --ai:#24507e;
+    --ink:#1d2b3a; --paper:#f7f0dd; --paper2:#efe3c8; --muted:#6d7a89;
+    --shu:#c93a2e; --shu-dark:#8e2f26; --gold:#d9a441;
+    --line:#d9c9a3; --water1:#155e8a; --water2:#0b3a5e;
+  }
+  html{background:var(--night)}
+  body{
+    margin:0;color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    background-color:var(--night);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36' viewBox='0 0 72 36'%3E%3Cg fill='none' stroke='%237fa8cc' stroke-opacity='.15' stroke-width='1.6'%3E%3Ccircle cx='0' cy='36' r='34'/%3E%3Ccircle cx='72' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='0' cy='36' r='24'/%3E%3Ccircle cx='72' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='0' cy='36' r='14'/%3E%3Ccircle cx='72' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:72px 36px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit}
+  button{min-height:42px;cursor:pointer}
+  .wrap{max-width:1060px;margin:0 auto;padding:14px 14px 42px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
+  .logo{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo-fish{width:62px;height:44px;flex:none}
+  .logo-fish svg{width:100%;height:100%;display:block;overflow:visible}
+  .topbar h1{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+    font-size:clamp(28px,4.5vw,38px);font-weight:800;letter-spacing:.14em;line-height:1.1}
+  .topbar h1 .cut{color:#f0917f}
+  .topbar .tagline{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9c2da;letter-spacing:.04em}
+  .topbar .spacer{flex:1}
+  .top-btn{
+    border:1px solid rgba(217,164,65,.55);border-radius:999px;padding:0 18px;font-weight:900;font-size:14.5px;
+    background:rgba(8,22,38,.65);color:#e9eef5;
+  }
+  .top-btn[aria-pressed="true"]{background:var(--gold);color:#20344c;border-color:var(--gold)}
+  .top-btn:active{transform:translateY(2px)}
+
+  /* ---------- settings strip ---------- */
+  .settings{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px;
+    background:rgba(8,22,38,.62);border:1px solid rgba(127,168,204,.35);
+    border-radius:14px;padding:8px 14px;color:#e9eef5;
+  }
+  .settings .group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .settings .group[hidden]{display:none}
+  .settings .lbl{font-size:13px;font-weight:900;white-space:nowrap;color:#c9d9ea}
+  .settings select{
+    min-height:36px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);
+    padding:0 12px;font-size:14.5px;font-weight:800;
+  }
+  .settings select:focus{outline:3px solid var(--gold);outline-offset:1px}
+  .mode-switch{display:flex;background:rgba(0,0,0,.45);border-radius:999px;padding:3px}
+  .mode-btn{min-height:32px;border:0;border-radius:999px;background:transparent;color:#a9c2da;
+    padding:0 18px;font-weight:900;font-size:14.5px}
+  .mode-btn[aria-pressed="true"]{background:var(--shu);color:#fff}
+  .settings .note{font-size:12.5px;color:#93aec9;font-weight:500}
+  .settings select#packSelect{max-width:min(62vw,260px)}
+  .pack-details{margin-top:6px}
+  .pack-details summary{font-size:15px}
+  .pack-details .cnt{color:var(--muted);font-weight:700;font-size:13px;margin-left:6px}
+  .pack-details .word-list{max-height:320px}
+
+  /* ---------- stage : festival night ---------- */
+  .stage{
+    position:relative;height:min(68vh,640px);min-height:480px;overflow:hidden;
+    border-radius:18px;border:4px solid #081726;
+    box-shadow:0 10px 0 rgba(3,10,18,.55);
+    background:linear-gradient(180deg,#0e2742 0%,#14324f 46%,#173a5c 100%);
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  .scene{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .scene svg{width:100%;height:100%;display:block}
+  .stage.shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}88%{transform:translateX(2px)}}
+  .flash{position:absolute;inset:0;background:rgba(201,58,46,.22);opacity:0;pointer-events:none;transition:opacity .12s;z-index:12}
+  .flash.on{opacity:1}
+
+  /* ---------- the pool : wooden stall frame + deep blue water ---------- */
+  .pool-frame{
+    position:absolute;left:2.6%;right:2.6%;top:16.5%;bottom:3.6%;z-index:3;
+    border-radius:16px;padding:15px;
+    background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 118px),
+      repeating-linear-gradient(0deg,#8a5a33 0 13px,#7c4f27 13px 26px);
+    box-shadow:inset 0 2px 0 rgba(255,220,170,.35), inset 0 -3px 0 rgba(0,0,0,.35),
+      0 8px 14px rgba(3,10,18,.45);
+  }
+  .pool{
+    position:relative;width:100%;height:100%;overflow:hidden;border-radius:9px;
+    background:
+      radial-gradient(ellipse 62% 34% at 24% 12%,rgba(140,205,240,.34),transparent 70%),
+      radial-gradient(ellipse 50% 30% at 82% 22%,rgba(140,205,240,.22),transparent 70%),
+      linear-gradient(180deg,var(--water1) 0%,#0f4c74 46%,var(--water2) 100%);
+    box-shadow:inset 0 0 0 3px rgba(4,26,44,.55), inset 0 14px 26px rgba(210,240,255,.16),
+      inset 0 -26px 34px rgba(2,18,34,.5);
+  }
+  .pool::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+    background:linear-gradient(180deg,rgba(190,230,255,.14),transparent 26%,transparent 82%,rgba(2,18,34,.22))}
+  .water-deco{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .water-deco .ring{
+    position:absolute;border:2px solid rgba(190,230,255,.4);border-radius:50%;
+    animation:ringGrow 5.5s ease-out infinite;
+  }
+  @keyframes ringGrow{
+    0%{transform:scale(.25);opacity:.75}
+    70%{opacity:.28}
+    100%{transform:scale(1.5);opacity:0}
+  }
+  .water-deco .bubble{
+    position:absolute;bottom:-16px;border-radius:50%;
+    border:1.5px solid rgba(205,238,255,.65);background:rgba(205,238,255,.14);
+    animation:bubbleUp linear infinite;
+  }
+  @keyframes bubbleUp{
+    0%{transform:translate(0,0)}
+    50%{transform:translate(7px,-260px)}
+    100%{transform:translate(-4px,-540px)}
+  }
+  .water-deco .weed{position:absolute;bottom:-6px;opacity:.55}
+
+  /* in-stage HUD */
+  .stage-hud{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;
+    padding:12px 16px;pointer-events:none}
+  .score-box{color:#f7f0dd;background:rgba(8,22,38,.58);border-radius:14px;padding:5px 16px 7px}
+  .score-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:46px;line-height:.95;
+    text-shadow:0 3px 0 rgba(4,14,24,.65);font-variant-numeric:tabular-nums}
+  .combo-line{font-weight:900;font-size:16px;color:var(--gold);text-shadow:0 2px 0 rgba(4,14,24,.65);min-height:22px}
+  .level-line{font-weight:800;font-size:13px;color:#c9d9ea;text-shadow:0 1px 0 rgba(4,14,24,.6)}
+  .stage-hud .spacer{flex:1}
+  .strikes{display:flex;gap:6px;background:rgba(8,22,38,.58);border-radius:14px;padding:8px 14px}
+  .strike{
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:32px;line-height:1;
+    color:rgba(247,240,221,.3);text-shadow:0 2px 0 rgba(4,14,24,.5);
+  }
+  .strike.lost{color:#e04a3a;text-shadow:0 2px 0 rgba(4,14,24,.6);animation:strikePop .35s ease}
+  @keyframes strikePop{0%{transform:scale(1.9) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
+
+  /* ---------- goldfish + word tag ---------- */
+  .target-wrap{position:absolute;left:0;top:0;width:172px;margin-left:-86px;text-align:center;
+    will-change:transform;z-index:4;pointer-events:none}
+  .tag{
+    display:inline-block;position:relative;z-index:2;
+    padding:7px 20px 6px;border-radius:12px;
+    background:#fffdf4;
+    box-shadow:inset 0 0 0 2px #e3d3ac, 0 4px 6px rgba(3,20,36,.4);
+    transition:transform .1s, box-shadow .1s, background .1s;
+  }
+  .tag::before{
+    content:"";position:absolute;top:-7px;left:50%;width:11px;height:11px;margin-left:-5.5px;
+    border-radius:50%;background:#fffdf4;box-shadow:inset 0 0 0 2.5px #c93a2e;
+  }
+  .tag::after{
+    content:"";position:absolute;left:50%;top:100%;width:2px;height:15px;margin-left:-1px;
+    background:repeating-linear-gradient(0deg,rgba(247,240,221,.95) 0 4px,transparent 4px 7px);
+  }
+  .tag .kana{font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:700;
+    font-size:15px;color:#a83226;line-height:1.35;letter-spacing:.06em;word-break:break-all}
+  .target-wrap.hide-kana .kana{display:none}
+  .tag .word{font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:800;
+    font-size:29px;line-height:1.2;color:var(--ink);word-break:break-all}
+  .target-wrap.long .word{font-size:21px}
+  .target-wrap.targeted .tag{
+    background:#fdf3cf;
+    box-shadow:inset 0 0 0 2.5px var(--gold), 0 0 0 4px rgba(217,164,65,.45), 0 5px 8px rgba(3,20,36,.45);
+    transform:scale(1.09);
+  }
+  .target-wrap.danger .tag{
+    background:#fbe3d8;
+    box-shadow:inset 0 0 0 2.5px #e08a6d, 0 4px 6px rgba(3,20,36,.4);
+    animation:pulse .42s ease-in-out infinite alternate;
+  }
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .fish{width:132px;height:92px;margin:13px auto 0;will-change:transform;
+    filter:drop-shadow(0 9px 7px rgba(2,20,38,.45))}
+  .fish svg{width:100%;height:100%;display:block;overflow:visible}
+  .fish .tail{transform-box:fill-box;transform-origin:88% 50%;
+    animation:tailWag .62s ease-in-out infinite alternate}
+  .fish .fin{transform-box:fill-box;transform-origin:20% 15%;
+    animation:finFlutter .5s ease-in-out infinite alternate}
+  @keyframes tailWag{from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}
+  @keyframes finFlutter{from{transform:rotate(-7deg)}to{transform:rotate(13deg)}}
+  .fish-shadow{
+    width:104px;height:17px;margin:-13px auto 0;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(2,22,40,.5),transparent 70%);
+  }
+
+  /* paper net (poi), splash, pops */
+  .poi{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;z-index:8;
+    pointer-events:none;filter:drop-shadow(0 8px 8px rgba(2,20,38,.4))}
+  .poi svg{width:100%;height:100%;display:block;overflow:visible}
+  .splash-drop{position:absolute;border-radius:50%;z-index:7;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#a8d8f2 70%)}
+  .splash-ring{position:absolute;border:3px solid rgba(210,240,255,.85);border-radius:50%;
+    z-index:7;pointer-events:none}
+  .meaning-pop{
+    position:absolute;transform:translate(-50%,0);pointer-events:none;z-index:11;white-space:nowrap;
+    background:#0f2740;color:var(--paper);border:1px solid rgba(217,164,65,.7);
+    border-radius:999px;padding:5px 18px;
+    font-weight:900;font-size:18px;box-shadow:0 4px 0 rgba(3,10,18,.5);
+  }
+  .score-pop{
+    position:absolute;transform:translate(-50%,0);pointer-events:none;z-index:11;white-space:nowrap;
+    font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:27px;color:#fff;
+    text-shadow:0 3px 0 rgba(4,14,24,.6);
+  }
+  .score-pop.combo{color:var(--gold);font-size:34px}
+
+  /* bowl of caught fish, bottom-right corner of the pool */
+  .bowl{position:absolute;right:12px;bottom:10px;width:132px;height:104px;z-index:5;pointer-events:none}
+  .bowl svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+  .bowl-fish{position:absolute;inset:0;overflow:hidden;border-radius:0 0 66px 66px}
+  .bowl-fish .mini{position:absolute;width:40px;height:28px}
+  .bowl-fish .mini svg{position:static;width:100%;height:100%}
+  .bowl-count{
+    position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;
+    background:rgba(8,22,38,.72);color:#f2ead6;border-radius:999px;padding:2px 12px;
+    font-size:12.5px;font-weight:900;
+  }
+
+  /* ---------- overlays : wooden signboard ---------- */
+  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:safe center;justify-content:center;
+    background:rgba(5,16,28,.58);padding:18px;overflow:auto}
+  .overlay[hidden]{display:none}
+  .card{
+    position:relative;max-width:600px;width:100%;background:var(--paper);border-radius:14px;
+    padding:34px 32px 24px;
+    box-shadow:inset 0 0 0 2px var(--line), 0 12px 0 rgba(3,10,18,.5);
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:11px;border-radius:14px 14px 0 0;
+    background:repeating-linear-gradient(45deg,#d8c49a 0 9px,#bfa678 9px 18px);
+  }
+  .card h1{margin:0 0 8px;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+    font-size:clamp(32px,6vw,46px);font-weight:800;line-height:1.15;letter-spacing:.05em}
+  .card p{color:#46586a;line-height:1.8;margin:8px 0;font-size:15.5px}
+  .card.demo-card{max-width:760px}
+  .demo-row{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start;margin-top:6px}
+  .demo-stage{position:relative;height:332px;overflow:hidden;border-radius:14px;
+    border:3px solid #081726;
+    background:linear-gradient(180deg,#0e2742 0%,#14324f 30%,#0f4c74 31%,#0b3a5e 100%)}
+  .demo-pool{
+    position:absolute;left:12px;right:12px;top:64px;bottom:12px;overflow:hidden;border-radius:10px;
+    background:
+      radial-gradient(ellipse 60% 36% at 26% 10%,rgba(140,205,240,.32),transparent 70%),
+      linear-gradient(180deg,var(--water1),var(--water2));
+    box-shadow:inset 0 0 0 3px rgba(4,26,44,.55), 0 0 0 9px #7c4f27, 0 0 0 11px #5d3a1a;
+  }
+  .demo-layer{position:absolute;inset:0;z-index:3}
+  .demo-stage .target-wrap{width:148px;margin-left:-74px}
+  .demo-stage .fish{width:112px;height:79px}
+  .demo-stage .tag{padding:6px 16px 5px}
+  .demo-stage .tag .word{font-size:24px}
+  .demo-stage .tag .kana{font-size:13.5px}
+  .demo-caption{position:absolute;top:12px;left:14px;right:104px;z-index:5;
+    color:#f2ead6;font-weight:900;font-size:15.5px;line-height:1.5;
+    text-shadow:0 2px 0 rgba(4,14,24,.6)}
+  .demo-strikes{position:absolute;top:8px;right:12px;z-index:5;display:flex;gap:5px}
+  .demo-strikes span{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:26px;line-height:1;
+    color:rgba(247,240,221,.28)}
+  .demo-strikes span.lost{color:#e04a3a;animation:strikePop .35s ease}
+  .demo-type{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;
+    min-width:190px;height:46px;border-radius:999px;background:#fffdf6;
+    border:3px solid #c9d4e2;display:flex;align-items:center;justify-content:center;gap:2px;
+    font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:800;font-size:22px;color:var(--ink);
+    box-shadow:0 4px 8px rgba(3,20,36,.4)}
+  .demo-type .ph{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:13.5px;color:#93a3b5}
+  .demo-caret{width:2px;height:24px;background:var(--shu);animation:micpulse 1s steps(2,end) infinite}
+  .demo-enter{margin-left:10px;padding:2px 10px;border-radius:8px;background:var(--shu);color:#fff;
+    font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:13px;box-shadow:0 3px 0 #7e241a}
+  .demo-enter[hidden]{display:none}
+  .demo-enter.pressed{transform:translateY(3px);box-shadow:0 0 0 #7e241a}
+  .demo-side p{margin:0 0 14px;font-size:16.5px;line-height:1.65;color:var(--ink);font-weight:700}
+  .demo-side p.note{font-size:13px;font-weight:500;color:var(--muted);line-height:1.7}
+  .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .btn{
+    border:0;border-radius:999px;padding:4px 28px;font-weight:900;font-size:17px;
+    background:var(--paper2);color:var(--ink);box-shadow:0 5px 0 #c4b28a;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c4b28a}
+  .btn-primary{background:var(--ai);color:#fff;box-shadow:0 5px 0 #122e4d}
+  .btn-primary:active{box-shadow:0 1px 0 #122e4d}
+  .btn-red{background:var(--shu);color:#fff;box-shadow:0 5px 0 #7e241a}
+  .btn-red:active{box-shadow:0 1px 0 #7e241a}
+  .final-score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:66px;color:var(--shu);line-height:1.05}
+  .review{margin:12px 0 0;max-width:470px}
+  .review h3{margin:0 0 6px;font-size:15px;color:var(--shu)}
+  .review ul{margin:0;padding:0;list-style:none}
+  .review li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;
+    border-bottom:2px dotted var(--line);padding:6px 2px}
+  .review .w{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px}
+  .review .k{font-family:"M PLUS Rounded 1c",sans-serif;color:#a83226;font-weight:700}
+  .review .m{color:var(--muted);margin-left:auto;font-weight:700}
+
+  /* ---------- control bar ---------- */
+  .control-bar{
+    margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+    background:var(--paper);border-radius:16px;padding:12px 16px;
+    box-shadow:inset 0 0 0 2px var(--line), 0 6px 0 rgba(3,10,18,.5);
+  }
+  .mic-box{display:flex;align-items:center;gap:8px}
+  .mic-dot{width:13px;height:13px;border-radius:50%;background:#c4b28a;flex:none}
+  .mic-dot.live{background:var(--shu);animation:micpulse 1.1s steps(2,end) infinite}
+  @keyframes micpulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .mic-dot.waiting{background:var(--gold);animation:micpulse .8s steps(2,end) infinite}
+  .mic-dot.blocked{background:#7e241a}
+  .mic-status{font-size:14px;font-weight:900;color:var(--muted);white-space:nowrap}
+  .mic-status.listening{color:#2e7d46}
+  .mic-status.waiting{color:#a9761a}
+  .mic-status.blocked{color:#7e241a}
+  .heard{flex:1 1 170px;min-width:0;font-size:15px;line-height:1.6;color:#46586a}
+  .heard .jp-heard{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--ink);font-size:21px}
+  .heard .placeholder{color:var(--muted)}
+  .type-form{display:flex;gap:10px;flex:2 1 300px;min-width:0}
+  .type-form input{
+    flex:1;min-width:0;min-height:56px;border-radius:999px;border:3px solid #c9d4e2;
+    background:#fffdf6;color:var(--ink);padding:0 20px;font-size:23px;font-weight:700;
+    font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;caret-color:var(--shu);
+  }
+  .type-form input::placeholder{font-family:"Noto Sans TC",sans-serif;font-size:15px;font-weight:500;color:#93a3b5}
+  .type-form input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--ai)}
+  .type-form button{
+    border:0;border-radius:999px;padding:0 28px;font-weight:900;font-size:17px;
+    color:#fff;background:var(--shu);box-shadow:0 5px 0 #7e241a;
+  }
+  .type-form button:active{transform:translateY(4px);box-shadow:0 1px 0 #7e241a}
+  .msg{width:100%;color:#8e2f26;font-size:14px;font-weight:700;line-height:1.65}
+  .msg:empty{display:none}
+
+  /* ---------- word manager ---------- */
+  .manager{margin-top:26px;display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
+  @media (max-width:760px){.manager{grid-template-columns:1fr}}
+  .panel{background:var(--paper);border-radius:16px;padding:22px;
+    box-shadow:inset 0 0 0 2px var(--line), 0 6px 0 rgba(3,10,18,.5)}
+  .panel h2{margin:0 0 10px;padding-bottom:8px;font-size:20px;font-weight:800;
+    font-family:"Shippori Mincho B1","Noto Serif TC",serif;letter-spacing:.08em;color:var(--night2);
+    border-bottom:2px solid var(--line)}
+  .panel .sub{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 14px}
+  .field{display:grid;gap:4px;margin-bottom:12px}
+  .field label{font-size:13px;font-weight:900;color:#46586a}
+  .field input,.field select{
+    min-height:46px;border-radius:12px;border:2px solid #c9d4e2;background:#fffdf6;color:var(--ink);
+    padding:0 13px;font-size:16px;width:100%;
+  }
+  .field input:focus,.field select:focus{outline:3px solid var(--gold);outline-offset:1px}
+  .jp-input{font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:700}
+  .add-btn{width:100%;border:0;border-radius:999px;font-weight:900;font-size:16px;
+    color:#fff;background:var(--ai);box-shadow:0 5px 0 #122e4d;padding:4px 0}
+  .add-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #122e4d}
+  .pack-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .pack-row button{flex:1;min-width:130px;border:0;border-radius:999px;background:var(--paper2);
+    color:var(--ink);font-weight:900;box-shadow:0 4px 0 #c4b28a;padding:0 10px}
+  .pack-row button:active{transform:translateY(3px);box-shadow:0 1px 0 #c4b28a}
+  .word-list{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+  .word-list li{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    border-bottom:2px dotted var(--line);padding:7px 2px}
+  .word-list .w{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:19px;min-width:74px}
+  .word-list .k{font-family:"M PLUS Rounded 1c",sans-serif;color:#a83226;font-weight:700;font-size:15px}
+  .word-list .m{color:var(--muted);font-size:14px;font-weight:700}
+  .word-list .del{margin-left:auto;min-height:32px;min-width:52px;border-radius:999px;align-self:center;
+    border:2px solid #e0aca4;background:#fffdf6;color:#8e2f26;font-weight:900;font-size:13px}
+  .word-list .del:hover{background:#fbe7e2}
+  .empty{color:var(--muted);line-height:1.8;font-size:15px}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-weight:900;color:var(--ai);min-height:36px;display:flex;align-items:center}
+
+  /* ---------- proficiency + mistake book ---------- */
+  .panel-wide{grid-column:1/-1}
+  .mastery{
+    display:inline-flex;align-items:center;gap:5px;align-self:center;white-space:nowrap;
+    border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;
+    background:#e4edf6;color:var(--ai);box-shadow:inset 0 0 0 1.5px #b9cddd;
+  }
+  .mastery .dots{letter-spacing:1.5px;font-size:9px}
+  .mastery.new{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .mastery.good{background:#fdf3cf;color:#8a6414;box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .mastery.weak{background:#fbe7e2;color:#8e2f26;box-shadow:inset 0 0 0 1.5px #e0aca4}
+  .stat-count{color:var(--muted);font-size:12.5px;font-weight:700;align-self:center;white-space:nowrap}
+  .review .meta{color:var(--muted);font-size:13px;font-weight:700;width:100%}
+  .prof-summary{display:flex;flex-wrap:wrap;gap:12px 34px;margin:4px 0 16px}
+  .prof-stat{display:flex;align-items:baseline;gap:8px}
+  .prof-stat strong{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;
+    font-size:34px;line-height:1;color:var(--ai);font-variant-numeric:tabular-nums}
+  .prof-stat.weak strong{color:var(--shu)}
+  .prof-stat span{font-size:13.5px;font-weight:900;color:#46586a}
+  .level-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px;margin-bottom:6px}
+  .level-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-items:center}
+  .level-row .lv{font-weight:900;color:var(--night2);font-size:15px}
+  .level-row .bar{height:14px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;display:flex}
+  .level-row .seg-mastered{background:var(--gold);height:100%}
+  .level-row .seg-practiced{background:#7fa8cc;height:100%}
+  .level-row .lv-meta{grid-column:2;color:var(--muted);font-size:12.5px;font-weight:700}
+  .prof-legend{color:var(--muted);font-size:12.5px;font-weight:700;margin:8px 0 0;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .prof-legend .swatch{width:14px;height:10px;border-radius:3px;display:inline-block}
+  .prof-legend .swatch.mastered{background:var(--gold)}
+  .prof-legend .swatch.practiced{background:#7fa8cc;margin-left:10px}
+  .prof-subhead{margin:20px 0 6px;font-size:17px;font-weight:800;color:var(--shu);
+    font-family:"Shippori Mincho B1","Noto Serif TC",serif;letter-spacing:.08em}
+  .mistake-list{list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:1fr 1fr;gap:0 34px}
+  .mistake-list li{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    border-bottom:2px dotted var(--line);padding:7px 2px}
+  .mistake-list .w{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:19px}
+  .mistake-list .k{font-family:"M PLUS Rounded 1c",sans-serif;color:#a83226;font-weight:700;font-size:15px}
+  .mistake-list .m{color:var(--muted);font-size:14px;font-weight:700}
+  .mistake-list .meta{color:var(--muted);font-size:12.5px;font-weight:700;width:100%}
+  .mistake-list .empty-row{border-bottom:0}
+  .ok-btn{margin-left:auto;min-height:32px;border-radius:999px;align-self:center;
+    border:2px solid #b9cddd;background:#fffdf6;color:var(--ai);font-weight:900;font-size:13px;padding:0 14px}
+  .ok-btn:hover{background:#e4edf6}
+  .prof-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+  .prof-actions .spacer{flex:1}
+  .clear-btn{border:0;background:transparent;color:var(--muted);font-weight:900;
+    font-size:13.5px;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+  .clear-btn.armed{color:#8e2f26}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .btn[disabled]:active{transform:none}
+  @media (max-width:760px){
+    .level-bars,.mistake-list{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:10px 8px 36px}
+    .topbar .tagline{display:none}
+    .logo-fish{width:50px;height:36px}
+    .stage{height:60vh;min-height:450px;border-radius:14px}
+    .pool-frame{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
+    .score-num{font-size:36px}
+    .strike{font-size:26px}
+    .target-wrap{width:140px;margin-left:-70px}
+    .fish{width:106px;height:75px}
+    .tag{padding:6px 14px 5px}
+    .tag .word{font-size:24px}
+    .tag .kana{font-size:13px}
+    .bowl{width:96px;height:78px;right:7px;bottom:8px}
+    .poi{width:118px;height:118px;margin:-59px 0 0 -59px}
+    .overlay{padding:12px}
+    .card{padding:26px 18px 16px;max-height:100%;overflow:auto;border-radius:12px}
+    .card h1{font-size:31px}
+    .card p{font-size:14px;line-height:1.7}
+    .demo-row{grid-template-columns:1fr;gap:10px}
+    .demo-stage{height:252px}
+    .demo-caption{font-size:14px;right:86px}
+    .demo-strikes span{font-size:22px}
+    .demo-pool{top:56px}
+    .demo-stage .target-wrap{width:122px;margin-left:-61px}
+    .demo-stage .fish{width:90px;height:64px}
+    .card.demo-card{padding:20px 16px 12px}
+    .card.demo-card .btn-row{margin-top:9px;position:sticky;bottom:-12px;
+      background:var(--paper);padding:10px 0 12px}
+    .demo-type{height:40px;min-width:168px;font-size:19px;bottom:16px}
+    .demo-stage .tag .word{font-size:21px}
+    .demo-side p{margin-bottom:5px;font-size:14.5px;line-height:1.55}
+    .demo-side p.note{font-size:12px;line-height:1.55}
+    .card.demo-card h1{font-size:26px;margin-bottom:2px}
+    .btn-row{margin-top:12px;gap:9px}
+    .btn{font-size:15px;padding:2px 18px}
+    .final-score{font-size:46px}
+    .review ul{max-height:150px;overflow:auto}
+    .type-form{order:-1;flex:1 1 100%;width:100%}
+    .type-form button{padding:0 18px;flex:none}
+    .type-form input{min-height:52px;font-size:20px}
+    .heard{flex-basis:100%}
+    .settings .note{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mic-dot.live,.mic-dot.waiting,.target-wrap.danger .tag,
+    .fish .tail,.fish .fin,.water-deco .ring,.water-deco .bubble{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-fish" id="logoFish" aria-hidden="true"></span>
+      <div>
+        <h1>撈字<span class="cut">金魚</span></h1>
+        <p class="tagline">唸出讀音，把金魚撈起來</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="top-btn" id="howBtn">怎麼玩</button>
+    <button class="top-btn" id="mistakeTopBtn">錯字本 · 0</button>
+    <button class="top-btn" id="kanaToggle" aria-pressed="true" title="顯示或隱藏假名讀音">假名讀音：開</button>
+    <button class="top-btn" id="pauseBtn" hidden>暫停</button>
+  </header>
+
+  <div class="settings" aria-label="單字等級、速度與輸入方式設定">
+    <label class="group"><span class="lbl">單字等級</span>
+      <select id="packSelect" aria-label="選擇單字等級"></select>
+    </label>
+    <div class="group" id="modeGroup" hidden>
+      <span class="lbl">輸入方式</span>
+      <div class="mode-switch" role="group" aria-label="切換輸入方式">
+        <button type="button" class="mode-btn" id="modeMicBtn" aria-pressed="false">講話</button>
+        <button type="button" class="mode-btn" id="modeTypeBtn" aria-pressed="false">打字</button>
+      </div>
+    </div>
+    <label class="group"><span class="lbl">講話速度</span>
+      <select id="micSpeedSelect" aria-label="講話模式速度">
+        <option value="slow">慢一點</option>
+        <option value="standard">標準</option>
+        <option value="fast">快一點</option>
+      </select>
+    </label>
+    <label class="group"><span class="lbl">打字速度</span>
+      <select id="typeSpeedSelect" aria-label="打字模式速度">
+        <option value="slow">慢一點</option>
+        <option value="standard">標準</option>
+        <option value="fast">快一點</option>
+      </select>
+    </label>
+    <span class="note">打字比較慢，兩邊分開調。</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMin slice">
+        <!-- stars -->
+        <g fill="#eaf2fb">
+          <circle cx="60" cy="44" r="2" opacity=".8"/><circle cx="170" cy="86" r="1.5" opacity=".5"/>
+          <circle cx="300" cy="34" r="2" opacity=".85"/><circle cx="430" cy="66" r="1.4" opacity=".45"/>
+          <circle cx="560" cy="30" r="1.9" opacity=".75"/><circle cx="690" cy="58" r="1.5" opacity=".5"/>
+          <circle cx="800" cy="36" r="1.8" opacity=".7"/><circle cx="940" cy="70" r="1.5" opacity=".5"/>
+        </g>
+        <!-- moon -->
+        <circle cx="918" cy="58" r="34" fill="#f6ead0" opacity=".14"/>
+        <circle cx="918" cy="58" r="24" fill="#f6ead0"/>
+        <circle cx="909" cy="51" r="4.5" fill="#e7d8b8"/>
+        <circle cx="927" cy="64" r="3.5" fill="#e7d8b8"/>
+        <!-- distant torii + shrine roof, just a silhouette -->
+        <g opacity=".8">
+          <path d="M252 52 Q318 43 384 52 L384 61 Q318 53 252 61Z" fill="#0a1c30"/>
+          <rect x="272" y="68" width="92" height="7" fill="#0a1c30"/>
+          <rect x="280" y="56" width="11" height="52" rx="2" fill="#0a1c30"/>
+          <rect x="345" y="56" width="11" height="52" rx="2" fill="#0a1c30"/>
+          <rect x="313" y="59" width="10" height="14" fill="#0a1c30"/>
+        </g>
+        <!-- string of paper lanterns over the stall -->
+        <path d="M-10 6 Q250 74 500 44 Q750 14 1010 62" fill="none" stroke="#081726" stroke-width="3"/>
+        <g id="lanterns"></g>
+      </svg>
+    </div>
+
+    <div class="pool-frame">
+      <div class="pool" id="pool">
+        <div class="water-deco" aria-hidden="true">
+          <span class="ring" style="left:12%;top:22%;width:74px;height:26px;animation-delay:-1s"></span>
+          <span class="ring" style="left:56%;top:14%;width:92px;height:32px;animation-delay:-3.2s"></span>
+          <span class="ring" style="left:78%;top:58%;width:66px;height:24px;animation-delay:-4.4s"></span>
+          <span class="ring" style="left:30%;top:72%;width:84px;height:30px;animation-delay:-2.1s"></span>
+          <span class="bubble" style="left:9%;width:9px;height:9px;animation-duration:9s;animation-delay:-2s"></span>
+          <span class="bubble" style="left:22%;width:6px;height:6px;animation-duration:7s;animation-delay:-5s"></span>
+          <span class="bubble" style="left:47%;width:8px;height:8px;animation-duration:10s;animation-delay:-7s"></span>
+          <span class="bubble" style="left:66%;width:6px;height:6px;animation-duration:8s;animation-delay:-3s"></span>
+          <span class="bubble" style="left:88%;width:10px;height:10px;animation-duration:11s;animation-delay:-6s"></span>
+          <svg class="weed" style="left:4%" width="54" height="86" viewBox="0 0 54 86">
+            <path d="M14 86 Q6 52 16 22 Q22 48 20 86Z" fill="#1d6b52"/>
+            <path d="M30 86 Q36 46 26 10 Q40 40 38 86Z" fill="#25795c"/>
+            <path d="M44 86 Q40 58 48 34 Q52 60 50 86Z" fill="#1d6b52"/>
+          </svg>
+          <svg class="weed" style="right:16%" width="44" height="68" viewBox="0 0 44 68">
+            <path d="M12 68 Q6 40 14 16 Q19 38 17 68Z" fill="#1d6b52"/>
+            <path d="M28 68 Q33 36 24 8 Q36 32 34 68Z" fill="#25795c"/>
+          </svg>
+        </div>
+        <div class="bowl" id="bowl" aria-hidden="true">
+          <div class="bowl-fish" id="bowlFish"></div>
+          <svg viewBox="0 0 132 104">
+            <path d="M10 26 Q16 88 66 96 Q116 88 122 26" fill="rgba(170,220,245,.20)"
+              stroke="rgba(215,242,255,.85)" stroke-width="3.5"/>
+            <ellipse cx="66" cy="26" rx="56" ry="11" fill="rgba(120,195,235,.5)"
+              stroke="rgba(215,242,255,.9)" stroke-width="3.5"/>
+            <path d="M26 44 Q30 72 48 84" fill="none" stroke="rgba(255,255,255,.55)"
+              stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="bowl-count" id="bowlCount">撈到 0 條</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-hud" aria-label="遊戲狀態">
+      <div class="score-box">
+        <div class="score-num" id="hudScore">0</div>
+        <div class="combo-line" id="hudCombo"></div>
+        <div class="level-line" id="hudLevel">N5</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="strikes" id="strikes" aria-label="失誤標記">
+        <span class="strike">✕</span><span class="strike">✕</span><span class="strike">✕</span>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="card demo-card">
+        <h1>怎麼玩</h1>
+        <div class="demo-row">
+          <div class="demo-stage" id="demoStage" aria-label="玩法示範動畫">
+            <div class="demo-caption" id="demoCaption"></div>
+            <div class="demo-strikes" id="demoStrikes" aria-hidden="true"><span>✕</span><span>✕</span><span>✕</span></div>
+            <div class="demo-pool" id="demoPool"><div class="demo-layer" id="demoLayer"></div></div>
+            <div class="demo-type" aria-hidden="true"><span id="demoTypeText"></span><span class="demo-caret"></span><span class="demo-enter" id="demoEnter" hidden>Enter ↵</span></div>
+          </div>
+          <div class="demo-side">
+            <p>金魚帶著單字游過去。</p>
+            <p>唸出讀音，或把讀音打完按 Enter，就撈起來了。</p>
+            <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
+            <p class="note">單字照 JLPT 分級，上面可以換。游走的字進錯字本，連對兩次畢業。</p>
+            <p class="note" id="micSupportNote">講話要用 Chrome 或 Edge。在這裡麥克風可能被擋住，被擋就先打字，一樣能玩。</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startTypeBtn">打字開始</button>
+          <button class="btn btn-red" id="startMicBtn">講話開始</button>
+          <button class="btn" id="startMistakeBtn" hidden>練錯字本</button>
+          <button class="btn" id="demoResumeBtn" hidden>回去繼續</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <div class="card">
+        <h1>結束了</h1>
+        <div class="final-score" id="finalScore">0</div>
+        <p id="finalStats"></p>
+        <div class="review" id="reviewBox"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="againBtn">再來一局</button>
+          <button class="btn btn-red" id="reviewMistakeBtn" hidden>練錯字本</button>
+          <button class="btn" id="backBtn">回開始畫面</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="card">
+        <h1>暫停中</h1>
+        <p>休息一下，魚不會跑。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="resumeBtn">繼續</button>
+          <button class="btn" id="quitBtn">結束這局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <div class="mic-box">
+      <div class="mic-dot" id="micDot" aria-hidden="true"></div>
+      <span class="mic-status" id="micStatus" role="status">麥克風：未啟動</span>
+    </div>
+    <div class="heard" id="heardBox"><span class="placeholder">還沒開始。按上面的按鈕就能玩。</span></div>
+    <form class="type-form" id="typeForm">
+      <input id="typeInput" type="text" placeholder="打讀音，打完按 Enter 撈" autocomplete="off" enterkeyhint="send" aria-label="打字輸入讀音">
+      <button type="submit">撈！</button>
+    </form>
+    <div class="msg" id="msgBox" role="status"></div>
+  </div>
+
+  <div class="manager">
+    <section class="panel" aria-labelledby="addTitle">
+      <h2 id="addTitle">加單字</h2>
+      <p class="sub">最近學到什麼就加什麼，金魚會帶著它游過去。存在這台裝置，下次打開還在。</p>
+      <form id="addForm">
+        <div class="field">
+          <label for="fWord">日文</label>
+          <input id="fWord" class="jp-input" type="text" placeholder="例：林檎、コーヒー、ありがとう" required>
+        </div>
+        <div class="field">
+          <label for="fKana">讀音</label>
+          <input id="fKana" class="jp-input" type="text" placeholder="例：りんご" required>
+        </div>
+        <div class="field">
+          <label for="fMeaning">中文意思</label>
+          <input id="fMeaning" type="text" placeholder="例：蘋果" required>
+        </div>
+        <button class="add-btn" type="submit">加進去</button>
+      </form>
+      <div class="pack-row">
+        <button type="button" id="exportBtn">匯出單字包</button>
+        <button type="button" id="importBtn">匯入單字包</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="sub" style="margin:12px 0 0">匯出的檔案傳給朋友，他匯入就能用你的單字玩。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <h2 id="listTitle">單字庫</h2>
+      <div class="field">
+        <label for="sourceSelect">用哪些單字</label>
+        <select id="sourceSelect"></select>
+      </div>
+      <p class="sub">照 JLPT 等級分：N5、N4、N3、N2、N1。學到哪就練哪一級。</p>
+      <p class="sub" id="wordCount"></p>
+      <ul class="word-list" id="myWordList"></ul>
+      <div id="builtinList"></div>
+    </section>
+
+    <section class="panel panel-wide" id="profPanel" aria-labelledby="profTitle">
+      <h2 id="profTitle">熟練度與錯字本</h2>
+      <p class="sub">答對和游走都會記下來。游走的字進錯字本，之後會多出現；連續答對兩次，就從錯字本畢業。快游出去才撈到的，也會多出現一點。</p>
+      <div class="prof-summary" id="profSummary"></div>
+      <div class="level-bars" id="levelBars"></div>
+      <p class="prof-legend">
+        <span class="swatch mastered"></span>熟了
+        <span class="swatch practiced"></span>練過
+        <span>熟練度照連續答對算，游走會掉下來。</span>
+      </p>
+      <h3 class="prof-subhead">錯字本</h3>
+      <ul class="mistake-list" id="mistakeList"></ul>
+      <div class="prof-actions">
+        <button class="btn btn-primary" id="mistakeTypeBtn">用打字練錯字本</button>
+        <button class="btn btn-red" id="mistakeMicBtn">用講話練錯字本</button>
+        <div class="spacer"></div>
+        <button class="clear-btn" id="clearStatsBtn" type="button">清除熟練度記錄</button>
+      </div>
+    </section>
+  </div>
+
+</div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Data (storage keys kept from earlier versions) ---------------- */
+  /* Preset vocabulary, graded by JLPT level only: N5, N4, N3, N2, N1.
+     Common words for each level, picked for speaking practice. */
+  var PACKS = [
+    { id:"n5", label:"N5", words:[
+      ["私","わたし","我"],["あなた","あなた","你"],["先生","せんせい","老師"],["学生","がくせい","學生"],
+      ["会社員","かいしゃいん","公司職員"],["銀行員","ぎんこういん","銀行員"],["医者","いしゃ","醫生"],["ありがとう","ありがとう","謝謝"],
+      ["友達","ともだち","朋友"],["家族","かぞく","家人"],["本","ほん","書"],["辞書","じしょ","辭典"],
+      ["雑誌","ざっし","雜誌"],["新聞","しんぶん","報紙"],["ノート","のーと","筆記本"],["鉛筆","えんぴつ","鉛筆"],
+      ["鞄","かばん","包包"],["時計","とけい","時鐘／手錶"],["傘","かさ","雨傘"],["鍵","かぎ","鑰匙"],
+      ["部屋","へや","房間"],["教室","きょうしつ","教室"],["食堂","しょくどう","食堂"],["ホテル","ほてる","飯店"],
+      ["こんにちは","こんにちは","你好"],["受付","うけつけ","櫃台"],["階段","かいだん","樓梯"],["電車","でんしゃ","電車"],
+      ["車","くるま","車"],["自転車","じてんしゃ","腳踏車"],["学校","がっこう","學校"],["銀行","ぎんこう","銀行"],
+      ["郵便局","ゆうびんきょく","郵局"],["図書館","としょかん","圖書館"],["病院","びょういん","醫院"],["今日","きょう","今天"],
+      ["明日","あした","明天"],["昨日","きのう","昨天"],["朝","あさ","早上"],["夜","よる","晚上"],
+      ["午前","ごぜん","上午"],["午後","ごご","下午"],["今","いま","現在"],["毎日","まいにち","每天"],
+      ["毎朝","まいあさ","每天早上"],["起きる","おきる","起床"],["寝る","ねる","睡覺"],["働く","はたらく","工作"],
+      ["休む","やすむ","休息"],["勉強","べんきょう","學習"],["行く","いく","去"],["来る","くる","來"],
+      ["帰る","かえる","回去"],["食べる","たべる","吃"],["飲む","のむ","喝"],["見る","みる","看"],
+      ["聞く","きく","聽"],["読む","よむ","讀"],["書く","かく","寫"],["買う","かう","買"],
+      ["大きい","おおきい","大的"],["小さい","ちいさい","小的"],["新しい","あたらしい","新的"],["古い","ふるい","舊的"],
+      ["暑い","あつい","熱（天氣）"],["寒い","さむい","冷（天氣）"],["冷たい","つめたい","冰涼的"],["難しい","むずかしい","難的"],
+      ["易しい","やさしい","簡單的"],["高い","たかい","貴／高"],["安い","やすい","便宜的"],["低い","ひくい","低的"],
+      ["忙しい","いそがしい","忙碌的"],["楽しい","たのしい","開心的"],["嬉しい","うれしい","高興的"],["悲しい","かなしい","難過的"],
+      ["美味しい","おいしい","好吃的"],["甘い","あまい","甜的"],["辛い","からい","辣的"],["塩辛い","しおからい","鹹的"],
+      ["酸っぱい","すっぱい","酸的"],["苦い","にがい","苦的"],["静か","しずか","安靜"],["賑やか","にぎやか","熱鬧"],
+      ["有名","ゆうめい","有名"],["便利","べんり","方便"],["元気","げんき","精神好／健康"],["テレビ","てれび","電視"],
+      ["大丈夫","だいじょうぶ","沒關係"],["食べ物","たべもの","食物"],["飲み物","のみもの","飲料"],["果物","くだもの","水果"],
+      ["野菜","やさい","蔬菜"],["肉","にく","肉"],["魚","さかな","魚"],["卵","たまご","蛋"],
+      ["牛乳","ぎゅうにゅう","牛奶"],["お茶","おちゃ","茶"],["コーヒー","こーひー","咖啡"],["天気","てんき","天氣"],
+      ["雨","あめ","雨"],["雪","ゆき","雪"],["風","かぜ","風"],["空","そら","天空"],
+      ["海","うみ","海"],["山","やま","山"],["川","かわ","河川"],["花","はな","花"],
+      ["犬","いぬ","狗"],["猫","ねこ","貓"],["鳥","とり","鳥"],["頭","あたま","頭"],
+      ["目","め","眼睛"],["耳","みみ","耳朵"],["口","くち","嘴巴"],["手","て","手"],
+      ["足","あし","腳"],["体","からだ","身體"],["店","みせ","店"],["お金","おかね","錢"]
+    ]},
+    { id:"n4", label:"N4", words:[
+      ["旅行","りょこう","旅行"],["出張","しゅっちょう","出差"],["会議","かいぎ","會議"],["仕事","しごと","工作"],
+      ["残業","ざんぎょう","加班"],["休日","きゅうじつ","假日"],["予定","よてい","預定／行程"],["約束","やくそく","約定"],
+      ["用事","ようじ","要辦的事"],["準備","じゅんび","準備"],["練習","れんしゅう","練習"],["復習","ふくしゅう","複習"],
+      ["予習","よしゅう","預習"],["質問","しつもん","問題／提問"],["答え","こたえ","答案"],["問題","もんだい","問題"],
+      ["意味","いみ","意思"],["言葉","ことば","話／詞彙"],["発音","はつおん","發音"],["文法","ぶんぽう","文法"],
+      ["会話","かいわ","會話"],["漢字","かんじ","漢字"],["運転","うんてん","開車"],["予約","よやく","預約"],
+      ["注文","ちゅうもん","點餐／訂購"],["掃除","そうじ","打掃"],["洗濯","せんたく","洗衣服"],["料理","りょうり","料理／做菜"],
+      ["買い物","かいもの","購物"],["散歩","さんぽ","散步"],["運動","うんどう","運動"],["音楽","おんがく","音樂"],
+      ["映画","えいが","電影"],["写真","しゃしん","照片"],["手紙","てがみ","信"],["電話","でんわ","電話"],
+      ["荷物","にもつ","行李"],["切符","きっぷ","車票"],["地図","ちず","地圖"],["空港","くうこう","機場"],
+      ["駅","えき","車站"],["橋","はし","橋"],["交差点","こうさてん","十字路口"],["信号","しんごう","紅綠燈"],
+      ["角","かど","轉角"],["近く","ちかく","附近"],["隣","となり","旁邊／隔壁"],["向かい","むかい","對面"],
+      ["間","あいだ","之間"],["気持ち","きもち","心情／感覺"],["味","あじ","味道"],["匂い","におい","氣味"],
+      ["音","おと","聲音"],["声","こえ","人聲"],["色","いろ","顏色"],["形","かたち","形狀"],
+      ["大きさ","おおきさ","大小"],["重さ","おもさ","重量"],["値段","ねだん","價格"],["割引","わりびき","折扣"],
+      ["迎える","むかえる","迎接"],["送る","おくる","送／寄"],["届ける","とどける","送達"],["預ける","あずける","寄放／託付"],
+      ["預かる","あずかる","保管（受託）"],["借りる","かりる","借入"],["貸す","かす","借出"],["返す","かえす","歸還"],
+      ["払う","はらう","支付"],["集める","あつめる","收集"],["集まる","あつまる","聚集"],["決める","きめる","決定"],
+      ["決まる","きまる","定下來"],["始める","はじめる","開始（做）"],["始まる","はじまる","開始"],["終わる","おわる","結束"],
+      ["続ける","つづける","繼續"],["止める","とめる","停止／制止"],["止まる","とまる","停下來"],["開ける","あける","打開"],
+      ["開く","あく","開啟"],["閉める","しめる","關上"],["閉まる","しまる","關起來"],["入れる","いれる","放入"],
+      ["入る","はいる","進入"],["出す","だす","拿出"],["出る","でる","出去"],["上げる","あげる","提高／給"],
+      ["上がる","あがる","上升"],["下げる","さげる","降低"],["下がる","さがる","下降"],["増える","ふえる","增加"],
+      ["減る","へる","減少"],["変わる","かわる","改變"],["変える","かえる","更改"],["直す","なおす","修理／改正"],
+      ["直る","なおる","修好／痊癒"],["壊す","こわす","弄壞"],["壊れる","こわれる","壞掉"],["汚れる","よごれる","弄髒"],
+      ["濡れる","ぬれる","淋濕"],["乾く","かわく","變乾"],["滑る","すべる","滑倒／滑動"],["転ぶ","ころぶ","跌倒"],
+      ["落ちる","おちる","掉落"],["落とす","おとす","弄掉"],["拾う","ひろう","撿起"],["捨てる","すてる","丟棄"],
+      ["探す","さがす","尋找"],["見つける","みつける","找到"],["見つかる","みつかる","被找到"],["忘れる","わすれる","忘記"],
+      ["覚える","おぼえる","記住"],["思い出す","おもいだす","想起來"],["気づく","きづく","察覺"],["驚く","おどろく","驚訝"],
+      ["困る","こまる","困擾"],["疲れる","つかれる","疲累"],["慣れる","なれる","習慣"],["頑張る","がんばる","努力／加油"]
+    ]},
+    { id:"n3", label:"N3", words:[
+      ["経験","けいけん","經驗"],["機会","きかい","機會"],["場合","ばあい","情況"],["関係","かんけい","關係"],
+      ["影響","えいきょう","影響"],["原因","げんいん","原因"],["結果","けっか","結果"],["目的","もくてき","目的"],
+      ["方法","ほうほう","方法"],["仕方","しかた","做法"],["理由","りゆう","理由"],["事情","じじょう","情況／緣由"],
+      ["状態","じょうたい","狀態"],["様子","ようす","樣子"],["雰囲気","ふんいき","氣氛"],["印象","いんしょう","印象"],
+      ["表現","ひょうげん","表達"],["説明","せつめい","說明"],["相談","そうだん","商量"],["連絡","れんらく","聯絡"],
+      ["報告","ほうこく","報告"],["提案","ていあん","提案"],["意見","いけん","意見"],["反対","はんたい","反對"],
+      ["賛成","さんせい","贊成"],["比較","ひかく","比較"],["違い","ちがい","差異"],["共通","きょうつう","共同"],
+      ["特別","とくべつ","特別"],["普通","ふつう","普通"],["自然","しぜん","自然"],["環境","かんきょう","環境"],
+      ["社会","しゃかい","社會"],["文化","ぶんか","文化"],["歴史","れきし","歷史"],["経済","けいざい","經濟"],
+      ["政治","せいじ","政治"],["教育","きょういく","教育"],["健康","けんこう","健康"],["事故","じこ","事故"],
+      ["事件","じけん","事件"],["災害","さいがい","災害"],["地震","じしん","地震"],["台風","たいふう","颱風"],
+      ["気温","きおん","氣溫"],["季節","きせつ","季節"],["景色","けしき","景色"],["観光","かんこう","觀光"],
+      ["伝統","でんとう","傳統"],["習慣","しゅうかん","習慣"]
+    ]},
+    { id:"n2", label:"N2", words:[
+      ["対象","たいしょう","對象"],["基準","きじゅん","基準"],["条件","じょうけん","條件"],["制限","せいげん","限制"],
+      ["範囲","はんい","範圍"],["程度","ていど","程度"],["割合","わりあい","比例"],["平均","へいきん","平均"],
+      ["合計","ごうけい","合計"],["増加","ぞうか","增加"],["減少","げんしょう","減少"],["変化","へんか","變化"],
+      ["発展","はってん","發展"],["進歩","しんぽ","進步"],["改善","かいぜん","改善"],["解決","かいけつ","解決"],
+      ["対応","たいおう","對應／處理"],["対策","たいさく","對策"],["予防","よぼう","預防"],["防止","ぼうし","防止"],
+      ["確認","かくにん","確認"],["判断","はんだん","判斷"],["評価","ひょうか","評價"],["価値","かち","價值"],
+      ["効果","こうか","效果"],["効率","こうりつ","效率"],["機能","きのう","功能"],["構造","こうぞう","結構"],
+      ["制度","せいど","制度"],["組織","そしき","組織"],["企業","きぎょう","企業"],["産業","さんぎょう","產業"],
+      ["農業","のうぎょう","農業"],["工業","こうぎょう","工業"],["商業","しょうぎょう","商業"],["貿易","ぼうえき","貿易"],
+      ["輸出","ゆしゅつ","出口"],["輸入","ゆにゅう","進口"],["消費","しょうひ","消費"],["生産","せいさん","生產"],
+      ["資源","しげん","資源"],["エネルギー","えねるぎー","能源"],["情報","じょうほう","資訊"],["技術","ぎじゅつ","技術"],
+      ["科学","かがく","科學"],["研究","けんきゅう","研究"],["調査","ちょうさ","調查"],["分析","ぶんせき","分析"],
+      ["資料","しりょう","資料"],["記録","きろく","記錄"]
+    ]},
+    { id:"n1", label:"N1", words:[
+      ["概念","がいねん","概念"],["抽象","ちゅうしょう","抽象"],["具体","ぐたい","具體"],["本質","ほんしつ","本質"],
+      ["現象","げんしょう","現象"],["傾向","けいこう","傾向"],["動向","どうこう","動向"],["推移","すいい","推移"],
+      ["変動","へんどう","變動"],["比率","ひりつ","比率"],["均衡","きんこう","均衡"],["矛盾","むじゅん","矛盾"],
+      ["葛藤","かっとう","葛藤／衝突"],["妥協","だきょう","妥協"],["交渉","こうしょう","交涉"],["契約","けいやく","契約"],
+      ["条項","じょうこう","條款"],["規制","きせい","規制"],["緩和","かんわ","緩和"],["強化","きょうか","強化"],
+      ["推進","すいしん","推動"],["促進","そくしん","促進"],["抑制","よくせい","抑制"],["排除","はいじょ","排除"],
+      ["克服","こくふく","克服"],["維持","いじ","維持"],["確保","かくほ","確保"],["保障","ほしょう","保障"],
+      ["支援","しえん","支援"],["援助","えんじょ","援助"],["貢献","こうけん","貢獻"],["役割","やくわり","角色／作用"],
+      ["責任","せきにん","責任"],["義務","ぎむ","義務"],["権利","けんり","權利"],["自由","じゆう","自由"],
+      ["平等","びょうどう","平等"],["公平","こうへい","公平"],["差別","さべつ","差別／歧視"],["偏見","へんけん","偏見"],
+      ["認識","にんしき","認識"],["意識","いしき","意識"],["無意識","むいしき","無意識"],["心理","しんり","心理"],
+      ["感情","かんじょう","感情"],["理性","りせい","理性"],["倫理","りんり","倫理"],["道徳","どうとく","道德"],
+      ["価値観","かちかん","價值觀"],["世界観","せかいかん","世界觀"]
+    ]}
+  ];
+  PACKS.forEach(function(p){
+    p.words = p.words.map(function(a){
+      return {word:a[0], kana:a[1], meaning:a[2], pack:p.id};
+    });
+  });
+  var BUILTIN = PACKS.reduce(function(all,p){ return all.concat(p.words); }, []);
+  var SOURCE_OPTIONS = PACKS.map(function(p){ return {id:p.id, label:p.label}; }).concat([
+    {id:"all", label:"全部等級混著"},
+    {id:"mixed", label:"全部等級＋我的"},
+    {id:"mine", label:"只用我的"},
+    {id:"mistakes", label:"錯字本"}
+  ]);
+  function sourceLabel(id){
+    for (var i=0;i<SOURCE_OPTIONS.length;i++){
+      if (SOURCE_OPTIONS[i].id === id) return SOURCE_OPTIONS[i].label;
+    }
+    return id;
+  }
+
+  var LS_WORDS = "jp-shooter-my-words-v1";
+  var LS_SETTINGS = "jp-shooter-settings-v2";
+
+  function loadJSON(key, fallback){
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){}
+  }
+
+  var myWords = loadJSON(LS_WORDS, []);
+  if (!Array.isArray(myWords)) myWords = [];
+  myWords = myWords.filter(function(w){ return w && w.word && w.kana; });
+
+  var settings = loadJSON(LS_SETTINGS, {showKana:true, source:"n5", micSpeed:"standard", typeSpeed:"standard", v:3});
+  if (typeof settings.showKana !== "boolean") settings.showKana = true;
+  if (settings.v !== 3){
+    /* pre-v2: "all" meant builtin + mine, "builtin" meant builtin only */
+    if (settings.v !== 2){
+      if (settings.source === "all") settings.source = "mixed";
+      else if (settings.source === "builtin") settings.source = "all";
+    }
+    /* the book-split packs merged into plain JLPT levels */
+    if (settings.source === "n5-1" || settings.source === "n5-2") settings.source = "n5";
+    else if (settings.source === "n4-3" || settings.source === "n4-4") settings.source = "n4";
+    settings.v = 3;
+    saveJSON(LS_SETTINGS, settings);
+  }
+  if (!SOURCE_OPTIONS.some(function(o){ return o.id === settings.source; })) settings.source = "n5";
+  if (["slow","standard","fast"].indexOf(settings.micSpeed) < 0) settings.micSpeed = "standard";
+  if (["slow","standard","fast"].indexOf(settings.typeSpeed) < 0) settings.typeSpeed = "standard";
+  if (settings.lastMode !== "mic" && settings.lastMode !== "type") settings.lastMode = "type";
+
+  /* ---------------- Proficiency + mistake book ----------------
+     Every word keeps its own record: correct catches, escapes,
+     slow catches (only just made it before swimming out), and the
+     current correct streak. An escaped word goes into the mistake
+     book and stays there until it is caught twice in a row.
+     Records live in localStorage next to the words and settings. */
+  var LS_STATS = "jp-shooter-word-stats-v1";
+  var stats = loadJSON(LS_STATS, {});
+  if (!stats || typeof stats !== "object" || Array.isArray(stats)) stats = {};
+  Object.keys(stats).forEach(function(key){
+    var e = stats[key];
+    if (!e || !e.word || !e.kana){ delete stats[key]; return; }
+    e.c = Math.max(0, e.c|0); e.m = Math.max(0, e.m|0);
+    e.streak = Math.max(0, e.streak|0); e.slow = Math.max(0, e.slow|0);
+    e.last = +e.last || 0; e.ok = !!e.ok;
+    e.meaning = e.meaning || "";
+  });
+  function wordKey(w){ return w.word + "|" + w.kana; }
+  function statFor(w){ return stats[wordKey(w)] || null; }
+  function isWeakEntry(e){ return !!e && e.m > 0 && e.streak < 2 && !e.ok; }
+  /* 0 還沒練 … 5 記牢了, from the correct streak */
+  function masteryLevel(e){
+    if (!e || (e.c + e.m) === 0) return 0;
+    if (e.streak >= 6) return 5;
+    if (e.streak >= 4) return 4;
+    if (e.streak >= 3) return 3;
+    if (e.streak >= 2) return 2;
+    return 1;
+  }
+  var MASTERY_LABELS = ["還沒練","練習中","有印象了","快熟了","熟了","記牢了"];
+  function mistakeWords(){
+    /* refresh meaning/pack from the current lists when the word is
+       still there; the snapshot keeps deleted words practicable */
+    var current = {};
+    BUILTIN.concat(myWords).forEach(function(w){ current[wordKey(w)] = w; });
+    return Object.keys(stats)
+      .map(function(key){ return stats[key]; })
+      .filter(isWeakEntry)
+      .sort(function(a,b){
+        return (b.m - a.m) || (a.streak - b.streak) || (b.last - a.last);
+      })
+      .map(function(e){
+        var w = current[wordKey(e)];
+        return w ? {word:w.word, kana:w.kana, meaning:w.meaning, pack:w.pack}
+                 : {word:e.word, kana:e.kana, meaning:e.meaning, pack:e.pack};
+      });
+  }
+  /* How eagerly a word should come up: unseen words get a head
+     start, mistake-book and slow words come up a lot, words caught
+     many times in a row mostly stay out of the way. */
+  function wordWeight(w){
+    var e = statFor(w);
+    if (!e) return 1.7;
+    var weight = 1 + Math.min(e.m, 4) * 0.85 + Math.min(e.slow, 3) * 0.3;
+    if (isWeakEntry(e)) weight += 1.1;
+    if (e.streak >= 2) weight *= 0.72;
+    if (e.streak >= 4) weight *= 0.55;
+    if (e.streak >= 6) weight *= 0.6;
+    if (e.last){
+      var days = (Date.now() - e.last) / 86400000;
+      weight += Math.min(6, Math.max(0, days)) * 0.05;
+    }
+    return Math.max(0.22, Math.min(6.5, weight));
+  }
+  function extraCopies(w){
+    var e = statFor(w);
+    if (!e) return 0;
+    if (isWeakEntry(e)) return (e.m >= 3 && e.streak === 0) ? 2 : 1;
+    if (e.slow >= 2 && e.streak < 2) return 1;
+    return 0;
+  }
+  function recordResult(w, correct, slow){
+    var key = wordKey(w);
+    var e = stats[key];
+    if (!e){
+      e = stats[key] = {word:w.word, kana:w.kana, meaning:w.meaning || "",
+        pack:w.pack || "", c:0, m:0, streak:0, slow:0, last:0, ok:false};
+    }
+    var wasWeak = isWeakEntry(e);
+    e.word = w.word; e.kana = w.kana;
+    if (w.meaning) e.meaning = w.meaning;
+    if (w.pack) e.pack = w.pack;
+    if (correct){
+      e.c += 1; e.streak += 1;
+      e.slow = slow ? e.slow + 1 : Math.max(0, e.slow - 1);
+    } else {
+      e.m += 1; e.streak = 0; e.ok = false;
+    }
+    e.last = Date.now();
+    saveJSON(LS_STATS, stats);
+    if (typeof profSummary !== "undefined" && profSummary) renderProficiency();
+    else updateMistakeCounts();
+    return { entry:e, graduated: correct && wasWeak && !isWeakEntry(e) };
+  }
+
+  /* ---------------- DOM ---------------- */
+  function $(id){ return document.getElementById(id); }
+  var stage=$("stage"), pool=$("pool"), flash=$("flash");
+  var bowlEl=$("bowl"), bowlFish=$("bowlFish"), bowlCount=$("bowlCount");
+  var hudScore=$("hudScore"), hudCombo=$("hudCombo"), hudLevel=$("hudLevel"), strikesEl=$("strikes");
+  var kanaToggle=$("kanaToggle"), pauseBtn=$("pauseBtn");
+  var startOverlay=$("startOverlay"), overOverlay=$("overOverlay"), pauseOverlay=$("pauseOverlay");
+  var heardBox=$("heardBox"), micDot=$("micDot"), msgBox=$("msgBox");
+  var typeForm=$("typeForm"), typeInput=$("typeInput");
+  var micStatus=$("micStatus"), modeGroup=$("modeGroup");
+  var modeMicBtn=$("modeMicBtn"), modeTypeBtn=$("modeTypeBtn");
+  var micSpeedSelect=$("micSpeedSelect"), typeSpeedSelect=$("typeSpeedSelect");
+  var packSelect=$("packSelect");
+  var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
+      reviewMistakeBtn=$("reviewMistakeBtn");
+
+  /* ---------------- Goldfish (hand-drawn SVG, facing right) ----------------
+     Flowing three-lobe tail that wags (CSS on .tail), fluttering fin,
+     five colourways like real festival goldfish. */
+  var fishUid = 0;
+  function goldfishSVG(c){
+    var uid = "gf" + (++fishUid);
+    var spots = "";
+    if (c.spots){
+      spots = '<g clip-path="url(#' + uid + ')">' +
+        '<ellipse cx="86" cy="40" rx="17" ry="12" fill="' + c.spots + '"/>' +
+        '<ellipse cx="118" cy="64" rx="14" ry="10" fill="' + c.spots + '"/>' +
+        '<ellipse cx="66" cy="68" rx="11" ry="8" fill="' + c.spots + '"/></g>';
+    }
+    return '<svg viewBox="0 0 160 112">' +
+      '<defs><clipPath id="' + uid + '">' +
+        '<path d="M50 56 C66 28 110 20 132 40 C143 50 143 62 132 72 C110 92 66 84 50 56Z"/>' +
+      '</clipPath></defs>' +
+      /* tail : three flowing lobes */
+      '<g class="tail">' +
+        '<path d="M58 52 C36 26 14 14 5 24 C13 36 15 46 10 56 C15 66 13 76 5 88 C14 98 36 86 58 60Z" fill="' + c.tail + '" opacity=".92"/>' +
+        '<path d="M58 54 C40 38 22 32 13 38 C20 46 21 52 17 60 C21 68 20 76 13 82 C24 88 42 74 58 58Z" fill="' + c.tailLight + '" opacity=".85"/>' +
+      '</g>' +
+      /* dorsal fin */
+      '<path d="M76 34 C88 18 108 14 120 24 C106 26 92 31 84 40Z" fill="' + c.fin + '" opacity=".9"/>' +
+      /* body */
+      '<path d="M50 56 C66 28 110 20 132 40 C143 50 143 62 132 72 C110 92 66 84 50 56Z" fill="' + c.body + '"/>' +
+      spots +
+      '<path d="M58 68 C78 84 112 84 130 68 C116 90 76 90 58 68Z" fill="' + c.belly + '" opacity=".85"/>' +
+      /* gill curve + scales hint */
+      '<path d="M112 34 C104 46 104 66 112 78" fill="none" stroke="rgba(120,40,20,.28)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M84 42 q7 6 0 13 M96 40 q7 6 0 13 M84 58 q7 6 0 13" fill="none" stroke="rgba(120,40,20,.18)" stroke-width="2" stroke-linecap="round"/>' +
+      /* pectoral fin */
+      '<g class="fin"><path d="M100 64 C88 76 86 90 94 96 C104 88 106 76 104 66Z" fill="' + c.fin + '" opacity=".92"/></g>' +
+      /* eye + mouth */
+      '<circle cx="126" cy="48" r="6.4" fill="#fff"/><circle cx="127.6" cy="48" r="3.6" fill="#22262b"/>' +
+      '<circle cx="129" cy="46.4" r="1.3" fill="#fff"/>' +
+      '<path d="M141 58 q-4 3 -8 1" fill="none" stroke="rgba(120,40,20,.55)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+  var FISH = [
+    { name:"紅金魚", body:"#e2483a", belly:"#f6a08c", tail:"#ef6a52", tailLight:"#f8a58e", fin:"#f0785c" },
+    { name:"更紗",   body:"#fdf3e3", belly:"#ffffff", tail:"#f2b8a0", tailLight:"#fbd9c8", fin:"#f0a58c", spots:"#d63c2e" },
+    { name:"黃金魚", body:"#f0a832", belly:"#fbd27e", tail:"#f6bc4e", tailLight:"#fcd88e", fin:"#f2b04a" },
+    { name:"三色",   body:"#f6ead8", belly:"#ffffff", tail:"#e8d8c4", tailLight:"#f6ead8", fin:"#d8c4a8", spots:"#3a3f47" },
+    { name:"朱文金", body:"#f4e8d4", belly:"#ffffff", tail:"#f0c8a8", tailLight:"#f8e0c8", fin:"#eab48e", spots:"#e2483a" },
+    { name:"黑出目", body:"#3d434e", belly:"#5c646f", tail:"#4a515c", tailLight:"#6a727e", fin:"#565e69" }
+  ];
+  FISH.forEach(function(c){ c.svg = goldfishSVG(c); });
+  $("logoFish").innerHTML = FISH[0].svg;
+
+  /* paper lanterns strung over the stall */
+  (function lanterns(){
+    var g = $("lanterns");
+    var cols = ["#c93a2e","#f2e3c2","#d9a441","#c93a2e","#f2e3c2","#2e6b8a","#c93a2e","#f2e3c2","#d9a441"];
+    var pts = [[70,10],[175,26],[285,34],[395,34],[500,26],[605,18],[712,14],[820,20],[928,34]];
+    var html = "";
+    pts.forEach(function(p,i){
+      var x=p[0], y=p[1], col=cols[i%cols.length];
+      html += '<g><line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+10)+'" stroke="#081726" stroke-width="2.5"/>' +
+        '<ellipse cx="'+x+'" cy="'+(y+34)+'" rx="26" ry="22" fill="'+col+'" opacity=".16"/>' +
+        '<ellipse cx="'+x+'" cy="'+(y+30)+'" rx="17" ry="20" fill="'+col+'"/>' +
+        '<path d="M'+(x-19)+' '+(y+24)+' Q'+x+' '+(y+30)+' '+(x+19)+' '+(y+24)+'" fill="none" stroke="rgba(90,40,20,.35)" stroke-width="1.8"/>' +
+        '<path d="M'+(x-19)+' '+(y+40)+' Q'+x+' '+(y+46)+' '+(x+19)+' '+(y+40)+'" fill="none" stroke="rgba(90,40,20,.35)" stroke-width="1.8"/>' +
+        '<rect x="'+(x-7)+'" y="'+(y+8)+'" width="14" height="6" rx="2" fill="#3a2a1a"/>' +
+        '<rect x="'+(x-7)+'" y="'+(y+50)+'" width="14" height="6" rx="2" fill="#3a2a1a"/>' +
+        '<line x1="'+x+'" y1="'+(y+56)+'" x2="'+x+'" y2="'+(y+68)+'" stroke="#d9a441" stroke-width="2.5"/></g>';
+    });
+    g.innerHTML = html;
+  })();
+
+  /* paper net (poi): bamboo ring, paper mesh, handle */
+  function poiSVG(){
+    var mesh = "";
+    for (var i=-3;i<=3;i++){
+      mesh += '<line x1="' + (60+i*15) + '" y1="16" x2="' + (60+i*15) + '" y2="104" stroke="rgba(150,130,95,.4)" stroke-width="1.4"/>' +
+              '<line x1="16" y1="' + (60+i*15) + '" x2="104" y2="' + (60+i*15) + '" stroke="rgba(150,130,95,.4)" stroke-width="1.4"/>';
+    }
+    return '<svg viewBox="0 0 150 150">' +
+      '<defs><clipPath id="poiClip"><circle cx="60" cy="60" r="44"/></clipPath></defs>' +
+      '<line x1="92" y1="92" x2="142" y2="142" stroke="#a97c46" stroke-width="11" stroke-linecap="round"/>' +
+      '<line x1="92" y1="92" x2="142" y2="142" stroke="#c49a5e" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="60" r="44" fill="rgba(255,252,240,.88)"/>' +
+      '<g clip-path="url(#poiClip)">' + mesh + '</g>' +
+      '<circle cx="60" cy="60" r="44" fill="none" stroke="#a97c46" stroke-width="7"/>' +
+      '<circle cx="60" cy="60" r="44" fill="none" stroke="#c49a5e" stroke-width="2.5"/>' +
+      '</svg>';
+  }
+
+  /* ---------------- Normalization & matching ---------------- */
+  function kataToHira(str){
+    return str.replace(/[ァ-ヶ]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) - 0x60);
+    });
+  }
+  function normalize(str){
+    if (!str) return "";
+    var s = kataToHira(String(str).trim().toLowerCase());
+    s = s.replace(/[\s　、。！？!?・,.「」『』（）()~〜\-—_]/g, "");
+    return s;
+  }
+  function matchKeys(wordObj){
+    var keys = [];
+    [wordObj.kana, wordObj.word].forEach(function(v){
+      var n = normalize(v);
+      if (n && keys.indexOf(n) < 0) keys.push(n);
+      var noLong = n.replace(/ー/g, "");
+      if (noLong && keys.indexOf(noLong) < 0) keys.push(noLong);
+    });
+    return keys;
+  }
+  function transcriptHits(transcript, wordObj){
+    var t = normalize(transcript);
+    if (!t) return false;
+    var tNoLong = t.replace(/ー/g, "");
+    var keys = matchKeys(wordObj);
+    for (var i=0;i<keys.length;i++){
+      if (t.indexOf(keys[i]) >= 0 || tNoLong.indexOf(keys[i]) >= 0) return true;
+    }
+    return false;
+  }
+
+  /* ---------------- Sound: splash + plip ---------------- */
+  var audioCtx = null;
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function noiseBuffer(dur){
+    var len = Math.floor(audioCtx.sampleRate*dur);
+    var buf = audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i] = Math.random()*2-1;
+    return buf;
+  }
+  function splashSound(){
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var src = audioCtx.createBufferSource(); src.buffer = noiseBuffer(0.32);
+    var f = audioCtx.createBiquadFilter(); f.type="lowpass";
+    f.frequency.setValueAtTime(2400,t);
+    f.frequency.exponentialRampToValueAtTime(520,t+0.26);
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.2,t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+    src.connect(f).connect(g).connect(audioCtx.destination); src.start(t);
+    /* plip as the fish lands in the bowl */
+    var o=audioCtx.createOscillator(), g2=audioCtx.createGain();
+    o.type="sine";
+    o.frequency.setValueAtTime(520,t+0.42);
+    o.frequency.exponentialRampToValueAtTime(980,t+0.54);
+    g2.gain.setValueAtTime(0.0001,t+0.42);
+    g2.gain.exponentialRampToValueAtTime(0.14,t+0.46);
+    g2.gain.exponentialRampToValueAtTime(0.001,t+0.62);
+    o.connect(g2).connect(audioCtx.destination); o.start(t+0.42); o.stop(t+0.66);
+  }
+  function bloop(){
+    if (!audioCtx) return;
+    var t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(340,t);
+    o.frequency.exponentialRampToValueAtTime(140,t+0.3);
+    g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+0.38);
+  }
+
+  /* ---------------- Game state & swim profiles ----------------
+     Fish swim straight across the pool with a gentle bob. Speed is set
+     as "seconds to cross the pool" so it feels the same on phone and
+     desktop. Typing kana is slower than saying it, so typing mode gets
+     a slower crossing, sparser spawns, and fewer fish at once. Each
+     mode also has its own slow/standard/fast setting on top. */
+  var SPEED_MULT = {
+    slow:     { cross:1.4,  spawn:1.35 },
+    standard: { cross:1,    spawn:1 },
+    fast:     { cross:0.62, spawn:0.65 }
+  };
+  var SPEED_LABEL = { slow:"慢一點", standard:"標準", fast:"快一點" };
+  var PROFILES = {
+    mic: {
+      /* ~9.5s to cross: recognition itself lags a bit */
+      crossTime: function(level){ return Math.max(6.5, 9.5 - (level - 1) * 0.45); },
+      spawnEvery: function(level){ return Math.max(2.2, 3.2 - (level - 1) * 0.12); },
+      maxFish: 4,
+      levelInterval: 45
+    },
+    type: {
+      /* ~13s to cross, at most three: time to actually type */
+      crossTime: function(level){ return Math.max(9, 13 - (level - 1) * 0.5); },
+      spawnEvery: function(level){ return Math.max(3.4, 4.8 - (level - 1) * 0.15); },
+      maxFish: 3,
+      levelInterval: 60
+    }
+  };
+  var game = null;
+  function profileFor(mode){ return PROFILES[mode === "type" ? "type" : "mic"]; }
+  function speedMultiplier(mode){
+    return SPEED_MULT[mode === "type" ? settings.typeSpeed : settings.micSpeed] || SPEED_MULT.standard;
+  }
+  function spawnInterval(){
+    return profileFor(game.mode).spawnEvery(game.level) * speedMultiplier(game.mode).spawn;
+  }
+  function clampSpawnTimer(){
+    if (game && game.playing) game.spawnTimer = Math.min(game.spawnTimer, spawnInterval());
+  }
+  function wordPool(){
+    for (var i=0;i<PACKS.length;i++){
+      if (PACKS[i].id === settings.source) return PACKS[i].words.slice();
+    }
+    if (settings.source === "mine") return myWords.slice();
+    if (settings.source === "mistakes") return mistakeWords();
+    if (settings.source === "all") return BUILTIN.slice();
+    return BUILTIN.concat(myWords);
+  }
+  /* Weighted shuffle (Efraimidis–Spirakis): every word is in the deck,
+     but mistake-book, slow and unseen words tend to come up early in
+     each round, and weak words get extra copies so they repeat within
+     a game. Mastered words drift to the back. */
+  function buildDeck(){
+    var entries = [];
+    game.pool.forEach(function(w){
+      var copies = 1 + extraCopies(w);
+      for (var i=0;i<copies;i++){
+        entries.push({ w:w, key:Math.pow(Math.random(), 1 / wordWeight(w)) });
+      }
+    });
+    entries.sort(function(a,b){ return a.key - b.key; });
+    game.deck = entries.map(function(e){ return e.w; });
+  }
+  function drawWord(){
+    if (!game.deck || !game.deck.length) buildDeck();
+    var onScreen = {};
+    game.fish.forEach(function(f){ onScreen[wordKey(f.data)] = true; });
+    var idx = game.deck.length - 1;
+    for (var i=game.deck.length-1;i>=0;i--){
+      var key = wordKey(game.deck[i]);
+      if (!onScreen[key] && key !== game.lastWordKey){ idx = i; break; }
+    }
+    var w = game.deck.splice(idx, 1)[0];
+    game.lastWordKey = wordKey(w);
+    return w;
+  }
+  /* A word that just swam away comes back a few fish later, while
+     it is still fresh, instead of waiting for the next game. */
+  function requeueWord(w){
+    if (!game.deck || game.deck.length < 3) return;
+    var back = 2 + Math.floor(Math.random() * 3);
+    var idx = Math.max(0, game.deck.length - back);
+    game.deck.splice(idx, 0, w);
+  }
+
+  function updateHUD(){
+    if (!game) return;
+    hudScore.textContent = game.score;
+    hudCombo.textContent = game.combo >= 2 ? "連擊 ×" + game.combo : "";
+    hudLevel.textContent = (game.packLabel || sourceLabel(settings.source)) +
+      " · 速度等級 " + game.level;
+    var lost = 3 - game.lives;
+    Array.prototype.forEach.call(strikesEl.children, function(el, i){
+      el.classList.toggle("lost", i < lost);
+    });
+  }
+  function setMsg(text){ msgBox.textContent = text || ""; }
+
+  function makeTargetEl(word, kana, fish){
+    var el = document.createElement("div");
+    el.className = "target-wrap" + (settings.showKana ? "" : " hide-kana") + (word.length >= 5 ? " long" : "");
+    el.innerHTML =
+      '<div><span class="tag"><span class="kana" style="display:block"></span><span class="word"></span></span></div>' +
+      '<div class="fish"></div><div class="fish-shadow"></div>';
+    el.querySelector(".kana").textContent = kana;
+    el.querySelector(".word").textContent = word;
+    el.querySelector(".fish").innerHTML = fish.svg;
+    return el;
+  }
+
+  function spawnFish(){
+    if (!game.pool.length) return;
+    var w = drawWord();
+    var fish = FISH[Math.floor(Math.random()*FISH.length)];
+    var el = makeTargetEl(w.word, w.kana, fish);
+
+    var poolW = pool.clientWidth, poolH = pool.clientHeight;
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    /* pick a lane that doesn't sit on top of another fish's tag */
+    var laneY = 14 + Math.random() * Math.max(30, poolH - 190);
+    for (var tries=0; tries<6; tries++){
+      var clash = game.fish.some(function(f){ return Math.abs(f.laneY - laneY) < 74; });
+      if (!clash) break;
+      laneY = 14 + Math.random() * Math.max(30, poolH - 190);
+    }
+    var cross = profileFor(game.mode).crossTime(game.level) *
+      speedMultiplier(game.mode).cross * (0.9 + Math.random()*0.25);
+    var speed = (poolW + 220) / cross;
+    var item = {
+      data:w, fish:fish, el:el, fishEl:el.querySelector(".fish"),
+      dir:dir,
+      x: dir > 0 ? -105 : poolW + 105,
+      laneY:laneY, y:laneY,
+      speed:speed,
+      bobPhase:Math.random()*Math.PI*2,
+      bobAmp:7 + Math.random()*7,
+      bobSpeed:0.9 + Math.random()*0.7,
+      dead:false
+    };
+    if (dir < 0) item.fishEl.style.transform = "scaleX(-1)";
+    /* tail wag matches swim speed a little */
+    var tail = el.querySelector(".tail");
+    if (tail) tail.style.animationDuration = (0.72 - Math.min(0.3, speed/420)) + "s";
+    el.style.transform = "translate(" + item.x + "px," + item.y + "px)";
+    pool.appendChild(el);
+    game.fish.push(item);
+  }
+
+  function popText(className, text, x, y){
+    var el = document.createElement("div");
+    el.className = className; el.textContent = text;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    pool.appendChild(el);
+    el.animate([
+      {transform:"translate(-50%,0) scale(.7)", opacity:0},
+      {transform:"translate(-50%,-18px) scale(1.08)", opacity:1, offset:.22},
+      {transform:"translate(-50%,-54px) scale(1)", opacity:1, offset:.72},
+      {transform:"translate(-50%,-72px) scale(1)", opacity:0}
+    ],{duration:1250, easing:"ease-out"}).onfinish = function(){ el.remove(); };
+  }
+
+  function splashAt(cx, cy, big){
+    var ring = document.createElement("div");
+    ring.className = "splash-ring";
+    var rw = big ? 120 : 84;
+    ring.style.width = rw + "px"; ring.style.height = (rw*0.36) + "px";
+    ring.style.left = (cx - rw/2) + "px"; ring.style.top = (cy - rw*0.18) + "px";
+    pool.appendChild(ring);
+    ring.animate([
+      {transform:"scale(.3)", opacity:.95},
+      {transform:"scale(1.45)", opacity:0}
+    ],{duration:620, easing:"ease-out"}).onfinish = function(){ ring.remove(); };
+    for (var i=0;i<(big?16:10);i++){
+      var drop = document.createElement("div");
+      drop.className = "splash-drop";
+      var size = 5 + Math.random()*8;
+      drop.style.width = size + "px"; drop.style.height = size + "px";
+      drop.style.left = (cx - size/2) + "px"; drop.style.top = (cy - size/2) + "px";
+      pool.appendChild(drop);
+      var ang = -Math.PI/2 + (Math.random()-0.5) * 2.1;
+      var dist = (big?58:40) + Math.random()*62;
+      var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist;
+      drop.animate([
+        {transform:"translate(0,0) scale(1)", opacity:1},
+        {transform:"translate(" + dx + "px," + dy + "px) scale(1)", opacity:1, offset:.45},
+        {transform:"translate(" + (dx*1.25) + "px," + (dy + 66) + "px) scale(.7)", opacity:0}
+      ],{duration:520 + Math.random()*260, easing:"cubic-bezier(.2,.7,.4,1)"})
+      .onfinish = (function(el){ return function(){ el.remove(); }; })(drop);
+    }
+  }
+
+  function bowlCenter(){
+    return {
+      x: pool.clientWidth - bowlEl.offsetWidth/2 - 12,
+      y: pool.clientHeight - bowlEl.offsetHeight + 34
+    };
+  }
+  function addToBowl(fish){
+    game.caught += 1;
+    bowlCount.textContent = "撈到 " + game.caught + " 條";
+    if (bowlFish.children.length >= 14) bowlFish.firstChild.remove();
+    var mini = document.createElement("div");
+    mini.className = "mini";
+    mini.innerHTML = fish.svg;
+    var bw = bowlEl.offsetWidth, bh = bowlEl.offsetHeight;
+    mini.style.left = (14 + Math.random() * Math.max(10, bw - 66)) + "px";
+    mini.style.top = (bh*0.34 + Math.random() * bh*0.4) + "px";
+    mini.style.transform = "rotate(" + (Math.random()*36-18) + "deg)" +
+      (Math.random() < 0.5 ? " scaleX(-1)" : "");
+    bowlFish.appendChild(mini);
+  }
+
+  /* The scoop: poi dips in from above, lifts the fish with a splash,
+     arcs it over to the bowl, and it plips in with the others. */
+  function scoopEffect(item){
+    var startX = item.x, startY = item.y;
+    var fishCx = startX, fishCy = startY + 118;
+    var bowl = bowlCenter();
+    splashAt(fishCx, fishCy + 16, true);
+
+    var poi = document.createElement("div");
+    poi.className = "poi";
+    poi.innerHTML = poiSVG();
+    poi.style.left = fishCx + "px"; poi.style.top = fishCy + "px";
+    pool.appendChild(poi);
+    var poiTilt = item.dir > 0 ? "rotate(-14deg)" : "rotate(14deg) scaleX(-1)";
+    poi.animate([
+      {transform:"translate(" + (-item.dir*36) + "px,-118px) " + poiTilt, opacity:0},
+      {transform:"translate(0,-16px) " + poiTilt, opacity:1, offset:.3},
+      {transform:"translate(0,6px) " + poiTilt, opacity:1, offset:.44},
+      {transform:"translate(" + ((bowl.x-fishCx)*0.55) + "px," + ((bowl.y-fishCy)*0.55 - 92) + "px) " + poiTilt, opacity:1, offset:.74},
+      {transform:"translate(" + (bowl.x-fishCx) + "px," + (bowl.y-fishCy) + "px) " + poiTilt, opacity:1, offset:.9},
+      {transform:"translate(" + (bowl.x-fishCx) + "px," + (bowl.y-fishCy-26) + "px) " + poiTilt, opacity:0}
+    ],{duration:980, easing:"cubic-bezier(.3,.7,.35,1)"}).onfinish = function(){ poi.remove(); };
+
+    item.el.style.zIndex = 9;
+    var lift = item.el.animate([
+      {transform:"translate(" + startX + "px," + startY + "px) scale(1)", opacity:1},
+      {transform:"translate(" + startX + "px," + (startY+14) + "px) scale(1)", opacity:1, offset:.3},
+      {transform:"translate(" + startX + "px," + (startY-6) + "px) scale(1)", opacity:1, offset:.44},
+      {transform:"translate(" + (startX + (bowl.x-fishCx)*0.55) + "px," + (startY + (bowl.y-fishCy)*0.55 - 104) + "px) scale(.72) rotate(" + (item.dir*7) + "deg)", opacity:1, offset:.74},
+      {transform:"translate(" + (bowl.x) + "px," + (bowl.y-96) + "px) scale(.34) rotate(0deg)", opacity:1, offset:.9},
+      {transform:"translate(" + (bowl.x) + "px," + (bowl.y-78) + "px) scale(.3)", opacity:0}
+    ],{duration:980, easing:"cubic-bezier(.3,.7,.35,1)"});
+    lift.onfinish = function(){
+      item.el.remove();
+      addToBowl(item.fish);
+      splashAt(bowl.x, bowl.y + 4, false);
+    };
+  }
+
+  function catchFish(item){
+    item.dead = true;
+    game.combo += 1;
+    game.maxCombo = Math.max(game.maxCombo, game.combo);
+    game.hits += 1;
+    /* caught with the fish most of the way out: counts as slow */
+    var result = recordResult(item.data, true, exitProgress(item) > 0.72);
+    if (result.graduated) game.graduated += 1;
+    var gained = 100 + (game.combo - 1) * 10;
+    game.score += gained;
+    splashSound();
+    scoopEffect(item);
+    popText("meaning-pop", item.data.word + " ＝ " + item.data.meaning +
+      (result.graduated ? "　錯字本畢業！" : ""),
+      Math.max(96, Math.min(pool.clientWidth-96, item.x)), item.y + 158);
+    popText("score-pop" + (game.combo >= 3 ? " combo" : ""),
+      "+" + gained + (game.combo >= 3 ? "　" + game.combo + " 連擊！" : ""),
+      Math.max(80, Math.min(pool.clientWidth-80, item.x)), Math.max(26, item.y - 30));
+    game.fish = game.fish.filter(function(f){ return f !== item; });
+    updateHUD();
+  }
+
+  function missFish(item){
+    item.dead = true;
+    game.lives -= 1;
+    game.combo = 0;
+    game.escapes += 1;
+    recordResult(item.data, false, false);
+    if (game.lives > 0) requeueWord(item.data);
+    var key = item.data.word + "|" + item.data.kana;
+    if (!game.missedKeys[key]){
+      game.missedKeys[key] = true;
+      game.missed.push(item.data);
+    }
+    bloop();
+    stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+    flash.classList.add("on");
+    setTimeout(function(){ flash.classList.remove("on"); }, 180);
+    popText("score-pop", item.data.word + "（" + item.data.kana + "）游走了",
+      item.dir > 0 ? pool.clientWidth - 118 : 118,
+      Math.max(40, Math.min(pool.clientHeight - 70, item.y + 60)));
+    item.el.remove();
+    game.fish = game.fish.filter(function(f){ return f !== item; });
+    updateHUD();
+    if (game.lives <= 0) endGame();
+  }
+
+  /* The fish closest to swimming out goes first. */
+  function exitProgress(f){
+    var poolW = pool.clientWidth;
+    return f.dir > 0 ? f.x / poolW : 1 - f.x / poolW;
+  }
+  function tryCatch(transcript){
+    if (!game || !game.playing || game.paused) return false;
+    var candidates = game.fish.filter(function(f){
+      return !f.dead && transcriptHits(transcript, f.data);
+    }).sort(function(a,b){ return exitProgress(b) - exitProgress(a); });
+    if (!candidates.length) return false;
+    catchFish(candidates[0]);
+    return true;
+  }
+  function updateTargetHighlight(){
+    if (!game) return;
+    /* trailing romaji letters are IME leftovers mid-syllable (りんg),
+       ignore them so the matching tag stays lit while typing */
+    var n = game.mode === "type"
+      ? normalize(typeInput.value).replace(/[a-z]+$/, "") : "";
+    game.fish.forEach(function(f){
+      var on = !!n && !f.dead && matchKeys(f.data).some(function(k){
+        return k.indexOf(n) === 0;
+      });
+      f.el.classList.toggle("targeted", on);
+    });
+  }
+
+  function loop(ts){
+    if (!game || !game.playing) return;
+    game.raf = requestAnimationFrame(loop);
+    if (game.paused){ game.lastTs = ts; return; }
+    if (!game.lastTs) game.lastTs = ts;
+    var dt = Math.min(0.05, (ts - game.lastTs) / 1000);
+    game.lastTs = ts;
+    game.elapsed += dt;
+    var profile = profileFor(game.mode);
+    game.levelTimer += dt;
+    if (game.levelTimer >= profile.levelInterval){
+      game.levelTimer = 0;
+      game.level += 1;
+      popText("score-pop combo", "速度等級 " + game.level + "，游快一點了", pool.clientWidth/2, 30);
+      updateHUD();
+    }
+    game.spawnTimer -= dt;
+    if (game.spawnTimer <= 0 && game.fish.length < profile.maxFish){
+      spawnFish();
+      game.spawnTimer = spawnInterval() * (0.75 + Math.random()*0.55);
+    }
+    var poolW = pool.clientWidth;
+    game.fish.slice().forEach(function(f){
+      if (f.dead) return;
+      f.x += f.dir * f.speed * dt;
+      f.bobPhase += f.bobSpeed * dt * Math.PI;
+      f.y = f.laneY + Math.sin(f.bobPhase) * f.bobAmp;
+      var tilt = Math.cos(f.bobPhase) * 3.2 * f.dir;
+      f.el.style.transform = "translate(" + f.x + "px," + f.y + "px)";
+      f.fishEl.style.transform = (f.dir < 0 ? "scaleX(-1) " : "") + "rotate(" + tilt + "deg)";
+      /* nearly out of the pool: warn */
+      f.el.classList.toggle("danger", exitProgress(f) > 0.84);
+      if ((f.dir > 0 && f.x > poolW + 105) || (f.dir < 0 && f.x < -105)) missFish(f);
+    });
+    if (game && game.playing) updateTargetHighlight();
+  }
+
+  function startGame(mode){
+    ensureAudio();
+    var poolWords = wordPool();
+    if (!poolWords.length){
+      if (settings.source === "mistakes"){
+        setMsg("錯字本是空的，游走的字才會進來。先選一個等級玩一局。");
+        overOverlay.hidden = true;
+        pauseOverlay.hidden = true;
+        startOverlay.hidden = false;
+        demoResumeBtn.hidden = true;
+        startDemo();
+        stage.scrollIntoView({behavior:"smooth", block:"center"});
+      } else {
+        setMsg("你還沒加自己的單字。先在下面加一個，或上面換一個等級。");
+        document.querySelector(".manager").scrollIntoView({behavior:"smooth"});
+      }
+      return;
+    }
+    settings.lastMode = mode;
+    saveJSON(LS_SETTINGS, settings);
+    setMsg("");
+    stopDemo();
+    demoResumeBtn.hidden = true;
+    pool.querySelectorAll(".target-wrap,.poi,.splash-drop,.splash-ring,.meaning-pop,.score-pop")
+      .forEach(function(el){ el.remove(); });
+    bowlFish.innerHTML = "";
+    bowlCount.textContent = "撈到 0 條";
+    game = {
+      playing:true, paused:false, mode:mode, pool:poolWords,
+      packLabel:sourceLabel(settings.source), deck:[], lastWordKey:"",
+      fish:[], score:0, combo:0, maxCombo:0, lives:3, level:1,
+      hits:0, caught:0, escapes:0, graduated:0,
+      elapsed:0, levelTimer:0, spawnTimer:0.3, lastTs:0, raf:0,
+      missed:[], missedKeys:{}
+    };
+    startOverlay.hidden = true;
+    overOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    pauseBtn.hidden = false;
+    pauseBtn.textContent = "暫停";
+    updateHUD();
+    renderModeSwitch();
+    game.raf = requestAnimationFrame(loop);
+    if (mode === "mic") requestMicAndStart();
+    else {
+      stopRecognition("off", "麥克風：關閉中");
+      setHeard('<span class="placeholder">打字就好。打完讀音，按 Enter 撈起來。</span>');
+      typeInput.focus();
+    }
+  }
+
+  function endGame(){
+    if (!game) return;
+    game.playing = false;
+    cancelAnimationFrame(game.raf);
+    stopRecognition("idle", "麥克風：未啟動");
+    renderModeSwitch();
+    pauseBtn.hidden = true;
+    $("finalScore").textContent = game.score + " 分";
+    $("finalStats").textContent =
+      "撈了 " + game.hits + " 條，游走 " + game.escapes + " 條，最高連擊 ×" + game.maxCombo +
+      (game.graduated ? "，錯字本畢業 " + game.graduated + " 個" : "") +
+      "（" + (game.packLabel || "") + "，速度等級 " + game.level + "）";
+    renderWordLists();
+    var box = $("reviewBox");
+    box.innerHTML = "";
+    if (game.missed.length){
+      var stillWeak = game.missed.some(function(w){ return isWeakEntry(statFor(w)); });
+      var h = document.createElement("h3");
+      h.textContent = stillWeak ? "游走的，進錯字本了：" : "游走過的，後來都撈回來了：";
+      box.appendChild(h);
+      var ul = document.createElement("ul");
+      game.missed.forEach(function(w){
+        var li = document.createElement("li");
+        var a=document.createElement("span"); a.className="w"; a.textContent=w.word;
+        var b=document.createElement("span"); b.className="k"; b.textContent=w.kana;
+        var c=document.createElement("span"); c.className="m"; c.textContent=w.meaning;
+        li.appendChild(a); li.appendChild(b); li.appendChild(c);
+        var e = statFor(w);
+        if (e){
+          var meta=document.createElement("span"); meta.className="meta";
+          meta.textContent = "對 " + e.c + " 次 · 游走 " + e.m + " 次 · " +
+            (isWeakEntry(e)
+              ? "再連對 " + (2 - e.streak) + " 次就從錯字本畢業"
+              : "已經從錯字本畢業");
+          li.appendChild(meta);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    } else {
+      var p = document.createElement("p");
+      p.textContent = "一條都沒漏。";
+      box.appendChild(p);
+    }
+    overOverlay.hidden = false;
+  }
+
+  function setPaused(paused){
+    if (!game || !game.playing) return;
+    game.paused = paused;
+    pauseOverlay.hidden = !paused;
+    pauseBtn.textContent = paused ? "繼續" : "暫停";
+    if (paused) stopRecognition("idle", "麥克風：暫停中");
+    else if (game.mode === "mic") requestMicAndStart();
+    else typeInput.focus();
+  }
+
+  function renderModeSwitch(){
+    var playing = !!(game && game.playing);
+    modeGroup.hidden = !playing;
+    modeMicBtn.setAttribute("aria-pressed", playing && game.mode === "mic" ? "true" : "false");
+    modeTypeBtn.setAttribute("aria-pressed", playing && game.mode === "type" ? "true" : "false");
+  }
+
+  /* Switching input method mid-game: fish already swimming keep their
+     pace, new fish use the other mode's speed. */
+  function switchMode(mode, announce){
+    if (!game || !game.playing) return;
+    var changed = game.mode !== mode;
+    game.mode = mode;
+    settings.lastMode = mode;
+    saveJSON(LS_SETTINGS, settings);
+    renderModeSwitch();
+    clampSpawnTimer();
+    if (game.paused) return;
+    if (mode === "mic"){
+      requestMicAndStart();
+    } else {
+      stopRecognition("off", "麥克風：關閉中");
+      setHeard('<span class="placeholder">打字就好。打完讀音，按 Enter 撈起來。</span>');
+      typeInput.focus();
+    }
+    if (announce && changed){
+      popText("score-pop",
+        mode === "type" ? "改打字，魚游慢一點" : "改講話",
+        pool.clientWidth/2, 30);
+    }
+  }
+
+  /* ---------------- Speech recognition ---------------- */
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var recognitionWanted = false;
+  var recognitionRunning = false;
+  var restartTimer = 0;
+  var restartDelay = 350;
+  var sessionStartedAt = 0;
+  var lastTranscriptAt = 0;
+  var micRequestSeq = 0;
+  var micState = "idle";
+  var lastHeardKey = "", lastHeardAt = 0;
+
+  function setHeard(html){ heardBox.innerHTML = html; }
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function setMicStatus(state, text){
+    micState = state;
+    micStatus.textContent = text;
+    var tone = state === "listening" ? " listening"
+      : (state === "requesting" || state === "retrying") ? " waiting"
+      : (state === "blocked" || state === "error" || state === "unsupported") ? " blocked" : "";
+    micStatus.className = "mic-status" + tone;
+    micDot.className = "mic-dot" + (state === "listening" ? " live"
+      : (state === "requesting" || state === "retrying") ? " waiting"
+      : (state === "blocked" || state === "error" || state === "unsupported") ? " blocked" : "");
+  }
+
+  function isEmbedded(){
+    try { return window.self !== window.top; } catch(e){ return true; }
+  }
+  function blockedMessage(){
+    if (isEmbedded()){
+      return "麥克風被擋住了，連詢問視窗都沒跳出來，應該是這個嵌入畫面不給用。先改打字玩。" +
+        "想講話的話，把遊戲用 Chrome 或 Edge 在新分頁打開再試。";
+    }
+    return "麥克風被擋住了。點網址列旁邊的圖示，把麥克風改成「允許」，再按上面「講話」。先打字玩也行。";
+  }
+
+  function micHardFail(state, statusText, msg){
+    recognitionWanted = false;
+    clearTimeout(restartTimer);
+    setMicStatus(state, statusText);
+    setMsg(msg);
+    setHeard('<span class="placeholder">麥克風沒開，先打字。好了再按上面「講話」。</span>');
+    if (game && game.playing && game.mode !== "type"){
+      game.mode = "type";
+      renderModeSwitch();
+      clampSpawnTimer();
+    }
+    if (game && game.playing && !game.paused) typeInput.focus();
+  }
+
+  function handleTranscript(text, isFinal){
+    var clean = text.trim();
+    if (!clean) return;
+    lastTranscriptAt = Date.now();
+    setHeard('聽到：<span class="jp-heard">' + escapeHtml(clean) + "</span>" +
+      (isFinal ? "" : ' <span class="placeholder">…</span>'));
+    var key = normalize(clean);
+    var now = Date.now();
+    if (key === lastHeardKey && now - lastHeardAt < 900) return;
+    if (tryCatch(clean)){
+      lastHeardKey = key; lastHeardAt = now;
+    }
+  }
+
+  function ensureRecognition(){
+    if (recognition) return true;
+    if (!SpeechRecognition) return false;
+    recognition = new SpeechRecognition();
+    recognition.lang = "ja-JP";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 3;
+
+    recognition.onstart = function(){
+      recognitionRunning = true;
+      sessionStartedAt = Date.now();
+      setMicStatus("listening", "麥克風：聆聽中");
+      if (Date.now() - lastTranscriptAt > 4000){
+        setHeard('<span class="placeholder">在聽了，唸讀音就好。聽到的字會出現在這裡。</span>');
+      }
+    };
+    recognition.onresult = function(event){
+      restartDelay = 350;
+      for (var i = event.resultIndex; i < event.results.length; i++){
+        var result = event.results[i];
+        var hit = false;
+        for (var a = 0; a < result.length; a++){
+          var transcript = result[a].transcript;
+          if (a === 0) handleTranscript(transcript, result.isFinal);
+          else if (!hit && game && game.playing){
+            var before = game.hits;
+            if (tryCatch(transcript) && game.hits > before) hit = true;
+          }
+        }
+      }
+    };
+    recognition.onerror = function(event){
+      var err = event.error;
+      if (err === "not-allowed" || err === "service-not-allowed"){
+        micHardFail("blocked", "麥克風：被擋住", blockedMessage());
+      } else if (err === "audio-capture"){
+        micHardFail("error", "麥克風：找不到裝置",
+          "找不到麥克風。看一下有沒有接好、被停用，好了按上面「講話」。先打字玩也行。");
+      } else if (err === "language-not-supported"){
+        micHardFail("error", "麥克風：辨識不支援日文",
+          "這個瀏覽器辨識不了日文，換 Chrome 或 Edge。先打字玩也行。");
+      } else if (err === "network"){
+        setMicStatus("retrying", "麥克風：連不上辨識服務");
+        setMsg("辨識要連網路，現在連不上，會自己重試。先打字也行。");
+      } else if (err === "no-speech"){
+        if (Date.now() - lastTranscriptAt > 4000){
+          setHeard('<span class="placeholder">還沒聽到聲音。靠近一點，大聲唸。</span>');
+        }
+      } else if (err === "aborted"){
+        if (recognitionWanted) setMicStatus("retrying", "麥克風：重新啟動中…");
+      } else {
+        setMsg("辨識出了點問題（" + err + "），會自己重試。先打字也行。");
+      }
+    };
+    recognition.onend = function(){
+      recognitionRunning = false;
+      if (Date.now() - sessionStartedAt > 2500) restartDelay = 350;
+      if (recognitionWanted && game && game.playing && !game.paused && game.mode === "mic"){
+        setMicStatus("retrying", "麥克風：重新啟動中…");
+        var delay = restartDelay;
+        restartDelay = Math.min(5000, Math.round(restartDelay * 1.8));
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(function(){
+          if (recognitionWanted && game && game.playing && !game.paused && game.mode === "mic"){
+            startRecognition();
+          }
+        }, delay);
+      }
+    };
+    return true;
+  }
+
+  function startRecognition(){
+    if (!ensureRecognition()){
+      micHardFail("unsupported", "麥克風：瀏覽器不支援",
+        "這個瀏覽器不能講話辨識，換 Chrome 或 Edge。先打字玩。");
+      return;
+    }
+    if (recognitionRunning){
+      setMicStatus("listening", "麥克風：聆聽中");
+      return;
+    }
+    clearTimeout(restartTimer);
+    setMicStatus("requesting", "麥克風：啟動中…");
+    try { recognition.start(); }
+    catch(e){
+      if (!e || e.name !== "InvalidStateError"){
+        setMicStatus("retrying", "麥克風：重新啟動中…");
+        setMsg("辨識沒啟動起來，正在重試。先打字也行。");
+      }
+    }
+  }
+
+  function handlePermissionError(err){
+    var name = err && err.name ? err.name : "";
+    if (name === "NotAllowedError" || name === "SecurityError"){
+      micHardFail("blocked", "麥克風：被擋住", blockedMessage());
+    } else if (name === "NotFoundError" || name === "OverconstrainedError"){
+      micHardFail("error", "麥克風：找不到裝置",
+        "找不到麥克風。看一下有沒有接好、被停用，好了按上面「講話」。先打字玩也行。");
+    } else if (name === "NotReadableError" || name === "AbortError"){
+      micHardFail("error", "麥克風：被其他程式占用",
+        "麥克風被別的程式占用了，像是視訊軟體。關掉它，再按上面「講話」。先打字玩也行。");
+    } else {
+      micHardFail("error", "麥克風：開啟失敗",
+        "麥克風開不起來" + (name ? "（" + name + "）" : "") + "。按上面「講話」再試一次，或先打字。");
+    }
+  }
+
+  function requestMicAndStart(){
+    ensureAudio();
+    if (!SpeechRecognition){
+      micHardFail("unsupported", "麥克風：瀏覽器不支援",
+        "這個瀏覽器不能講話辨識，換 Chrome 或 Edge。先打字玩。");
+      return;
+    }
+    recognitionWanted = true;
+    if (recognitionRunning){
+      setMicStatus("listening", "麥克風：聆聽中");
+      return;
+    }
+    var seq = ++micRequestSeq;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+      setMicStatus("requesting", "麥克風：等待權限…");
+      setHeard('<span class="placeholder">跳出詢問的話按「允許」。完全沒跳，就是被擋住了。</span>');
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        if (seq !== micRequestSeq || !recognitionWanted) return;
+        setMsg("");
+        startRecognition();
+      }).catch(function(err){
+        if (seq !== micRequestSeq || !recognitionWanted) return;
+        handlePermissionError(err);
+      });
+    } else if (!window.isSecureContext){
+      micHardFail("blocked", "麥克風：被擋住",
+        "這個頁面不給用麥克風。先打字玩；想講話，用 https 在新分頁打開再試。");
+    } else {
+      startRecognition();
+    }
+  }
+
+  function stopRecognition(state, text){
+    recognitionWanted = false;
+    micRequestSeq++;
+    clearTimeout(restartTimer);
+    if (recognition && recognitionRunning){
+      try { recognition.stop(); } catch(e){}
+    }
+    if (state) setMicStatus(state, text);
+  }
+
+  if (!SpeechRecognition){
+    $("micSupportNote").textContent =
+      "這個瀏覽器不能講話辨識，要講話換 Chrome 或 Edge。打字一樣能玩。";
+    setMicStatus("unsupported", "麥克風：瀏覽器不支援");
+  }
+
+  /* ---------------- Demo animation on the start card ----------------
+     Loops by itself: a fish swims in, the reading gets typed out
+     below, the poi scoops it up; then one swims off and strikes
+     pile up. Same fish / tag / poi pieces as the game. */
+  var demoLayer = $("demoLayer"), demoCaption = $("demoCaption"),
+      demoStrikes = $("demoStrikes"), demoTypeText = $("demoTypeText"),
+      demoEnter = $("demoEnter"),
+      demoPool = $("demoPool"), demoResumeBtn = $("demoResumeBtn");
+  var demoToken = 0;
+  var demoReduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function demoSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function demoAlive(token){ return token === demoToken && !startOverlay.hidden; }
+
+  function makeDemoTarget(word, kana, fishIdx){
+    var fish = FISH[fishIdx % FISH.length];
+    var el = makeTargetEl(word, kana, fish);
+    demoLayer.appendChild(el);
+    return { el:el, fish:fish };
+  }
+
+  function demoSplash(cx, cy){
+    var ring = document.createElement("div");
+    ring.className = "splash-ring";
+    ring.style.width = "96px"; ring.style.height = "34px";
+    ring.style.left = (cx-48) + "px"; ring.style.top = (cy-17) + "px";
+    demoLayer.appendChild(ring);
+    ring.animate([{transform:"scale(.3)",opacity:.95},{transform:"scale(1.45)",opacity:0}],
+      {duration:620, easing:"ease-out"}).onfinish = function(){ ring.remove(); };
+    for (var i=0;i<12;i++){
+      var drop = document.createElement("div");
+      drop.className = "splash-drop";
+      var size = 4 + Math.random()*7;
+      drop.style.width = size + "px"; drop.style.height = size + "px";
+      drop.style.left = (cx-size/2) + "px"; drop.style.top = (cy-size/2) + "px";
+      demoLayer.appendChild(drop);
+      var ang = -Math.PI/2 + (Math.random()-0.5)*2.1;
+      var dist = 34 + Math.random()*50;
+      var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist;
+      drop.animate([
+        {transform:"translate(0,0)", opacity:1},
+        {transform:"translate(" + dx + "px," + dy + "px)", opacity:1, offset:.45},
+        {transform:"translate(" + (dx*1.25) + "px," + (dy+54) + "px)", opacity:0}
+      ],{duration:520 + Math.random()*240, easing:"cubic-bezier(.2,.7,.4,1)"})
+      .onfinish = (function(el){ return function(){ el.remove(); }; })(drop);
+    }
+  }
+
+  function demoReset(){
+    demoLayer.innerHTML = "";
+    Array.prototype.forEach.call(demoStrikes.children, function(el){
+      el.classList.remove("lost");
+    });
+    demoTypeText.innerHTML = '<span class="ph">打讀音</span>';
+    demoEnter.hidden = true;
+    demoEnter.classList.remove("pressed");
+    demoCaption.textContent = "";
+  }
+
+  async function runDemo(token){
+    while (demoAlive(token)){
+      demoReset();
+      var poolW = demoPool.clientWidth || 380;
+      var poolH = demoPool.clientHeight || 240;
+      var laneY = Math.max(4, poolH*0.07);
+      var midX = poolW * 0.46;
+
+      /* 1. fish swims in, type the reading, scoop it up */
+      var t1 = makeDemoTarget("林檎", "りんご", 0);
+      demoCaption.textContent = "牌子上是單字，上面小字是讀音";
+      t1.el.animate([
+        {transform:"translate(-95px," + laneY + "px)"},
+        {transform:"translate(" + midX + "px," + (laneY+8) + "px)"}
+      ],{duration:2100, easing:"cubic-bezier(.3,.6,.4,1)", fill:"forwards"});
+      await demoSleep(2150); if (!demoAlive(token)) return;
+      var bob = t1.el.animate([
+        {transform:"translate(" + midX + "px," + (laneY+8) + "px)"},
+        {transform:"translate(" + (midX+16) + "px," + (laneY-2) + "px)"}
+      ],{duration:1100, direction:"alternate", iterations:Infinity, easing:"ease-in-out"});
+      demoCaption.textContent = "把讀音打完";
+      var typed = ["り", "りん", "りんご"];
+      for (var i=0;i<typed.length;i++){
+        demoTypeText.textContent = typed[i];
+        t1.el.classList.add("targeted");
+        await demoSleep(540); if (!demoAlive(token)) return;
+      }
+      demoCaption.textContent = "打完了，按 Enter";
+      demoEnter.hidden = false;
+      await demoSleep(650); if (!demoAlive(token)) return;
+      demoEnter.classList.add("pressed");
+      await demoSleep(320); if (!demoAlive(token)) return;
+      bob.cancel();
+      var fishCx = midX + 8, fishCy = laneY + 112;
+      var poi = document.createElement("div");
+      poi.className = "poi";
+      poi.innerHTML = poiSVG();
+      poi.style.left = fishCx + "px"; poi.style.top = fishCy + "px";
+      poi.style.width = "122px"; poi.style.height = "122px";
+      poi.style.margin = "-61px 0 0 -61px";
+      demoLayer.appendChild(poi);
+      poi.animate([
+        {transform:"translate(-30px,-104px) rotate(-14deg)", opacity:0},
+        {transform:"translate(0,-12px) rotate(-14deg)", opacity:1, offset:.32},
+        {transform:"translate(0,6px) rotate(-14deg)", opacity:1, offset:.48},
+        {transform:"translate(64px,-118px) rotate(-14deg)", opacity:1, offset:.82},
+        {transform:"translate(78px,-140px) rotate(-14deg)", opacity:0}
+      ],{duration:1150, easing:"cubic-bezier(.3,.7,.35,1)", fill:"forwards"});
+      t1.el.animate([
+        {transform:"translate(" + fishCx + "px," + (laneY+4) + "px) scale(1)", opacity:1},
+        {transform:"translate(" + fishCx + "px," + (laneY+16) + "px) scale(1)", opacity:1, offset:.32},
+        {transform:"translate(" + fishCx + "px," + (laneY-2) + "px) scale(1)", opacity:1, offset:.48},
+        {transform:"translate(" + (fishCx+64) + "px," + (laneY-96) + "px) scale(.66) rotate(7deg)", opacity:1, offset:.82},
+        {transform:"translate(" + (fishCx+78) + "px," + (laneY-118) + "px) scale(.5)", opacity:0}
+      ],{duration:1150, easing:"cubic-bezier(.3,.7,.35,1)", fill:"forwards"});
+      await demoSleep(560); if (!demoAlive(token)) return;
+      demoSplash(fishCx, fishCy + 14);
+      var pop = document.createElement("div");
+      pop.className = "meaning-pop";
+      pop.textContent = "林檎 ＝ 蘋果";
+      pop.style.left = fishCx + "px"; pop.style.top = (laneY + 150) + "px";
+      demoLayer.appendChild(pop);
+      pop.animate([
+        {transform:"translate(-50%,0) scale(.7)", opacity:0},
+        {transform:"translate(-50%,-14px) scale(1.06)", opacity:1, offset:.25},
+        {transform:"translate(-50%,-30px) scale(1)", opacity:1}
+      ],{duration:700, easing:"ease-out", fill:"forwards"});
+      demoCaption.textContent = "撈起來了，意思也出來了";
+      await demoSleep(1750); if (!demoAlive(token)) return;
+
+      /* 2. one swims off, strikes pile up */
+      demoReset();
+      var t2 = makeDemoTarget("猫", "ねこ", 2);
+      demoCaption.textContent = "沒撈到，就會游走";
+      t2.el.animate([
+        {transform:"translate(-95px," + (laneY+18) + "px)"},
+        {transform:"translate(" + (poolW+95) + "px," + (laneY+6) + "px)"}
+      ],{duration:3400, easing:"linear", fill:"forwards"});
+      await demoSleep(2600); if (!demoAlive(token)) return;
+      t2.el.classList.add("danger");
+      await demoSleep(900); if (!demoAlive(token)) return;
+      t2.el.remove();
+      demoStrikes.children[0].classList.add("lost");
+      demoCaption.textContent = "記一個 ✕";
+      await demoSleep(820); if (!demoAlive(token)) return;
+      demoStrikes.children[1].classList.add("lost");
+      await demoSleep(420); if (!demoAlive(token)) return;
+      demoStrikes.children[2].classList.add("lost");
+      demoCaption.textContent = "三個 ✕，結束";
+      await demoSleep(1900); if (!demoAlive(token)) return;
+    }
+  }
+
+  function startDemo(){
+    var token = ++demoToken;
+    if (demoReduced){
+      demoReset();
+      var t = makeDemoTarget("林檎", "りんご", 0);
+      t.el.style.transform = "translate(" + ((demoPool.clientWidth||380)/2) + "px,26px)";
+      demoTypeText.textContent = "りんご";
+      demoEnter.hidden = false;
+      demoCaption.textContent = "打完讀音，按 Enter 撈起來";
+      return;
+    }
+    runDemo(token);
+  }
+  function stopDemo(){ demoToken++; }
+
+  /* ---------------- Controls ---------------- */
+  $("startMicBtn").addEventListener("click", function(){ startGame("mic"); });
+  $("startTypeBtn").addEventListener("click", function(){ startGame("type"); });
+  startMistakeBtn.addEventListener("click", function(){
+    setSource("mistakes");
+    startGame(settings.lastMode || "type");
+  });
+  reviewMistakeBtn.addEventListener("click", function(){
+    var mode = game ? game.mode : (settings.lastMode || "type");
+    setSource("mistakes");
+    startGame(mode);
+  });
+  mistakeTopBtn.addEventListener("click", function(){
+    if (game && game.playing && !game.paused) setPaused(true);
+    $("profPanel").scrollIntoView({behavior:"smooth"});
+  });
+  $("againBtn").addEventListener("click", function(){
+    startGame(game && game.mode === "type" ? "type" : "mic");
+  });
+  $("backBtn").addEventListener("click", function(){
+    overOverlay.hidden = true;
+    startOverlay.hidden = false;
+    demoResumeBtn.hidden = true;
+    if (SpeechRecognition) setMicStatus("idle", "麥克風：未啟動");
+    startDemo();
+  });
+  $("howBtn").addEventListener("click", function(){
+    if (game && game.playing && !game.paused) setPaused(true);
+    pauseOverlay.hidden = true;
+    overOverlay.hidden = true;
+    startOverlay.hidden = false;
+    demoResumeBtn.hidden = !(game && game.playing);
+    startDemo();
+    stage.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  demoResumeBtn.addEventListener("click", function(){
+    stopDemo();
+    startOverlay.hidden = true;
+    setPaused(false);
+  });
+  startDemo();
+  pauseBtn.addEventListener("click", function(){
+    if (!startOverlay.hidden){ stopDemo(); startOverlay.hidden = true; }
+    if (game) setPaused(!game.paused);
+  });
+  modeMicBtn.addEventListener("click", function(){
+    ensureAudio();
+    if (!game || !game.playing) return;
+    if (game.mode === "mic" && !game.paused &&
+        (micState === "blocked" || micState === "error" || micState === "idle")){
+      requestMicAndStart();
+    } else {
+      switchMode("mic", true);
+    }
+  });
+  modeTypeBtn.addEventListener("click", function(){
+    if (game && game.playing) switchMode("type", true);
+  });
+  micSpeedSelect.value = settings.micSpeed;
+  typeSpeedSelect.value = settings.typeSpeed;
+  function onSpeedChange(mode, select){
+    if (mode === "type") settings.typeSpeed = select.value;
+    else settings.micSpeed = select.value;
+    saveJSON(LS_SETTINGS, settings);
+    if (game && game.playing){
+      clampSpawnTimer();
+      if (game.mode === mode){
+        popText("score-pop",
+          (mode === "type" ? "打字速度：" : "講話速度：") + SPEED_LABEL[select.value],
+          pool.clientWidth/2, 30);
+      } else {
+        setMsg((mode === "type" ? "打字" : "講話") + "速度改好了，切過去才會套用。");
+      }
+    }
+  }
+  micSpeedSelect.addEventListener("change", function(){ onSpeedChange("mic", micSpeedSelect); });
+  typeSpeedSelect.addEventListener("change", function(){ onSpeedChange("type", typeSpeedSelect); });
+  $("resumeBtn").addEventListener("click", function(){ setPaused(false); });
+  $("quitBtn").addEventListener("click", function(){
+    pauseOverlay.hidden = true;
+    endGame();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && game && game.playing && !game.paused) setPaused(true);
+  });
+
+  function renderKanaToggle(){
+    kanaToggle.textContent = "假名讀音：" + (settings.showKana ? "開" : "關");
+    kanaToggle.setAttribute("aria-pressed", settings.showKana ? "true" : "false");
+    document.querySelectorAll(".target-wrap").forEach(function(el){
+      el.classList.toggle("hide-kana", !settings.showKana);
+    });
+  }
+  kanaToggle.addEventListener("click", function(){
+    settings.showKana = !settings.showKana;
+    saveJSON(LS_SETTINGS, settings);
+    renderKanaToggle();
+  });
+  renderKanaToggle();
+
+  /* Typing only lights up the matching tag while you type; the catch
+     itself happens on submit (Enter or the 撈！ button) below. */
+  typeInput.addEventListener("compositionupdate", function(){
+    /* value may not be updated yet at this point; check right after */
+    setTimeout(updateTargetHighlight, 0);
+  });
+  typeInput.addEventListener("compositionend", updateTargetHighlight);
+  typeInput.addEventListener("input", updateTargetHighlight);
+  stage.addEventListener("click", function(ev){
+    if (game && game.playing && !game.paused && game.mode === "type" &&
+        !ev.target.closest("button")){
+      typeInput.focus();
+    }
+  });
+
+  typeForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    ensureAudio();
+    var text = typeInput.value.trim();
+    if (!text) return;
+    if (!game || !game.playing){
+      setMsg("先按開始，再打字。");
+      return;
+    }
+    if (game.mode === "mic" && !game.paused) switchMode("type", true);
+    if (tryCatch(text)){
+      setHeard('撈到：<span class="jp-heard">' + escapeHtml(text) + "</span>");
+      typeInput.value = "";
+    } else {
+      setHeard('「<span class="jp-heard">' + escapeHtml(text) + '</span>」沒撈到，再試一次。');
+      typeInput.select();
+    }
+    typeInput.focus();
+  });
+
+  /* ---------------- Word manager ---------------- */
+  var myWordList = $("myWordList"), builtinList = $("builtinList");
+  var sourceSelect = $("sourceSelect");
+  var profSummary = $("profSummary"), levelBars = $("levelBars"),
+      mistakeList = $("mistakeList");
+  var mistakeTypeBtn = $("mistakeTypeBtn"), mistakeMicBtn = $("mistakeMicBtn"),
+      clearStatsBtn = $("clearStatsBtn");
+  [packSelect, sourceSelect].forEach(function(sel){
+    SOURCE_OPTIONS.forEach(function(o){
+      var opt = document.createElement("option");
+      opt.value = o.id;
+      opt.textContent = o.label;
+      sel.appendChild(opt);
+    });
+    sel.value = settings.source;
+  });
+
+  /* Counts that move as you play: mistake book size on the top
+     button, the start/end cards, and both source dropdowns. */
+  function updateMistakeCounts(){
+    var n = mistakeWords().length;
+    if (mistakeTopBtn) mistakeTopBtn.textContent = "錯字本 · " + n;
+    if (startMistakeBtn){
+      startMistakeBtn.hidden = n === 0;
+      startMistakeBtn.textContent = "練錯字本 · " + n + " 個";
+    }
+    if (reviewMistakeBtn){
+      reviewMistakeBtn.hidden = n === 0;
+      reviewMistakeBtn.textContent = "練錯字本 · " + n + " 個";
+    }
+    [packSelect, sourceSelect].forEach(function(sel){
+      if (!sel) return;
+      Array.prototype.forEach.call(sel.options, function(opt){
+        if (opt.value === "mistakes") opt.textContent = "錯字本（" + n + " 個）";
+        else if (opt.value === "mine") opt.textContent = "只用我的（" + myWords.length + " 個）";
+        else if (opt.value === "all") opt.textContent = "全部等級混著（" + BUILTIN.length + " 個）";
+        else if (opt.value !== "mixed"){
+          var pack = PACKS.filter(function(p){ return p.id === opt.value; })[0];
+          if (pack) opt.textContent = pack.label + "（" + pack.words.length + " 個）";
+        }
+      });
+    });
+  }
+  function setSource(value){
+    var prev = settings.source;
+    settings.source = value;
+    var poolWords = wordPool();
+    if (game && game.playing && !poolWords.length){
+      /* nothing to switch to mid-game: keep this game as it is */
+      settings.source = prev;
+      packSelect.value = prev;
+      sourceSelect.value = prev;
+      setMsg(value === "mistakes"
+        ? "錯字本是空的，游走的字才會進來。這局先照舊玩。"
+        : "你還沒加自己的單字，先在左邊加幾個。這局先照舊玩。");
+      return;
+    }
+    saveJSON(LS_SETTINGS, settings);
+    packSelect.value = value;
+    sourceSelect.value = value;
+    renderWordLists();
+    if (game && game.playing && poolWords.length){
+      /* switch right away: fish already swimming stay, new ones
+         come from the level just picked */
+      game.pool = poolWords;
+      game.deck = [];
+      game.packLabel = sourceLabel(value);
+      updateHUD();
+      popText("score-pop", "換成 " + sourceLabel(value), pool.clientWidth/2, 30);
+    }
+    if (!poolWords.length){
+      setMsg(value === "mistakes"
+        ? "錯字本是空的，游走的字才會進來。"
+        : "你還沒加自己的單字，先在左邊加幾個。");
+    } else if (value === "mistakes"){
+      setMsg("換好了：錯字本，共 " + poolWords.length + " 個，連對兩次畢業。");
+    } else {
+      setMsg("換好了：" + sourceLabel(value) + "，共 " + poolWords.length + " 個單字。");
+    }
+  }
+  packSelect.addEventListener("change", function(){ setSource(packSelect.value); });
+  sourceSelect.addEventListener("change", function(){ setSource(sourceSelect.value); });
+  hudLevel.textContent = sourceLabel(settings.source);
+
+  function wordRow(w, deletable, index){
+    var li = document.createElement("li");
+    var a=document.createElement("span"); a.className="w"; a.textContent=w.word;
+    var b=document.createElement("span"); b.className="k"; b.textContent=w.kana;
+    var c=document.createElement("span"); c.className="m"; c.textContent=w.meaning || "";
+    li.appendChild(a); li.appendChild(b); li.appendChild(c);
+    var e = statFor(w);
+    var level = masteryLevel(e);
+    var weak = isWeakEntry(e);
+    var badge=document.createElement("span");
+    badge.className = "mastery" + (weak ? " weak" : level >= 4 ? " good" : level === 0 ? " new" : "");
+    badge.innerHTML = "";
+    var badgeLabel=document.createElement("span");
+    badgeLabel.textContent = weak ? "錯字本" : MASTERY_LABELS[level];
+    var dots=document.createElement("span");
+    dots.className = "dots";
+    dots.textContent = Array(level+1).join("●") + Array(6-level).join("○");
+    badge.appendChild(badgeLabel); badge.appendChild(dots);
+    if (e) badge.title = "對 " + e.c + " 次，游走 " + e.m + " 次";
+    li.appendChild(badge);
+    if (e && (e.c + e.m) > 0){
+      var counts=document.createElement("span");
+      counts.className = "stat-count";
+      counts.textContent = "對 " + e.c + " · 游走 " + e.m;
+      li.appendChild(counts);
+    }
+    if (deletable){
+      var btn=document.createElement("button");
+      btn.className="del"; btn.type="button"; btn.textContent="刪除";
+      btn.setAttribute("aria-label","刪除單字 " + w.word);
+      btn.addEventListener("click", function(){
+        var removed = myWords.splice(index,1)[0];
+        saveJSON(LS_WORDS, myWords);
+        /* drop its record too, unless the same word is built in */
+        if (removed && !BUILTIN.some(function(x){ return wordKey(x) === wordKey(removed); }) &&
+            !myWords.some(function(x){ return wordKey(x) === wordKey(removed); })){
+          delete stats[wordKey(removed)];
+          saveJSON(LS_STATS, stats);
+        }
+        renderWordLists();
+      });
+      li.appendChild(btn);
+    }
+    return li;
+  }
+
+  function renderProficiency(){
+    if (!profSummary) return;
+    var seen = {}, all = [];
+    BUILTIN.concat(myWords).forEach(function(w){
+      var key = wordKey(w);
+      if (!seen[key]){ seen[key] = true; all.push(w); }
+    });
+    var practiced = 0, mastered = 0;
+    all.forEach(function(w){
+      var e = statFor(w);
+      if (e && (e.c + e.m) > 0) practiced += 1;
+      if (masteryLevel(e) >= 4) mastered += 1;
+    });
+    var weak = mistakeWords();
+    profSummary.innerHTML =
+      '<div class="prof-stat"><strong>' + practiced + '</strong><span>練過（共 ' + all.length + ' 個）</span></div>' +
+      '<div class="prof-stat"><strong>' + mastered + '</strong><span>熟了</span></div>' +
+      '<div class="prof-stat weak"><strong>' + weak.length + '</strong><span>在錯字本裡</span></div>';
+
+    var groups = PACKS.map(function(p){ return {label:p.label, words:p.words}; });
+    if (myWords.length) groups.push({label:"我的單字", words:myWords});
+    levelBars.innerHTML = "";
+    groups.forEach(function(g){
+      var total = g.words.length, done = 0, good = 0, levelSum = 0;
+      g.words.forEach(function(w){
+        var e = statFor(w);
+        var level = masteryLevel(e);
+        if (e && (e.c + e.m) > 0) done += 1;
+        if (level >= 4) good += 1;
+        levelSum += level;
+      });
+      var pct = total ? Math.round(levelSum / (total * 5) * 100) : 0;
+      var row = document.createElement("div");
+      row.className = "level-row";
+      row.innerHTML =
+        '<span class="lv"></span>' +
+        '<span class="bar"><span class="seg-mastered" style="width:' +
+          (total ? good/total*100 : 0) + '%"></span>' +
+          '<span class="seg-practiced" style="width:' +
+          (total ? (done-good)/total*100 : 0) + '%"></span></span>' +
+        '<span class="lv-meta">練過 ' + done + '/' + total + ' · 熟練度 ' + pct + '%</span>';
+      row.querySelector(".lv").textContent = g.label;
+      levelBars.appendChild(row);
+    });
+
+    mistakeList.innerHTML = "";
+    if (!weak.length){
+      var li = document.createElement("li");
+      li.className = "empty-row";
+      li.innerHTML = '<span class="empty">錯字本是空的。沒撈到、游走的字會進來。</span>';
+      mistakeList.appendChild(li);
+    } else {
+      weak.forEach(function(w){
+        var e = statFor(w);
+        var item = document.createElement("li");
+        var a=document.createElement("span"); a.className="w"; a.textContent=w.word;
+        var b=document.createElement("span"); b.className="k"; b.textContent=w.kana;
+        var c=document.createElement("span"); c.className="m"; c.textContent=w.meaning || "";
+        var ok=document.createElement("button");
+        ok.className="ok-btn"; ok.type="button"; ok.textContent="我會了";
+        ok.setAttribute("aria-label","把 " + w.word + " 移出錯字本");
+        ok.addEventListener("click", function(){
+          var entry = statFor(w);
+          if (entry){ entry.ok = true; saveJSON(LS_STATS, stats); }
+          renderWordLists();
+          setMsg("「" + w.word + "」移出錯字本了。之後再游走，還是會回來。");
+        });
+        var meta=document.createElement("span"); meta.className="meta";
+        meta.textContent = e
+          ? "游走 " + e.m + " 次 · 對 " + e.c + " 次 · 再連對 " + (2 - e.streak) + " 次畢業"
+          : "";
+        item.appendChild(a); item.appendChild(b); item.appendChild(c);
+        item.appendChild(ok); item.appendChild(meta);
+        mistakeList.appendChild(item);
+      });
+    }
+    mistakeTypeBtn.disabled = !weak.length;
+    mistakeMicBtn.disabled = !weak.length;
+    mistakeTypeBtn.textContent = "用打字練錯字本" + (weak.length ? "（" + weak.length + " 個）" : "");
+    mistakeMicBtn.textContent = "用講話練錯字本" + (weak.length ? "（" + weak.length + " 個）" : "");
+    updateMistakeCounts();
+  }
+
+  function renderWordLists(){
+    $("wordCount").textContent =
+      "現在用的是「" + sourceLabel(settings.source) + "」。內建全部 " +
+      BUILTIN.length + " 個，我的 " + myWords.length + " 個。";
+    myWordList.innerHTML = "";
+    if (!myWords.length){
+      var li=document.createElement("li");
+      li.innerHTML = '<span class="empty">還沒有自己的單字。左邊加幾個吧。</span>';
+      myWordList.appendChild(li);
+    } else {
+      myWords.forEach(function(w,i){ myWordList.appendChild(wordRow(w,true,i)); });
+    }
+    builtinList.innerHTML = "";
+    PACKS.forEach(function(p){
+      var det = document.createElement("details");
+      det.className = "pack-details";
+      if (p.id === settings.source) det.open = true;
+      var sum = document.createElement("summary");
+      sum.textContent = p.label;
+      var cnt = document.createElement("span");
+      cnt.className = "cnt";
+      cnt.textContent = p.words.length + " 個";
+      sum.appendChild(cnt);
+      det.appendChild(sum);
+      var ul = document.createElement("ul");
+      ul.className = "word-list";
+      p.words.forEach(function(w){ ul.appendChild(wordRow(w,false,0)); });
+      det.appendChild(ul);
+      builtinList.appendChild(det);
+    });
+    renderProficiency();
+  }
+  renderWordLists();
+
+  mistakeTypeBtn.addEventListener("click", function(){
+    setSource("mistakes");
+    startGame("type");
+    stage.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  mistakeMicBtn.addEventListener("click", function(){
+    setSource("mistakes");
+    startGame("mic");
+    stage.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  var clearArmTimer = 0;
+  clearStatsBtn.addEventListener("click", function(){
+    if (!clearStatsBtn.classList.contains("armed")){
+      clearStatsBtn.classList.add("armed");
+      clearStatsBtn.textContent = "確定要清掉？再按一次";
+      clearTimeout(clearArmTimer);
+      clearArmTimer = setTimeout(function(){
+        clearStatsBtn.classList.remove("armed");
+        clearStatsBtn.textContent = "清除熟練度記錄";
+      }, 3500);
+      return;
+    }
+    clearTimeout(clearArmTimer);
+    clearStatsBtn.classList.remove("armed");
+    clearStatsBtn.textContent = "清除熟練度記錄";
+    stats = {};
+    saveJSON(LS_STATS, stats);
+    renderWordLists();
+    setMsg("記錄清掉了，熟練度和錯字本從頭來。");
+  });
+
+  $("addForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var word = $("fWord").value.trim();
+    var kana = $("fKana").value.trim();
+    var meaning = $("fMeaning").value.trim();
+    if (!word || !kana || !meaning) return;
+    var exists = myWords.some(function(w){
+      return normalize(w.word) === normalize(word) && normalize(w.kana) === normalize(kana);
+    });
+    if (exists){
+      setMsg("「" + word + "」加過了。");
+      return;
+    }
+    myWords.push({word:word, kana:kana, meaning:meaning});
+    saveJSON(LS_WORDS, myWords);
+    renderWordLists();
+    $("fWord").value=""; $("fKana").value=""; $("fMeaning").value="";
+    $("fWord").focus();
+    setMsg("加好了：「" + word + "（" + kana + "）」。");
+    if (game && game.playing &&
+        (settings.source === "mine" || settings.source === "mixed")){
+      game.pool = wordPool();
+      game.deck = [];
+    }
+  });
+
+  /* ---------------- Export / import ---------------- */
+  $("exportBtn").addEventListener("click", function(){
+    if (!myWords.length){
+      setMsg("還沒有自己的單字，先加幾個。");
+      return;
+    }
+    var pack = { app:"jp-voice-shooter", version:1, words:myWords };
+    var blob = new Blob([JSON.stringify(pack,null,2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "我的日文單字包.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setMsg("匯出了，" + myWords.length + " 個單字。檔案傳給朋友就行。");
+  });
+
+  var importFile = $("importFile");
+  $("importBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = JSON.parse(String(reader.result));
+        var list = Array.isArray(data) ? data : data.words;
+        if (!Array.isArray(list)) throw new Error("bad format");
+        var added = 0, skipped = 0;
+        list.forEach(function(w){
+          if (!w || !w.word || !w.kana){ skipped++; return; }
+          var item = {
+            word:String(w.word).trim(),
+            kana:String(w.kana).trim(),
+            meaning:String(w.meaning || "").trim()
+          };
+          var dup = myWords.some(function(x){
+            return normalize(x.word) === normalize(item.word) &&
+                   normalize(x.kana) === normalize(item.kana);
+          });
+          if (dup){ skipped++; return; }
+          myWords.push(item); added++;
+        });
+        saveJSON(LS_WORDS, myWords);
+        renderWordLists();
+        if (game && game.playing &&
+            (settings.source === "mine" || settings.source === "mixed")){
+          game.pool = wordPool();
+          game.deck = [];
+        }
+        setMsg("匯入好了，加了 " + added + " 個" +
+          (skipped ? "，跳過 " + skipped + " 個（重複或不完整）" : "") + "。");
+      } catch(e){
+        setMsg("這個檔案讀不起來。要用這個遊戲匯出的單字包才行。");
+      }
+    };
+    reader.readAsText(file);
+  });
+})();
+</script>
+</body>
+</html>
