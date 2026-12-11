@@ -61,11 +61,6 @@
     padding:0 12px;font-size:14.5px;font-weight:800;
   }
   .settings select:focus{outline:3px solid var(--gold);outline-offset:1px}
-  .mode-switch{display:flex;background:rgba(0,0,0,.45);border-radius:999px;padding:3px}
-  .mode-btn{min-height:32px;border:0;border-radius:999px;background:transparent;color:#a9c2da;
-    padding:0 18px;font-weight:900;font-size:14.5px}
-  .mode-btn[aria-pressed="true"]{background:var(--shu);color:#fff}
-  .settings .note{font-size:12.5px;color:#93aec9;font-weight:500}
   .settings select#packSelect{max-width:min(62vw,260px)}
   .pack-details{margin-top:6px}
   .pack-details summary{font-size:15px}
@@ -276,7 +271,8 @@
     font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:800;font-size:22px;color:var(--ink);
     box-shadow:0 4px 8px rgba(3,20,36,.4)}
   .demo-type .ph{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:13.5px;color:#93a3b5}
-  .demo-caret{width:2px;height:24px;background:var(--shu);animation:micpulse 1s steps(2,end) infinite}
+  .demo-caret{width:2px;height:24px;background:var(--shu);animation:blink 1s steps(2,end) infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
   .demo-enter{margin-left:10px;padding:2px 10px;border-radius:8px;background:var(--shu);color:#fff;
     font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:13px;box-shadow:0 3px 0 #7e241a}
   .demo-enter[hidden]{display:none}
@@ -309,19 +305,9 @@
     background:var(--paper);border-radius:16px;padding:12px 16px;
     box-shadow:inset 0 0 0 2px var(--line), 0 6px 0 rgba(3,10,18,.5);
   }
-  .mic-box{display:flex;align-items:center;gap:8px}
-  .mic-dot{width:13px;height:13px;border-radius:50%;background:#c4b28a;flex:none}
-  .mic-dot.live{background:var(--shu);animation:micpulse 1.1s steps(2,end) infinite}
-  @keyframes micpulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .mic-dot.waiting{background:var(--gold);animation:micpulse .8s steps(2,end) infinite}
-  .mic-dot.blocked{background:#7e241a}
-  .mic-status{font-size:14px;font-weight:900;color:var(--muted);white-space:nowrap}
-  .mic-status.listening{color:#2e7d46}
-  .mic-status.waiting{color:#a9761a}
-  .mic-status.blocked{color:#7e241a}
-  .heard{flex:1 1 170px;min-width:0;font-size:15px;line-height:1.6;color:#46586a}
-  .heard .jp-heard{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--ink);font-size:21px}
-  .heard .placeholder{color:var(--muted)}
+  .feedback{flex:1 1 170px;min-width:0;font-size:15px;line-height:1.6;color:#46586a}
+  .feedback .jp-text{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--ink);font-size:21px}
+  .feedback .placeholder{color:var(--muted)}
   .type-form{display:flex;gap:10px;flex:2 1 300px;min-width:0}
   .type-form input{
     flex:1;min-width:0;min-height:56px;border-radius:999px;border:3px solid #c9d4e2;
@@ -472,11 +458,10 @@
     .type-form{order:-1;flex:1 1 100%;width:100%}
     .type-form button{padding:0 18px;flex:none}
     .type-form input{min-height:52px;font-size:20px}
-    .heard{flex-basis:100%}
-    .settings .note{display:none}
-  }
+    .feedback{flex-basis:100%}
+    }
   @media (prefers-reduced-motion:reduce){
-    .mic-dot.live,.mic-dot.waiting,.target-wrap.danger .tag,
+    .target-wrap.danger .tag,
     .fish .tail,.fish .fin,.water-deco .ring,.water-deco .bubble{animation:none}
   }
 </style>
@@ -489,7 +474,7 @@
       <span class="logo-fish" id="logoFish" aria-hidden="true"></span>
       <div>
         <h1>撈字<span class="cut">金魚</span></h1>
-        <p class="tagline">唸出讀音，把金魚撈起來</p>
+        <p class="tagline">打出讀音，把金魚撈起來</p>
       </div>
     </div>
     <div class="spacer"></div>
@@ -499,32 +484,17 @@
     <button class="top-btn" id="pauseBtn" hidden>暫停</button>
   </header>
 
-  <div class="settings" aria-label="單字等級、速度與輸入方式設定">
+  <div class="settings" aria-label="單字等級與速度設定">
     <label class="group"><span class="lbl">單字等級</span>
       <select id="packSelect" aria-label="選擇單字等級"></select>
     </label>
-    <div class="group" id="modeGroup" hidden>
-      <span class="lbl">輸入方式</span>
-      <div class="mode-switch" role="group" aria-label="切換輸入方式">
-        <button type="button" class="mode-btn" id="modeMicBtn" aria-pressed="false">講話</button>
-        <button type="button" class="mode-btn" id="modeTypeBtn" aria-pressed="false">打字</button>
-      </div>
-    </div>
-    <label class="group"><span class="lbl">講話速度</span>
-      <select id="micSpeedSelect" aria-label="講話模式速度">
+    <label class="group"><span class="lbl">速度</span>
+      <select id="speedSelect" aria-label="遊戲速度">
         <option value="slow">慢一點</option>
         <option value="standard">標準</option>
         <option value="fast">快一點</option>
       </select>
     </label>
-    <label class="group"><span class="lbl">打字速度</span>
-      <select id="typeSpeedSelect" aria-label="打字模式速度">
-        <option value="slow">慢一點</option>
-        <option value="standard">標準</option>
-        <option value="fast">快一點</option>
-      </select>
-    </label>
-    <span class="note">打字比較慢，兩邊分開調。</span>
   </div>
 
   <div class="stage" id="stage">
@@ -618,15 +588,13 @@
           </div>
           <div class="demo-side">
             <p>金魚帶著單字游過去。</p>
-            <p>唸出讀音，或把讀音打完按 Enter，就撈起來了。</p>
+            <p>把讀音打完，按 Enter，就撈起來了。</p>
             <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
             <p class="note">單字照 JLPT 分級，上面可以換。游走的字進錯字本，連對兩次畢業。</p>
-            <p class="note" id="micSupportNote">講話固定用日文辨識（ja-JP），要用 Chrome 或 Edge，下方狀態列會顯示目前的辨識語言。唸 わたし 可能顯示「私」——那是日文漢字寫法，旁邊會附讀音。麥克風被擋就先打字。</p>
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn btn-primary" id="startTypeBtn">打字開始</button>
-          <button class="btn btn-red" id="startMicBtn">講話開始</button>
+          <button class="btn btn-red" id="startBtn">開始撈魚</button>
           <button class="btn" id="startMistakeBtn" hidden>練錯字本</button>
           <button class="btn" id="demoResumeBtn" hidden>回去繼續</button>
         </div>
@@ -660,11 +628,7 @@
   </div>
 
   <div class="control-bar">
-    <div class="mic-box">
-      <div class="mic-dot" id="micDot" aria-hidden="true"></div>
-      <span class="mic-status" id="micStatus" role="status">麥克風：未啟動</span>
-    </div>
-    <div class="heard" id="heardBox"><span class="placeholder">還沒開始。按上面的按鈕就能玩。</span></div>
+    <div class="feedback" id="feedbackBox"><span class="placeholder">還沒開始。按上面的按鈕就能玩。</span></div>
     <form class="type-form" id="typeForm">
       <input id="typeInput" type="text" placeholder="打讀音，打完按 Enter 撈" autocomplete="off" enterkeyhint="send" aria-label="打字輸入讀音">
       <button type="submit">撈！</button>
@@ -724,8 +688,7 @@
       <h3 class="prof-subhead">錯字本</h3>
       <ul class="mistake-list" id="mistakeList"></ul>
       <div class="prof-actions">
-        <button class="btn btn-primary" id="mistakeTypeBtn">用打字練錯字本</button>
-        <button class="btn btn-red" id="mistakeMicBtn">用講話練錯字本</button>
+        <button class="btn btn-primary" id="mistakeBtn">練錯字本</button>
         <div class="spacer"></div>
         <button class="clear-btn" id="clearStatsBtn" type="button">清除熟練度記錄</button>
       </div>
@@ -739,7 +702,7 @@
 
   /* ---------------- Data (storage keys kept from earlier versions) ---------------- */
   /* Preset vocabulary, graded by JLPT level only: N5, N4, N3, N2, N1.
-     Common words for each level, picked for speaking practice. */
+     Common words for each level, picked for reading practice. */
   var PACKS = [
     { id:"n5", label:"N5", words:[
       ["私","わたし","我"],["あなた","あなた","你"],["先生","せんせい","老師"],["学生","がくせい","學生"],
@@ -885,7 +848,7 @@
   if (!Array.isArray(myWords)) myWords = [];
   myWords = myWords.filter(function(w){ return w && w.word && w.kana; });
 
-  var settings = loadJSON(LS_SETTINGS, {showKana:true, source:"n5", micSpeed:"standard", typeSpeed:"standard", v:3});
+  var settings = loadJSON(LS_SETTINGS, {showKana:true, source:"n5", speed:"standard", v:3});
   if (typeof settings.showKana !== "boolean") settings.showKana = true;
   if (settings.v !== 3){
     /* pre-v2: "all" meant builtin + mine, "builtin" meant builtin only */
@@ -900,9 +863,15 @@
     saveJSON(LS_SETTINGS, settings);
   }
   if (!SOURCE_OPTIONS.some(function(o){ return o.id === settings.source; })) settings.source = "n5";
-  if (["slow","standard","fast"].indexOf(settings.micSpeed) < 0) settings.micSpeed = "standard";
-  if (["slow","standard","fast"].indexOf(settings.typeSpeed) < 0) settings.typeSpeed = "standard";
-  if (settings.lastMode !== "mic" && settings.lastMode !== "type") settings.lastMode = "type";
+  /* older versions kept two speed settings; keep the one that
+     was used for typing, drop the rest */
+  if (["slow","standard","fast"].indexOf(settings.speed) < 0){
+    settings.speed = ["slow","standard","fast"].indexOf(settings.typeSpeed) >= 0
+      ? settings.typeSpeed : "standard";
+  }
+  delete settings.micSpeed;
+  delete settings.typeSpeed;
+  delete settings.lastMode;
 
   /* ---------------- Proficiency + mistake book ----------------
      Every word keeps its own record: correct catches, escapes,
@@ -1006,11 +975,9 @@
   var hudScore=$("hudScore"), hudCombo=$("hudCombo"), hudLevel=$("hudLevel"), strikesEl=$("strikes");
   var kanaToggle=$("kanaToggle"), pauseBtn=$("pauseBtn");
   var startOverlay=$("startOverlay"), overOverlay=$("overOverlay"), pauseOverlay=$("pauseOverlay");
-  var heardBox=$("heardBox"), micDot=$("micDot"), msgBox=$("msgBox");
+  var feedbackBox=$("feedbackBox"), msgBox=$("msgBox");
   var typeForm=$("typeForm"), typeInput=$("typeInput");
-  var micStatus=$("micStatus"), modeGroup=$("modeGroup");
-  var modeMicBtn=$("modeMicBtn"), modeTypeBtn=$("modeTypeBtn");
-  var micSpeedSelect=$("micSpeedSelect"), typeSpeedSelect=$("typeSpeedSelect");
+  var speedSelect=$("speedSelect");
   var packSelect=$("packSelect");
   var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
       reviewMistakeBtn=$("reviewMistakeBtn");
@@ -1126,118 +1093,13 @@
     return keys;
   }
 
-  /* Japanese recognition often answers in kanji spelling (わたし -> 私,
-     ありがとう -> 有難う). Map every known spelling back to its reading
-     so the catch is judged by sound, and the heard line can show the
-     reading next to the kanji instead of looking like Chinese. */
-  var READING_ALIASES = {
-    "今日は":"こんにちは", "有難う":"ありがとう", "有り難う":"ありがとう",
-    "有難う御座います":"ありがとうございます", "御座います":"ございます",
-    "下さい":"ください", "宜しく":"よろしく", "有る":"ある", "居る":"いる",
-    "出来る":"できる", "分かる":"わかる", "沢山":"たくさん", "何故":"なぜ",
-    "如何":"いかが", "此処":"ここ", "其処":"そこ", "何処":"どこ",
-    "貴方":"あなた", "私達":"わたしたち", "皆":"みんな", "全て":"すべて",
-    "殆ど":"ほとんど", "既に":"すでに", "直ぐ":"すぐ", "漸く":"ようやく",
-    "是非":"ぜひ", "勿論":"もちろん", "大変":"たいへん", "結構":"けっこう",
-    "本当":"ほんとう", "嘘":"うそ", "凄い":"すごい", "可愛い":"かわいい",
-    "美味い":"うまい", "有難い":"ありがたい", "嬉しい":"うれしい"
-  };
-  var readingMapCache = null, readingMapCacheSize = -1;
-  function readingMap(){
-    if (readingMapCache && readingMapCacheSize === myWords.length){
-      return readingMapCache;
-    }
-    var map = {};
-    Object.keys(READING_ALIASES).forEach(function(k){
-      map[normalize(k)] = READING_ALIASES[k];
-    });
-    BUILTIN.concat(myWords).forEach(function(w){
-      var word = normalize(w.word), kana = normalize(w.kana);
-      if (word && kana && word !== kana && !map[word]) map[word] = kana;
-    });
-    readingMapCache = map;
-    readingMapCacheSize = myWords.length;
-    return map;
-  }
-  /* Exact-spelling lookup for annotating the heard line: 私 -> わたし.
-     Returns "" when the transcript already is kana or is unknown. */
-  function readingForTranscript(text){
-    var t = normalize(text).replace(/(です|ます|だ|よ|ね)$/, "");
-    if (!t || !/[\u3400-\u9fff]/.test(t)) return "";
-    var map = readingMap();
-    if (map[t]) return map[t];
-    /* a known word with a kana tail, e.g. 食べます for たべる */
-    var best = "";
-    Object.keys(map).forEach(function(k){
-      if (k.length >= 2 && t.indexOf(k) === 0 && k.length > best.length) best = k;
-    });
-    return best ? map[best] : "";
-  }
-  /* Rewrite known kanji spellings inside a transcript to their readings,
-     longest first so 会社員 wins over 会社. */
-  function transcriptToReading(transcript){
-    var t = normalize(transcript);
-    var map = readingMap();
-    Object.keys(map).sort(function(a,b){ return b.length - a.length; })
-      .forEach(function(k){
-        if (k.length >= 2 && t.indexOf(k) >= 0) t = t.split(k).join(map[k]);
-      });
-    return t;
-  }
-  /* Loose kana form for voice only: voicing, small kana and long vowels
-     are what a one-word recognition most often gets slightly wrong. */
-  function looseKana(s){
-    var map = {"が":"か","ぎ":"き","ぐ":"く","げ":"け","ご":"こ",
-      "ざ":"さ","じ":"し","ず":"す","ぜ":"せ","ぞ":"そ",
-      "だ":"た","ぢ":"ち","づ":"つ","で":"て","ど":"と",
-      "ば":"は","び":"ひ","ぶ":"ふ","べ":"へ","ぼ":"ほ",
-      "ぱ":"は","ぴ":"ひ","ぷ":"ふ","ぺ":"へ","ぽ":"ほ",
-      "ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お",
-      "ゃ":"や","ゅ":"ゆ","ょ":"よ","っ":"つ","ゎ":"わ"};
-    return normalize(s).replace(/ー/g, "")
-      .replace(/[が-ぼぱ-ぽぁ-ょっゎ]/g, function(c){ return map[c] || c; })
-      .replace(/おう/g, "お").replace(/えい/g, "え");
-  }
-  function editDistance(a, b){
-    var prev = [], i, j;
-    for (j = 0; j <= b.length; j++) prev[j] = j;
-    for (i = 1; i <= a.length; i++){
-      var cur = [i];
-      for (j = 1; j <= b.length; j++){
-        cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
-          prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
-      }
-      prev = cur;
-    }
-    return prev[b.length];
-  }
-  /* 0 = exact hit, 1..2 = close enough for voice, -1 = no hit.
-     Typing stays exact: fuzzy only when the caller asks for it. */
-  function transcriptScore(transcript, wordObj, fuzzy){
-    var t = normalize(transcript);
-    if (!t) return -1;
-    var reading = transcriptToReading(transcript);
-    var keys = matchKeys(wordObj);
-    var i;
-    for (i = 0; i < keys.length; i++){
-      if (t.indexOf(keys[i]) >= 0 || reading.indexOf(keys[i]) >= 0) return 0;
-    }
-    if (!fuzzy) return -1;
-    var heard = looseKana(reading);
-    var target = looseKana(wordObj.kana);
-    if (!heard || !target) return -1;
-    if (heard === target) return 1;
-    /* a longer sentence only counts on an exact hit above; fuzzy is for
-       the single short word the player just said */
-    if (Math.abs(heard.length - target.length) > 1) return -1;
-    var d = editDistance(heard, target);
-    if (target.length >= 5 && d <= 2) return d;
-    if (target.length >= 4 && d === 1) return 1;
-    if (target.length === 3 && d === 1 && heard[0] === target[0]) return 1;
-    return -1;
-  }
-  function transcriptHits(transcript, wordObj){
-    return transcriptScore(transcript, wordObj, false) === 0;
+  /* Exact match on what was typed: the reading, or the word itself
+     as written. A longer input that contains the reading still
+     counts, so a trailing です does not spoil the catch. */
+  function inputMatches(text, wordObj){
+    var t = normalize(text);
+    if (!t) return false;
+    return matchKeys(wordObj).some(function(k){ return t.indexOf(k) >= 0; });
   }
 
   /* ---------------- Sound: splash + plip ---------------- */
@@ -1287,41 +1149,29 @@
     o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+0.38);
   }
 
-  /* ---------------- Game state & swim profiles ----------------
-     Fish swim straight across the pool with a gentle bob. Speed is set
-     as "seconds to cross the pool" so it feels the same on phone and
-     desktop. Typing kana is slower than saying it, so typing mode gets
-     a slower crossing, sparser spawns, and fewer fish at once. Each
-     mode also has its own slow/standard/fast setting on top. */
+  /* ---------------- Game state & swim profile ----------------
+     Fish swim straight across the pool with a gentle bob. Speed is
+     set as "seconds to cross the pool" so it feels the same on phone
+     and desktop, with a slow/standard/fast setting on top. */
   var SPEED_MULT = {
     slow:     { cross:1.4,  spawn:1.35 },
     standard: { cross:1,    spawn:1 },
     fast:     { cross:0.62, spawn:0.65 }
   };
   var SPEED_LABEL = { slow:"慢一點", standard:"標準", fast:"快一點" };
-  var PROFILES = {
-    mic: {
-      /* ~9.5s to cross: recognition itself lags a bit */
-      crossTime: function(level){ return Math.max(6.5, 9.5 - (level - 1) * 0.45); },
-      spawnEvery: function(level){ return Math.max(2.2, 3.2 - (level - 1) * 0.12); },
-      maxFish: 4,
-      levelInterval: 45
-    },
-    type: {
-      /* ~13s to cross, at most three: time to actually type */
-      crossTime: function(level){ return Math.max(9, 13 - (level - 1) * 0.5); },
-      spawnEvery: function(level){ return Math.max(3.4, 4.8 - (level - 1) * 0.15); },
-      maxFish: 3,
-      levelInterval: 60
-    }
+  var PROFILE = {
+    /* ~13s to cross, at most three fish: time to actually type */
+    crossTime: function(level){ return Math.max(9, 13 - (level - 1) * 0.5); },
+    spawnEvery: function(level){ return Math.max(3.4, 4.8 - (level - 1) * 0.15); },
+    maxFish: 3,
+    levelInterval: 60
   };
   var game = null;
-  function profileFor(mode){ return PROFILES[mode === "type" ? "type" : "mic"]; }
-  function speedMultiplier(mode){
-    return SPEED_MULT[mode === "type" ? settings.typeSpeed : settings.micSpeed] || SPEED_MULT.standard;
+  function speedMultiplier(){
+    return SPEED_MULT[settings.speed] || SPEED_MULT.standard;
   }
   function spawnInterval(){
-    return profileFor(game.mode).spawnEvery(game.level) * speedMultiplier(game.mode).spawn;
+    return PROFILE.spawnEvery(game.level) * speedMultiplier().spawn;
   }
   function clampSpawnTimer(){
     if (game && game.playing) game.spawnTimer = Math.min(game.spawnTimer, spawnInterval());
@@ -1412,8 +1262,8 @@
       if (!clash) break;
       laneY = 14 + Math.random() * Math.max(30, poolH - 190);
     }
-    var cross = profileFor(game.mode).crossTime(game.level) *
-      speedMultiplier(game.mode).cross * (0.9 + Math.random()*0.25);
+    var cross = PROFILE.crossTime(game.level) *
+      speedMultiplier().cross * (0.9 + Math.random()*0.25);
     var speed = (poolW + 220) / cross;
     var item = {
       data:w, fish:fish, el:el, fishEl:el.querySelector(".fish"),
@@ -1590,29 +1440,22 @@
     var poolW = pool.clientWidth;
     return f.dir > 0 ? f.x / poolW : 1 - f.x / poolW;
   }
-  function tryCatch(transcript, fuzzy){
+  function tryCatch(text){
     if (!game || !game.playing || game.paused) return false;
-    var candidates = [];
-    game.fish.forEach(function(f){
-      if (f.dead) return;
-      var score = transcriptScore(transcript, f.data, !!fuzzy);
-      if (score >= 0) candidates.push({ fish:f, score:score });
+    var candidates = game.fish.filter(function(f){
+      return !f.dead && inputMatches(text, f.data);
     });
     if (!candidates.length) return false;
-    /* exact beats close; among equals, the fish nearest the exit */
-    candidates.sort(function(a,b){
-      return a.score - b.score ||
-        exitProgress(b.fish) - exitProgress(a.fish);
-    });
-    catchFish(candidates[0].fish);
+    /* among equals, the fish nearest the exit goes first */
+    candidates.sort(function(a,b){ return exitProgress(b) - exitProgress(a); });
+    catchFish(candidates[0]);
     return true;
   }
   function updateTargetHighlight(){
     if (!game) return;
     /* trailing romaji letters are IME leftovers mid-syllable (りんg),
        ignore them so the matching tag stays lit while typing */
-    var n = game.mode === "type"
-      ? normalize(typeInput.value).replace(/[a-z]+$/, "") : "";
+    var n = normalize(typeInput.value).replace(/[a-z]+$/, "");
     game.fish.forEach(function(f){
       var on = !!n && !f.dead && matchKeys(f.data).some(function(k){
         return k.indexOf(n) === 0;
@@ -1629,7 +1472,7 @@
     var dt = Math.min(0.05, (ts - game.lastTs) / 1000);
     game.lastTs = ts;
     game.elapsed += dt;
-    var profile = profileFor(game.mode);
+    var profile = PROFILE;
     game.levelTimer += dt;
     if (game.levelTimer >= profile.levelInterval){
       game.levelTimer = 0;
@@ -1658,7 +1501,7 @@
     if (game && game.playing) updateTargetHighlight();
   }
 
-  function startGame(mode){
+  function startGame(){
     ensureAudio();
     var poolWords = wordPool();
     if (!poolWords.length){
@@ -1676,8 +1519,6 @@
       }
       return;
     }
-    settings.lastMode = mode;
-    saveJSON(LS_SETTINGS, settings);
     setMsg("");
     stopDemo();
     demoResumeBtn.hidden = true;
@@ -1686,7 +1527,7 @@
     bowlFish.innerHTML = "";
     bowlCount.textContent = "撈到 0 條";
     game = {
-      playing:true, paused:false, mode:mode, pool:poolWords,
+      playing:true, paused:false, pool:poolWords,
       packLabel:sourceLabel(settings.source), deck:[], lastWordKey:"",
       fish:[], score:0, combo:0, maxCombo:0, lives:3, level:1,
       hits:0, caught:0, escapes:0, graduated:0,
@@ -1699,22 +1540,15 @@
     pauseBtn.hidden = false;
     pauseBtn.textContent = "暫停";
     updateHUD();
-    renderModeSwitch();
     game.raf = requestAnimationFrame(loop);
-    if (mode === "mic") requestMicAndStart();
-    else {
-      stopRecognition("off", "麥克風：關閉中");
-      setHeard('<span class="placeholder">打字就好。打完讀音，按 Enter 撈起來。</span>');
-      typeInput.focus();
-    }
+    setFeedback('<span class="placeholder">打完讀音，按 Enter 撈起來。</span>');
+    typeInput.focus();
   }
 
   function endGame(){
     if (!game) return;
     game.playing = false;
     cancelAnimationFrame(game.raf);
-    stopRecognition("idle", "麥克風：未啟動");
-    renderModeSwitch();
     pauseBtn.hidden = true;
     $("finalScore").textContent = game.score + " 分";
     $("finalStats").textContent =
@@ -1761,344 +1595,14 @@
     game.paused = paused;
     pauseOverlay.hidden = !paused;
     pauseBtn.textContent = paused ? "繼續" : "暫停";
-    if (paused) stopRecognition("idle", "麥克風：暫停中");
-    else if (game.mode === "mic") requestMicAndStart();
-    else typeInput.focus();
+    if (!paused) typeInput.focus();
   }
 
-  function renderModeSwitch(){
-    var playing = !!(game && game.playing);
-    modeGroup.hidden = !playing;
-    modeMicBtn.setAttribute("aria-pressed", playing && game.mode === "mic" ? "true" : "false");
-    modeTypeBtn.setAttribute("aria-pressed", playing && game.mode === "type" ? "true" : "false");
-  }
-
-  /* Switching input method mid-game: fish already swimming keep their
-     pace, new fish use the other mode's speed. */
-  function switchMode(mode, announce){
-    if (!game || !game.playing) return;
-    var changed = game.mode !== mode;
-    game.mode = mode;
-    settings.lastMode = mode;
-    saveJSON(LS_SETTINGS, settings);
-    renderModeSwitch();
-    clampSpawnTimer();
-    if (game.paused) return;
-    if (mode === "mic"){
-      requestMicAndStart();
-    } else {
-      stopRecognition("off", "麥克風：關閉中");
-      setHeard('<span class="placeholder">打字就好。打完讀音，按 Enter 撈起來。</span>');
-      typeInput.focus();
-    }
-    if (announce && changed){
-      popText("score-pop",
-        mode === "type" ? "改打字，魚游慢一點" : "改講話",
-        pool.clientWidth/2, 30);
-    }
-  }
-
-  /* ---------------- Speech recognition ----------------
-     Always Japanese. The page itself is zh-Hant, and an unset lang
-     defaults to the page language -- that is how the engine ends up
-     listening in Chinese -- so every session is a brand-new object
-     with lang locked to ja-JP before start(), never a reused one.
-     The prefixed constructor is the long-standing Chrome engine;
-     prefer it over the newer unprefixed alias. */
-  var RECOGNITION_LANG = "ja-JP";
-  var SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
-  var recognition = null;
-  var recognitionWanted = false;
-  var recognitionRunning = false;
-  var restartTimer = 0;
-  var restartDelay = 350;
-  var sessionStartedAt = 0;
-  var lastTranscriptAt = 0;
-  var micRequestSeq = 0;
-  var micState = "idle";
-  var lastHeardKey = "", lastHeardAt = 0;
-
-  function setHeard(html){ heardBox.innerHTML = html; }
+  function setFeedback(html){ feedbackBox.innerHTML = html; }
   function escapeHtml(s){
     return s.replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
-  }
-
-  function setMicStatus(state, text){
-    micState = state;
-    micStatus.textContent = text;
-    var tone = state === "listening" ? " listening"
-      : (state === "requesting" || state === "retrying") ? " waiting"
-      : (state === "blocked" || state === "error" || state === "unsupported") ? " blocked" : "";
-    micStatus.className = "mic-status" + tone;
-    micDot.className = "mic-dot" + (state === "listening" ? " live"
-      : (state === "requesting" || state === "retrying") ? " waiting"
-      : (state === "blocked" || state === "error" || state === "unsupported") ? " blocked" : "");
-  }
-
-  function isEmbedded(){
-    try { return window.self !== window.top; } catch(e){ return true; }
-  }
-  function blockedMessage(){
-    if (isEmbedded()){
-      return "麥克風被擋住了，連詢問視窗都沒跳出來，應該是這個嵌入畫面不給用。先改打字玩。" +
-        "想講話的話，把遊戲用 Chrome 或 Edge 在新分頁打開再試。";
-    }
-    return "麥克風被擋住了。點網址列旁邊的圖示，把麥克風改成「允許」，再按上面「講話」。先打字玩也行。";
-  }
-
-  function micHardFail(state, statusText, msg){
-    recognitionWanted = false;
-    clearTimeout(restartTimer);
-    var rec = recognition;
-    recognition = null;
-    recognitionRunning = false;
-    if (rec){
-      try { rec.stop(); } catch(e){}
-    }
-    setMicStatus(state, statusText);
-    setMsg(msg);
-    setHeard('<span class="placeholder">麥克風沒開，先打字。好了再按上面「講話」。</span>');
-    if (game && game.playing && game.mode !== "type"){
-      game.mode = "type";
-      renderModeSwitch();
-      clampSpawnTimer();
-    }
-    if (game && game.playing && !game.paused) typeInput.focus();
-  }
-
-  /* Heard line, with the reading beside a kanji spelling so 私 reads
-     as わたし, not as Chinese. Unknown kanji-only results say so. */
-  function heardHtml(text, isFinal, caught){
-    var reading = readingForTranscript(text);
-    var note = "";
-    if (reading && normalize(reading) !== normalize(text)){
-      note = '<span class="placeholder">（' + escapeHtml(reading) + "）</span>";
-    } else if (!reading && /[\u3400-\u9fff]/.test(text) &&
-               !/[ぁ-ヶ]/.test(text)){
-      note = ' <span class="placeholder">（辨識回的漢字寫法）</span>';
-    }
-    return (caught ? "撈到：" : "聽到（日文）：") +
-      '<span class="jp-heard">' + escapeHtml(text) + "</span>" + note +
-      (isFinal ? "" : ' <span class="placeholder">…</span>');
-  }
-
-  /* One result, up to five candidate spellings: try them all (voice
-     matching is forgiving about one kana), and show the candidate
-     that actually caught the fish, not just the top guess. */
-  function handleTranscripts(texts, isFinal){
-    var candidates = [];
-    texts.forEach(function(t){
-      var clean = (t || "").trim();
-      if (clean && candidates.indexOf(clean) < 0) candidates.push(clean);
-    });
-    if (!candidates.length) return;
-    lastTranscriptAt = Date.now();
-    var now = Date.now();
-    for (var i = 0; i < candidates.length; i++){
-      var key = normalize(candidates[i]);
-      if (key === lastHeardKey && now - lastHeardAt < 1500) continue;
-      if (tryCatch(candidates[i], true)){
-        lastHeardKey = key; lastHeardAt = now;
-        setHeard(heardHtml(candidates[i], isFinal, true));
-        return;
-      }
-    }
-    setHeard(heardHtml(candidates[0], isFinal, false));
-  }
-
-  /* A fresh object for every session, configured before start().
-     Reusing one across restarts is how a stale language (the page's
-     zh-Hant) can survive into the next session. Events from an old
-     object are ignored by identity check. */
-  function createRecognition(){
-    if (!SpeechRecognition) return null;
-    var rec = new SpeechRecognition();
-    rec.lang = RECOGNITION_LANG;
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.maxAlternatives = 5;
-    /* Newer Chrome can recognise on-device; without a Japanese pack
-       that path is the wrong engine for this game. The server engine
-       is the one that has always honoured ja-JP, so ask for it. */
-    if ("processLocally" in rec){
-      try { rec.processLocally = false; } catch(e){}
-    }
-
-    rec.onstart = function(){
-      if (recognition !== rec) return;
-      recognitionRunning = true;
-      sessionStartedAt = Date.now();
-      /* Show the language the object actually carries, so a wrong
-         one is visible instead of silent. */
-      setMicStatus("listening",
-        "麥克風：聆聽中（" + (rec.lang || RECOGNITION_LANG) + "）");
-      if (Date.now() - lastTranscriptAt > 4000){
-        setHeard('<span class="placeholder">在聽了（日文辨識），唸讀音就好。聽到的字會出現在這裡。</span>');
-      }
-    };
-    rec.onresult = function(event){
-      if (recognition !== rec) return;
-      restartDelay = 350;
-      for (var i = event.resultIndex; i < event.results.length; i++){
-        var result = event.results[i];
-        var texts = [];
-        for (var a = 0; a < result.length; a++){
-          texts.push(result[a].transcript);
-        }
-        handleTranscripts(texts, result.isFinal);
-      }
-    };
-    rec.onerror = function(event){
-      if (recognition !== rec) return;
-      var err = event.error;
-      if (err === "not-allowed" || err === "service-not-allowed"){
-        micHardFail("blocked", "麥克風：被擋住", blockedMessage());
-      } else if (err === "audio-capture"){
-        micHardFail("error", "麥克風：找不到裝置",
-          "找不到麥克風。看一下有沒有接好、被停用，好了按上面「講話」。先打字玩也行。");
-      } else if (err === "language-not-supported"){
-        micHardFail("error", "麥克風：辨識不支援日文",
-          "這個瀏覽器辨識不了日文（ja-JP），換 Chrome 或 Edge。先打字玩也行。");
-      } else if (err === "network"){
-        setMicStatus("retrying", "麥克風：連不上辨識服務");
-        setMsg("辨識要連網路，現在連不上，會自己重試。先打字也行。");
-      } else if (err === "no-speech"){
-        if (Date.now() - lastTranscriptAt > 4000){
-          setHeard('<span class="placeholder">還沒聽到聲音。靠近一點，大聲唸。</span>');
-        }
-      } else if (err === "aborted"){
-        if (recognitionWanted) setMicStatus("retrying", "麥克風：重新啟動中…");
-      } else {
-        setMsg("辨識出了點問題（" + err + "），會自己重試。先打字也行。");
-      }
-    };
-    rec.onend = function(){
-      if (recognition !== rec) return;
-      recognitionRunning = false;
-      recognition = null;
-      if (Date.now() - sessionStartedAt > 2500) restartDelay = 350;
-      if (recognitionWanted && game && game.playing && !game.paused && game.mode === "mic"){
-        setMicStatus("retrying", "麥克風：重新啟動中（" + RECOGNITION_LANG + "）…");
-        var delay = restartDelay;
-        restartDelay = Math.min(5000, Math.round(restartDelay * 1.8));
-        clearTimeout(restartTimer);
-        restartTimer = setTimeout(function(){
-          if (recognitionWanted && game && game.playing && !game.paused && game.mode === "mic"){
-            startRecognition();
-          }
-        }, delay);
-      }
-    };
-    return rec;
-  }
-
-  function startRecognition(){
-    if (!SpeechRecognition){
-      micHardFail("unsupported", "麥克風：瀏覽器不支援",
-        "這個瀏覽器不能講話辨識，換 Chrome 或 Edge。先打字玩。");
-      return;
-    }
-    if (recognitionRunning && recognition){
-      setMicStatus("listening",
-        "麥克風：聆聽中（" + (recognition.lang || RECOGNITION_LANG) + "）");
-      return;
-    }
-    clearTimeout(restartTimer);
-    /* Never restart a used object: build a new one and lock the
-       language in immediately before start(), then read it back. */
-    recognition = createRecognition();
-    recognition.lang = RECOGNITION_LANG;
-    if (recognition.lang !== RECOGNITION_LANG){
-      micHardFail("error", "麥克風：辨識語言設定失敗",
-        "辨識語言沒能設成日文（ja-JP），現在是「" +
-        (recognition.lang || "未設定") + "」。換 Chrome 或 Edge 再試，先打字玩也行。");
-      recognition = null;
-      return;
-    }
-    setMicStatus("requesting",
-      "麥克風：啟動中（" + RECOGNITION_LANG + "）…");
-    try { recognition.start(); }
-    catch(e){
-      if (!e || e.name !== "InvalidStateError"){
-        recognitionRunning = false;
-        recognition = null;
-        setMicStatus("retrying", "麥克風：重新啟動中…");
-        setMsg("辨識沒啟動起來，正在重試。先打字也行。");
-      }
-    }
-  }
-
-  function handlePermissionError(err){
-    var name = err && err.name ? err.name : "";
-    if (name === "NotAllowedError" || name === "SecurityError"){
-      micHardFail("blocked", "麥克風：被擋住", blockedMessage());
-    } else if (name === "NotFoundError" || name === "OverconstrainedError"){
-      micHardFail("error", "麥克風：找不到裝置",
-        "找不到麥克風。看一下有沒有接好、被停用，好了按上面「講話」。先打字玩也行。");
-    } else if (name === "NotReadableError" || name === "AbortError"){
-      micHardFail("error", "麥克風：被其他程式占用",
-        "麥克風被別的程式占用了，像是視訊軟體。關掉它，再按上面「講話」。先打字玩也行。");
-    } else {
-      micHardFail("error", "麥克風：開啟失敗",
-        "麥克風開不起來" + (name ? "（" + name + "）" : "") + "。按上面「講話」再試一次，或先打字。");
-    }
-  }
-
-  function requestMicAndStart(){
-    ensureAudio();
-    if (!SpeechRecognition){
-      micHardFail("unsupported", "麥克風：瀏覽器不支援",
-        "這個瀏覽器不能講話辨識，換 Chrome 或 Edge。先打字玩。");
-      return;
-    }
-    recognitionWanted = true;
-    if (recognitionRunning && recognition){
-      setMicStatus("listening",
-        "麥克風：聆聽中（" + (recognition.lang || RECOGNITION_LANG) + "）");
-      return;
-    }
-    var seq = ++micRequestSeq;
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-      setMicStatus("requesting", "麥克風：等待權限…");
-      setHeard('<span class="placeholder">跳出詢問的話按「允許」。完全沒跳，就是被擋住了。</span>');
-      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-        stream.getTracks().forEach(function(t){ t.stop(); });
-        if (seq !== micRequestSeq || !recognitionWanted) return;
-        setMsg("");
-        startRecognition();
-      }).catch(function(err){
-        if (seq !== micRequestSeq || !recognitionWanted) return;
-        handlePermissionError(err);
-      });
-    } else if (!window.isSecureContext){
-      micHardFail("blocked", "麥克風：被擋住",
-        "這個頁面不給用麥克風。先打字玩；想講話，用 https 在新分頁打開再試。");
-    } else {
-      startRecognition();
-    }
-  }
-
-  function stopRecognition(state, text){
-    recognitionWanted = false;
-    micRequestSeq++;
-    clearTimeout(restartTimer);
-    var rec = recognition;
-    /* Detach first: the old object's onend must not touch the state
-       of whatever session starts next. */
-    recognition = null;
-    recognitionRunning = false;
-    if (rec){
-      try { rec.stop(); } catch(e){}
-    }
-    if (state) setMicStatus(state, text);
-  }
-
-  if (!SpeechRecognition){
-    $("micSupportNote").textContent =
-      "這個瀏覽器不能講話辨識，要講話換 Chrome 或 Edge。打字一樣能玩。";
-    setMicStatus("unsupported", "麥克風：瀏覽器不支援");
   }
 
   /* ---------------- Demo animation on the start card ----------------
@@ -2270,29 +1774,26 @@
   function stopDemo(){ demoToken++; }
 
   /* ---------------- Controls ---------------- */
-  $("startMicBtn").addEventListener("click", function(){ startGame("mic"); });
-  $("startTypeBtn").addEventListener("click", function(){ startGame("type"); });
+  $("startBtn").addEventListener("click", function(){ startGame(); });
   startMistakeBtn.addEventListener("click", function(){
     setSource("mistakes");
-    startGame(settings.lastMode || "type");
+    startGame();
   });
   reviewMistakeBtn.addEventListener("click", function(){
-    var mode = game ? game.mode : (settings.lastMode || "type");
     setSource("mistakes");
-    startGame(mode);
+    startGame();
   });
   mistakeTopBtn.addEventListener("click", function(){
     if (game && game.playing && !game.paused) setPaused(true);
     $("profPanel").scrollIntoView({behavior:"smooth"});
   });
   $("againBtn").addEventListener("click", function(){
-    startGame(game && game.mode === "type" ? "type" : "mic");
+    startGame();
   });
   $("backBtn").addEventListener("click", function(){
     overOverlay.hidden = true;
     startOverlay.hidden = false;
     demoResumeBtn.hidden = true;
-    if (SpeechRecognition) setMicStatus("idle", "麥克風：未啟動");
     startDemo();
   });
   $("howBtn").addEventListener("click", function(){
@@ -2314,38 +1815,16 @@
     if (!startOverlay.hidden){ stopDemo(); startOverlay.hidden = true; }
     if (game) setPaused(!game.paused);
   });
-  modeMicBtn.addEventListener("click", function(){
-    ensureAudio();
-    if (!game || !game.playing) return;
-    if (game.mode === "mic" && !game.paused &&
-        (micState === "blocked" || micState === "error" || micState === "idle")){
-      requestMicAndStart();
-    } else {
-      switchMode("mic", true);
-    }
-  });
-  modeTypeBtn.addEventListener("click", function(){
-    if (game && game.playing) switchMode("type", true);
-  });
-  micSpeedSelect.value = settings.micSpeed;
-  typeSpeedSelect.value = settings.typeSpeed;
-  function onSpeedChange(mode, select){
-    if (mode === "type") settings.typeSpeed = select.value;
-    else settings.micSpeed = select.value;
+  speedSelect.value = settings.speed;
+  speedSelect.addEventListener("change", function(){
+    settings.speed = speedSelect.value;
     saveJSON(LS_SETTINGS, settings);
     if (game && game.playing){
       clampSpawnTimer();
-      if (game.mode === mode){
-        popText("score-pop",
-          (mode === "type" ? "打字速度：" : "講話速度：") + SPEED_LABEL[select.value],
-          pool.clientWidth/2, 30);
-      } else {
-        setMsg((mode === "type" ? "打字" : "講話") + "速度改好了，切過去才會套用。");
-      }
+      popText("score-pop", "速度：" + SPEED_LABEL[speedSelect.value],
+        pool.clientWidth/2, 30);
     }
-  }
-  micSpeedSelect.addEventListener("change", function(){ onSpeedChange("mic", micSpeedSelect); });
-  typeSpeedSelect.addEventListener("change", function(){ onSpeedChange("type", typeSpeedSelect); });
+  });
   $("resumeBtn").addEventListener("click", function(){ setPaused(false); });
   $("quitBtn").addEventListener("click", function(){
     pauseOverlay.hidden = true;
@@ -2378,7 +1857,7 @@
   typeInput.addEventListener("compositionend", updateTargetHighlight);
   typeInput.addEventListener("input", updateTargetHighlight);
   stage.addEventListener("click", function(ev){
-    if (game && game.playing && !game.paused && game.mode === "type" &&
+    if (game && game.playing && !game.paused &&
         !ev.target.closest("button")){
       typeInput.focus();
     }
@@ -2393,12 +1872,11 @@
       setMsg("先按開始，再打字。");
       return;
     }
-    if (game.mode === "mic" && !game.paused) switchMode("type", true);
     if (tryCatch(text)){
-      setHeard('撈到：<span class="jp-heard">' + escapeHtml(text) + "</span>");
+      setFeedback('撈到：<span class="jp-text">' + escapeHtml(text) + "</span>");
       typeInput.value = "";
     } else {
-      setHeard('「<span class="jp-heard">' + escapeHtml(text) + '</span>」沒撈到，再試一次。');
+      setFeedback('「<span class="jp-text">' + escapeHtml(text) + '</span>」沒撈到，再試一次。');
       typeInput.select();
     }
     typeInput.focus();
@@ -2409,7 +1887,7 @@
   var sourceSelect = $("sourceSelect");
   var profSummary = $("profSummary"), levelBars = $("levelBars"),
       mistakeList = $("mistakeList");
-  var mistakeTypeBtn = $("mistakeTypeBtn"), mistakeMicBtn = $("mistakeMicBtn"),
+  var mistakeBtn = $("mistakeBtn"),
       clearStatsBtn = $("clearStatsBtn");
   [packSelect, sourceSelect].forEach(function(sel){
     SOURCE_OPTIONS.forEach(function(o){
@@ -2610,10 +2088,8 @@
         mistakeList.appendChild(item);
       });
     }
-    mistakeTypeBtn.disabled = !weak.length;
-    mistakeMicBtn.disabled = !weak.length;
-    mistakeTypeBtn.textContent = "用打字練錯字本" + (weak.length ? "（" + weak.length + " 個）" : "");
-    mistakeMicBtn.textContent = "用講話練錯字本" + (weak.length ? "（" + weak.length + " 個）" : "");
+    mistakeBtn.disabled = !weak.length;
+    mistakeBtn.textContent = "練錯字本" + (weak.length ? "（" + weak.length + " 個）" : "");
     updateMistakeCounts();
   }
 
@@ -2651,14 +2127,9 @@
   }
   renderWordLists();
 
-  mistakeTypeBtn.addEventListener("click", function(){
+  mistakeBtn.addEventListener("click", function(){
     setSource("mistakes");
-    startGame("type");
-    stage.scrollIntoView({behavior:"smooth", block:"center"});
-  });
-  mistakeMicBtn.addEventListener("click", function(){
-    setSource("mistakes");
-    startGame("mic");
+    startGame();
     stage.scrollIntoView({behavior:"smooth", block:"center"});
   });
   var clearArmTimer = 0;
@@ -2714,7 +2185,7 @@
       setMsg("還沒有自己的單字，先加幾個。");
       return;
     }
-    var pack = { app:"jp-voice-shooter", version:1, words:myWords };
+    var pack = { app:"kingyo-words", version:1, words:myWords };
     var blob = new Blob([JSON.stringify(pack,null,2)], {type:"application/json"});
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
