@@ -621,7 +621,7 @@
             <p>唸出讀音，或把讀音打完按 Enter，就撈起來了。</p>
             <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
             <p class="note">單字照 JLPT 分級，上面可以換。游走的字進錯字本，連對兩次畢業。</p>
-            <p class="note" id="micSupportNote">講話要用 Chrome 或 Edge。在這裡麥克風可能被擋住，被擋就先打字，一樣能玩。</p>
+            <p class="note" id="micSupportNote">講話固定用日文辨識（ja-JP），要用 Chrome 或 Edge，下方狀態列會顯示目前的辨識語言。唸 わたし 可能顯示「私」——那是日文漢字寫法，旁邊會附讀音。麥克風被擋就先打字。</p>
           </div>
         </div>
         <div class="btn-row">
@@ -1125,15 +1125,119 @@
     });
     return keys;
   }
-  function transcriptHits(transcript, wordObj){
-    var t = normalize(transcript);
-    if (!t) return false;
-    var tNoLong = t.replace(/ー/g, "");
-    var keys = matchKeys(wordObj);
-    for (var i=0;i<keys.length;i++){
-      if (t.indexOf(keys[i]) >= 0 || tNoLong.indexOf(keys[i]) >= 0) return true;
+
+  /* Japanese recognition often answers in kanji spelling (わたし -> 私,
+     ありがとう -> 有難う). Map every known spelling back to its reading
+     so the catch is judged by sound, and the heard line can show the
+     reading next to the kanji instead of looking like Chinese. */
+  var READING_ALIASES = {
+    "今日は":"こんにちは", "有難う":"ありがとう", "有り難う":"ありがとう",
+    "有難う御座います":"ありがとうございます", "御座います":"ございます",
+    "下さい":"ください", "宜しく":"よろしく", "有る":"ある", "居る":"いる",
+    "出来る":"できる", "分かる":"わかる", "沢山":"たくさん", "何故":"なぜ",
+    "如何":"いかが", "此処":"ここ", "其処":"そこ", "何処":"どこ",
+    "貴方":"あなた", "私達":"わたしたち", "皆":"みんな", "全て":"すべて",
+    "殆ど":"ほとんど", "既に":"すでに", "直ぐ":"すぐ", "漸く":"ようやく",
+    "是非":"ぜひ", "勿論":"もちろん", "大変":"たいへん", "結構":"けっこう",
+    "本当":"ほんとう", "嘘":"うそ", "凄い":"すごい", "可愛い":"かわいい",
+    "美味い":"うまい", "有難い":"ありがたい", "嬉しい":"うれしい"
+  };
+  var readingMapCache = null, readingMapCacheSize = -1;
+  function readingMap(){
+    if (readingMapCache && readingMapCacheSize === myWords.length){
+      return readingMapCache;
     }
-    return false;
+    var map = {};
+    Object.keys(READING_ALIASES).forEach(function(k){
+      map[normalize(k)] = READING_ALIASES[k];
+    });
+    BUILTIN.concat(myWords).forEach(function(w){
+      var word = normalize(w.word), kana = normalize(w.kana);
+      if (word && kana && word !== kana && !map[word]) map[word] = kana;
+    });
+    readingMapCache = map;
+    readingMapCacheSize = myWords.length;
+    return map;
+  }
+  /* Exact-spelling lookup for annotating the heard line: 私 -> わたし.
+     Returns "" when the transcript already is kana or is unknown. */
+  function readingForTranscript(text){
+    var t = normalize(text).replace(/(です|ます|だ|よ|ね)$/, "");
+    if (!t || !/[\u3400-\u9fff]/.test(t)) return "";
+    var map = readingMap();
+    if (map[t]) return map[t];
+    /* a known word with a kana tail, e.g. 食べます for たべる */
+    var best = "";
+    Object.keys(map).forEach(function(k){
+      if (k.length >= 2 && t.indexOf(k) === 0 && k.length > best.length) best = k;
+    });
+    return best ? map[best] : "";
+  }
+  /* Rewrite known kanji spellings inside a transcript to their readings,
+     longest first so 会社員 wins over 会社. */
+  function transcriptToReading(transcript){
+    var t = normalize(transcript);
+    var map = readingMap();
+    Object.keys(map).sort(function(a,b){ return b.length - a.length; })
+      .forEach(function(k){
+        if (k.length >= 2 && t.indexOf(k) >= 0) t = t.split(k).join(map[k]);
+      });
+    return t;
+  }
+  /* Loose kana form for voice only: voicing, small kana and long vowels
+     are what a one-word recognition most often gets slightly wrong. */
+  function looseKana(s){
+    var map = {"が":"か","ぎ":"き","ぐ":"く","げ":"け","ご":"こ",
+      "ざ":"さ","じ":"し","ず":"す","ぜ":"せ","ぞ":"そ",
+      "だ":"た","ぢ":"ち","づ":"つ","で":"て","ど":"と",
+      "ば":"は","び":"ひ","ぶ":"ふ","べ":"へ","ぼ":"ほ",
+      "ぱ":"は","ぴ":"ひ","ぷ":"ふ","ぺ":"へ","ぽ":"ほ",
+      "ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お",
+      "ゃ":"や","ゅ":"ゆ","ょ":"よ","っ":"つ","ゎ":"わ"};
+    return normalize(s).replace(/ー/g, "")
+      .replace(/[が-ぼぱ-ぽぁ-ょっゎ]/g, function(c){ return map[c] || c; })
+      .replace(/おう/g, "お").replace(/えい/g, "え");
+  }
+  function editDistance(a, b){
+    var prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++){
+      var cur = [i];
+      for (j = 1; j <= b.length; j++){
+        cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
+          prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  /* 0 = exact hit, 1..2 = close enough for voice, -1 = no hit.
+     Typing stays exact: fuzzy only when the caller asks for it. */
+  function transcriptScore(transcript, wordObj, fuzzy){
+    var t = normalize(transcript);
+    if (!t) return -1;
+    var reading = transcriptToReading(transcript);
+    var keys = matchKeys(wordObj);
+    var i;
+    for (i = 0; i < keys.length; i++){
+      if (t.indexOf(keys[i]) >= 0 || reading.indexOf(keys[i]) >= 0) return 0;
+    }
+    if (!fuzzy) return -1;
+    var heard = looseKana(reading);
+    var target = looseKana(wordObj.kana);
+    if (!heard || !target) return -1;
+    if (heard === target) return 1;
+    /* a longer sentence only counts on an exact hit above; fuzzy is for
+       the single short word the player just said */
+    if (Math.abs(heard.length - target.length) > 1) return -1;
+    var d = editDistance(heard, target);
+    if (target.length >= 5 && d <= 2) return d;
+    if (target.length >= 4 && d === 1) return 1;
+    if (target.length === 3 && d === 1 && heard[0] === target[0]) return 1;
+    return -1;
+  }
+  function transcriptHits(transcript, wordObj){
+    return transcriptScore(transcript, wordObj, false) === 0;
   }
 
   /* ---------------- Sound: splash + plip ---------------- */
@@ -1486,13 +1590,21 @@
     var poolW = pool.clientWidth;
     return f.dir > 0 ? f.x / poolW : 1 - f.x / poolW;
   }
-  function tryCatch(transcript){
+  function tryCatch(transcript, fuzzy){
     if (!game || !game.playing || game.paused) return false;
-    var candidates = game.fish.filter(function(f){
-      return !f.dead && transcriptHits(transcript, f.data);
-    }).sort(function(a,b){ return exitProgress(b) - exitProgress(a); });
+    var candidates = [];
+    game.fish.forEach(function(f){
+      if (f.dead) return;
+      var score = transcriptScore(transcript, f.data, !!fuzzy);
+      if (score >= 0) candidates.push({ fish:f, score:score });
+    });
     if (!candidates.length) return false;
-    catchFish(candidates[0]);
+    /* exact beats close; among equals, the fish nearest the exit */
+    candidates.sort(function(a,b){
+      return a.score - b.score ||
+        exitProgress(b.fish) - exitProgress(a.fish);
+    });
+    catchFish(candidates[0].fish);
     return true;
   }
   function updateTargetHighlight(){
@@ -1686,8 +1798,15 @@
     }
   }
 
-  /* ---------------- Speech recognition ---------------- */
-  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* ---------------- Speech recognition ----------------
+     Always Japanese. The page itself is zh-Hant, and an unset lang
+     defaults to the page language -- that is how the engine ends up
+     listening in Chinese -- so every session is a brand-new object
+     with lang locked to ja-JP before start(), never a reused one.
+     The prefixed constructor is the long-standing Chrome engine;
+     prefer it over the newer unprefixed alias. */
+  var RECOGNITION_LANG = "ja-JP";
+  var SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
   var recognition = null;
   var recognitionWanted = false;
   var recognitionRunning = false;
@@ -1732,6 +1851,12 @@
   function micHardFail(state, statusText, msg){
     recognitionWanted = false;
     clearTimeout(restartTimer);
+    var rec = recognition;
+    recognition = null;
+    recognitionRunning = false;
+    if (rec){
+      try { rec.stop(); } catch(e){}
+    }
     setMicStatus(state, statusText);
     setMsg(msg);
     setHeard('<span class="placeholder">麥克風沒開，先打字。好了再按上面「講話」。</span>');
@@ -1743,53 +1868,90 @@
     if (game && game.playing && !game.paused) typeInput.focus();
   }
 
-  function handleTranscript(text, isFinal){
-    var clean = text.trim();
-    if (!clean) return;
-    lastTranscriptAt = Date.now();
-    setHeard('聽到：<span class="jp-heard">' + escapeHtml(clean) + "</span>" +
-      (isFinal ? "" : ' <span class="placeholder">…</span>'));
-    var key = normalize(clean);
-    var now = Date.now();
-    if (key === lastHeardKey && now - lastHeardAt < 900) return;
-    if (tryCatch(clean)){
-      lastHeardKey = key; lastHeardAt = now;
+  /* Heard line, with the reading beside a kanji spelling so 私 reads
+     as わたし, not as Chinese. Unknown kanji-only results say so. */
+  function heardHtml(text, isFinal, caught){
+    var reading = readingForTranscript(text);
+    var note = "";
+    if (reading && normalize(reading) !== normalize(text)){
+      note = '<span class="placeholder">（' + escapeHtml(reading) + "）</span>";
+    } else if (!reading && /[\u3400-\u9fff]/.test(text) &&
+               !/[ぁ-ヶ]/.test(text)){
+      note = ' <span class="placeholder">（辨識回的漢字寫法）</span>';
     }
+    return (caught ? "撈到：" : "聽到（日文）：") +
+      '<span class="jp-heard">' + escapeHtml(text) + "</span>" + note +
+      (isFinal ? "" : ' <span class="placeholder">…</span>');
   }
 
-  function ensureRecognition(){
-    if (recognition) return true;
-    if (!SpeechRecognition) return false;
-    recognition = new SpeechRecognition();
-    recognition.lang = "ja-JP";
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 3;
+  /* One result, up to five candidate spellings: try them all (voice
+     matching is forgiving about one kana), and show the candidate
+     that actually caught the fish, not just the top guess. */
+  function handleTranscripts(texts, isFinal){
+    var candidates = [];
+    texts.forEach(function(t){
+      var clean = (t || "").trim();
+      if (clean && candidates.indexOf(clean) < 0) candidates.push(clean);
+    });
+    if (!candidates.length) return;
+    lastTranscriptAt = Date.now();
+    var now = Date.now();
+    for (var i = 0; i < candidates.length; i++){
+      var key = normalize(candidates[i]);
+      if (key === lastHeardKey && now - lastHeardAt < 1500) continue;
+      if (tryCatch(candidates[i], true)){
+        lastHeardKey = key; lastHeardAt = now;
+        setHeard(heardHtml(candidates[i], isFinal, true));
+        return;
+      }
+    }
+    setHeard(heardHtml(candidates[0], isFinal, false));
+  }
 
-    recognition.onstart = function(){
+  /* A fresh object for every session, configured before start().
+     Reusing one across restarts is how a stale language (the page's
+     zh-Hant) can survive into the next session. Events from an old
+     object are ignored by identity check. */
+  function createRecognition(){
+    if (!SpeechRecognition) return null;
+    var rec = new SpeechRecognition();
+    rec.lang = RECOGNITION_LANG;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    /* Newer Chrome can recognise on-device; without a Japanese pack
+       that path is the wrong engine for this game. The server engine
+       is the one that has always honoured ja-JP, so ask for it. */
+    if ("processLocally" in rec){
+      try { rec.processLocally = false; } catch(e){}
+    }
+
+    rec.onstart = function(){
+      if (recognition !== rec) return;
       recognitionRunning = true;
       sessionStartedAt = Date.now();
-      setMicStatus("listening", "麥克風：聆聽中");
+      /* Show the language the object actually carries, so a wrong
+         one is visible instead of silent. */
+      setMicStatus("listening",
+        "麥克風：聆聽中（" + (rec.lang || RECOGNITION_LANG) + "）");
       if (Date.now() - lastTranscriptAt > 4000){
-        setHeard('<span class="placeholder">在聽了，唸讀音就好。聽到的字會出現在這裡。</span>');
+        setHeard('<span class="placeholder">在聽了（日文辨識），唸讀音就好。聽到的字會出現在這裡。</span>');
       }
     };
-    recognition.onresult = function(event){
+    rec.onresult = function(event){
+      if (recognition !== rec) return;
       restartDelay = 350;
       for (var i = event.resultIndex; i < event.results.length; i++){
         var result = event.results[i];
-        var hit = false;
+        var texts = [];
         for (var a = 0; a < result.length; a++){
-          var transcript = result[a].transcript;
-          if (a === 0) handleTranscript(transcript, result.isFinal);
-          else if (!hit && game && game.playing){
-            var before = game.hits;
-            if (tryCatch(transcript) && game.hits > before) hit = true;
-          }
+          texts.push(result[a].transcript);
         }
+        handleTranscripts(texts, result.isFinal);
       }
     };
-    recognition.onerror = function(event){
+    rec.onerror = function(event){
+      if (recognition !== rec) return;
       var err = event.error;
       if (err === "not-allowed" || err === "service-not-allowed"){
         micHardFail("blocked", "麥克風：被擋住", blockedMessage());
@@ -1798,7 +1960,7 @@
           "找不到麥克風。看一下有沒有接好、被停用，好了按上面「講話」。先打字玩也行。");
       } else if (err === "language-not-supported"){
         micHardFail("error", "麥克風：辨識不支援日文",
-          "這個瀏覽器辨識不了日文，換 Chrome 或 Edge。先打字玩也行。");
+          "這個瀏覽器辨識不了日文（ja-JP），換 Chrome 或 Edge。先打字玩也行。");
       } else if (err === "network"){
         setMicStatus("retrying", "麥克風：連不上辨識服務");
         setMsg("辨識要連網路，現在連不上，會自己重試。先打字也行。");
@@ -1812,11 +1974,13 @@
         setMsg("辨識出了點問題（" + err + "），會自己重試。先打字也行。");
       }
     };
-    recognition.onend = function(){
+    rec.onend = function(){
+      if (recognition !== rec) return;
       recognitionRunning = false;
+      recognition = null;
       if (Date.now() - sessionStartedAt > 2500) restartDelay = 350;
       if (recognitionWanted && game && game.playing && !game.paused && game.mode === "mic"){
-        setMicStatus("retrying", "麥克風：重新啟動中…");
+        setMicStatus("retrying", "麥克風：重新啟動中（" + RECOGNITION_LANG + "）…");
         var delay = restartDelay;
         restartDelay = Math.min(5000, Math.round(restartDelay * 1.8));
         clearTimeout(restartTimer);
@@ -1827,24 +1991,39 @@
         }, delay);
       }
     };
-    return true;
+    return rec;
   }
 
   function startRecognition(){
-    if (!ensureRecognition()){
+    if (!SpeechRecognition){
       micHardFail("unsupported", "麥克風：瀏覽器不支援",
         "這個瀏覽器不能講話辨識，換 Chrome 或 Edge。先打字玩。");
       return;
     }
-    if (recognitionRunning){
-      setMicStatus("listening", "麥克風：聆聽中");
+    if (recognitionRunning && recognition){
+      setMicStatus("listening",
+        "麥克風：聆聽中（" + (recognition.lang || RECOGNITION_LANG) + "）");
       return;
     }
     clearTimeout(restartTimer);
-    setMicStatus("requesting", "麥克風：啟動中…");
+    /* Never restart a used object: build a new one and lock the
+       language in immediately before start(), then read it back. */
+    recognition = createRecognition();
+    recognition.lang = RECOGNITION_LANG;
+    if (recognition.lang !== RECOGNITION_LANG){
+      micHardFail("error", "麥克風：辨識語言設定失敗",
+        "辨識語言沒能設成日文（ja-JP），現在是「" +
+        (recognition.lang || "未設定") + "」。換 Chrome 或 Edge 再試，先打字玩也行。");
+      recognition = null;
+      return;
+    }
+    setMicStatus("requesting",
+      "麥克風：啟動中（" + RECOGNITION_LANG + "）…");
     try { recognition.start(); }
     catch(e){
       if (!e || e.name !== "InvalidStateError"){
+        recognitionRunning = false;
+        recognition = null;
         setMicStatus("retrying", "麥克風：重新啟動中…");
         setMsg("辨識沒啟動起來，正在重試。先打字也行。");
       }
@@ -1875,8 +2054,9 @@
       return;
     }
     recognitionWanted = true;
-    if (recognitionRunning){
-      setMicStatus("listening", "麥克風：聆聽中");
+    if (recognitionRunning && recognition){
+      setMicStatus("listening",
+        "麥克風：聆聽中（" + (recognition.lang || RECOGNITION_LANG) + "）");
       return;
     }
     var seq = ++micRequestSeq;
@@ -1904,8 +2084,13 @@
     recognitionWanted = false;
     micRequestSeq++;
     clearTimeout(restartTimer);
-    if (recognition && recognitionRunning){
-      try { recognition.stop(); } catch(e){}
+    var rec = recognition;
+    /* Detach first: the old object's onend must not touch the state
+       of whatever session starts next. */
+    recognition = null;
+    recognitionRunning = false;
+    if (rec){
+      try { rec.stop(); } catch(e){}
     }
     if (state) setMicStatus(state, text);
   }
