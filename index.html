@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   :root{
     --night:#0d2138; --night2:#122e4d; --indigo:#1d4066; --ai:#24507e;
     --ink:#1d2b3a; --paper:#f7f0dd; --paper2:#efe3c8; --muted:#6d7a89;
@@ -33,8 +34,8 @@
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
   .logo{display:flex;align-items:center;gap:11px;min-width:0}
-  .logo-fish{width:62px;height:44px;flex:none}
-  .logo-fish svg{width:100%;height:100%;display:block;overflow:visible}
+  .logo-fish,.logo-card{width:62px;height:44px;flex:none}
+  .logo-fish svg,.logo-card svg{width:100%;height:100%;display:block;overflow:visible}
   .topbar h1{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
     font-size:clamp(28px,4.5vw,38px);font-weight:800;letter-spacing:.14em;line-height:1.1}
   .topbar h1 .cut{color:#f0917f}
@@ -240,9 +241,10 @@
   .card h1{margin:0 0 8px;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
     font-size:clamp(32px,6vw,46px);font-weight:800;line-height:1.15;letter-spacing:.05em}
   .card p{color:#46586a;line-height:1.8;margin:8px 0;font-size:15.5px}
-  .card.demo-card{max-width:760px}
+  .card.demo-card{max-width:760px;padding-top:26px}
+  .card.demo-card h1{font-size:clamp(27px,4.5vw,36px);margin-bottom:12px}
   .demo-row{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start;margin-top:6px}
-  .demo-stage{position:relative;height:332px;overflow:hidden;border-radius:14px;
+  .demo-stage{position:relative;height:272px;overflow:hidden;border-radius:14px;
     border:3px solid #081726;
     background:linear-gradient(180deg,#0e2742 0%,#14324f 30%,#0f4c74 31%,#0b3a5e 100%)}
   .demo-pool{
@@ -323,6 +325,177 @@
   .type-form button:active{transform:translateY(4px);box-shadow:0 1px 0 #7e241a}
   .msg{width:100%;color:#8e2f26;font-size:14px;font-weight:700;line-height:1.65}
   .msg:empty{display:none}
+
+
+  /* ---------- mode picker (start card) ---------- */
+  .mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+  .mode-btn{
+    border:0;border-radius:14px;padding:12px 16px;text-align:left;
+    background:#fffdf6;color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 #c4b28a;
+    display:flex;flex-direction:column;gap:2px;min-height:64px;
+  }
+  .mode-btn .mode-name{font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+    font-size:21px;font-weight:800;letter-spacing:.06em;line-height:1.25}
+  .mode-btn .mode-desc{font-size:13.5px;font-weight:700;color:var(--muted)}
+  .mode-btn[aria-pressed="true"]{
+    background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 #b98a2e;
+  }
+  .mode-btn[aria-pressed="true"] .mode-desc{color:#8a6414}
+  .mode-btn:active{transform:translateY(3px)}
+  .mode-btn:focus-visible,.word-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- 字卡猜猜樂 : clean card desk, no fish ---------- */
+  body[data-mode="cards"] .scene,
+  body[data-mode="cards"] .pool-frame{display:none}
+  body[data-mode="cards"] .stage{
+    background-color:#173a5c;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36' viewBox='0 0 72 36'%3E%3Cg fill='none' stroke='%237fa8cc' stroke-opacity='.16' stroke-width='1.6'%3E%3Ccircle cx='0' cy='36' r='34'/%3E%3Ccircle cx='72' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='0' cy='36' r='24'/%3E%3Ccircle cx='72' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='0' cy='36' r='14'/%3E%3Ccircle cx='72' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:72px 36px;
+  }
+  .cards-board{
+    display:none;position:absolute;left:2.6%;right:2.6%;top:16.5%;bottom:3.6%;z-index:3;
+    border-radius:16px;padding:15px;
+    background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 118px),
+      repeating-linear-gradient(0deg,#8a5a33 0 13px,#7c4f27 13px 26px);
+    box-shadow:inset 0 2px 0 rgba(255,220,170,.35),inset 0 -3px 0 rgba(0,0,0,.35),
+      0 8px 14px rgba(3,10,18,.45);
+  }
+  body[data-mode="cards"] .cards-board{display:block}
+  .cards-mat{
+    position:relative;height:100%;border-radius:9px;padding:18px;
+    background:#1d4066;
+    box-shadow:inset 0 0 0 3px rgba(4,26,44,.55),inset 0 10px 22px rgba(210,240,255,.10);
+    display:grid;grid-template-columns:minmax(190px,300px) minmax(0,1fr);gap:18px;
+  }
+  .prompt-card{
+    position:relative;overflow:hidden;border-radius:14px;background:var(--paper);
+    box-shadow:inset 0 0 0 2px var(--line),0 5px 0 rgba(3,10,18,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:26px 16px 20px;min-width:0;
+  }
+  .prompt-card::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;
+    background:var(--shu)}
+  .prompt-label{font-size:13px;font-weight:900;letter-spacing:.22em;color:var(--muted)}
+  .prompt-meaning{
+    font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:clamp(38px,5vw,58px);line-height:1.22;margin:12px 0 14px;
+    word-break:break-all;color:var(--ink);
+  }
+  .prompt-meaning.long{font-size:clamp(28px,3.6vw,40px)}
+  .prompt-pack{
+    border-radius:999px;padding:3px 14px;font-size:13px;font-weight:900;
+    background:#e4edf6;color:var(--ai);box-shadow:inset 0 0 0 1.5px #b9cddd;
+  }
+  .prompt-hint{margin-top:14px;font-size:14px;font-weight:700;color:var(--muted)}
+  .word-cards{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(104px,148px));
+    gap:14px;align-content:center;min-height:0;min-width:0;
+  }
+  .word-card{
+    position:relative;border:0;border-radius:14px;background:#fffdf4;color:var(--ink);
+    padding:14px 10px;min-height:0;min-width:0;
+    box-shadow:inset 0 0 0 2px #e3d3ac,0 5px 0 rgba(3,10,18,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    transition:transform .12s,box-shadow .12s,opacity .2s,background .15s;
+    animation:cardDeal .35s ease both;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @keyframes cardDeal{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .word-card:hover:not(:disabled){
+    transform:translateY(-3px);
+    box-shadow:inset 0 0 0 2.5px var(--gold),0 8px 0 rgba(3,10,18,.45);
+  }
+  .word-card:active:not(:disabled){transform:translateY(2px);
+    box-shadow:inset 0 0 0 2.5px var(--gold),0 2px 0 rgba(3,10,18,.45)}
+  .word-card:disabled{cursor:default;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+  .wc-word{
+    font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:800;
+    font-size:clamp(26px,3.6vw,40px);line-height:1.15;text-align:center;word-break:break-all;
+  }
+  .word-card.long .wc-word{font-size:clamp(21px,2.8vw,31px)}
+  .word-card.xlong .wc-word{font-size:clamp(18px,2.3vw,25px)}
+  .wc-kana{
+    font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:700;
+    font-size:15.5px;color:#a83226;letter-spacing:.05em;line-height:1.3;
+    text-align:center;word-break:break-all;
+  }
+  .cards-board.hide-kana .wc-kana{visibility:hidden}
+  .word-card .badge{
+    position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;
+    font-size:17px;font-weight:900;color:#fff;line-height:1;
+  }
+  .word-card.is-correct,.word-card.is-reveal{
+    background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 5px 0 rgba(3,10,18,.45);
+    animation:cardPop .45s ease;
+  }
+  .word-card.is-correct .badge,.word-card.is-reveal .badge{display:flex;background:#2e7d4f}
+  .word-card.is-wrong{
+    background:#fbe3d8;box-shadow:inset 0 0 0 3px var(--shu),0 5px 0 rgba(3,10,18,.45);
+    animation:cardShake .4s ease;
+  }
+  .word-card.is-wrong .badge{display:flex;background:var(--shu)}
+  .word-card.is-dim{opacity:.48}
+  @keyframes cardPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1.2deg)}100%{transform:scale(1)}}
+  @keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+
+  /* cards preview on the start card */
+  .cards-preview{
+    border-radius:14px;border:3px solid #081726;background:#1d4066;
+    padding:14px;display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;
+    height:272px;align-items:stretch;
+  }
+  .preview-prompt{
+    position:relative;overflow:hidden;border-radius:12px;background:var(--paper);
+    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 rgba(3,10,18,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:16px 8px 10px;
+  }
+  .preview-prompt::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--shu)}
+  .preview-prompt .prompt-meaning{font-size:34px;margin:8px 0 10px}
+  .preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:1fr 1fr;gap:10px;align-content:center}
+  .preview-card{
+    position:relative;border-radius:12px;background:#fffdf4;color:var(--ink);
+    box-shadow:inset 0 0 0 2px #e3d3ac,0 4px 0 rgba(3,10,18,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:8px 4px;min-width:0;
+  }
+  .preview-card .wc-word{font-size:23px;white-space:nowrap}
+  .preview-card .wc-kana{font-size:13px;white-space:nowrap;letter-spacing:0}
+  .preview-card.is-answer{background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.45)}
+  .preview-card .badge{
+    position:absolute;top:6px;right:7px;width:24px;height:24px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:900;color:#fff;background:#2e7d4f;line-height:1;
+  }
+  @media (max-width:760px){
+    .cards-board{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
+    .cards-mat{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);
+      gap:12px;padding:12px}
+    .prompt-card{flex-direction:row;flex-wrap:wrap;gap:4px 14px;padding:16px 14px 12px}
+    .prompt-meaning{font-size:34px;margin:0}
+    .prompt-meaning.long{font-size:26px}
+    .prompt-hint{display:none}
+    .word-cards{grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;align-content:stretch}
+    .wc-word{font-size:26px}
+    .word-card.long .wc-word{font-size:21px}
+    .word-card.xlong .wc-word{font-size:18px}
+    .wc-kana{font-size:13.5px}
+    .cards-preview{height:auto;min-height:196px;grid-template-columns:96px minmax(0,1fr);padding:10px;gap:10px}
+    .preview-prompt .prompt-meaning{font-size:27px}
+    .preview-card .wc-word{font-size:19px}
+    .preview-card .wc-kana{font-size:11.5px}
+    .mode-btn{padding:10px 12px;min-height:58px}
+    .mode-btn .mode-name{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .word-card,.word-card.is-correct,.word-card.is-reveal,.word-card.is-wrong{animation:none}
+  }
 
   /* ---------- word manager ---------- */
   .manager{margin-top:26px;display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
@@ -466,15 +639,23 @@
   }
 </style>
 </head>
-<body>
+<body data-mode="kingyo">
 <div class="wrap">
 
   <header class="topbar">
     <div class="logo">
       <span class="logo-fish" id="logoFish" aria-hidden="true"></span>
+      <span class="logo-card" id="logoCard" aria-hidden="true" hidden>
+        <svg viewBox="0 0 62 44">
+          <rect x="6" y="8" width="34" height="30" rx="5" fill="#efe3c8" transform="rotate(-8 23 23)"/>
+          <rect x="20" y="5" width="36" height="32" rx="5" fill="#fffdf4" stroke="#d9c9a3" stroke-width="2"/>
+          <rect x="20" y="5" width="36" height="7" rx="3" fill="#c93a2e"/>
+          <text x="38" y="33" text-anchor="middle" font-size="19" font-weight="800" fill="#1d2b3a" font-family="'M PLUS Rounded 1c',sans-serif">あ</text>
+        </svg>
+      </span>
       <div>
-        <h1>撈字<span class="cut">金魚</span></h1>
-        <p class="tagline">打出讀音，把金魚撈起來</p>
+        <h1 id="gameTitle">撈字<span class="cut">金魚</span></h1>
+        <p class="tagline" id="gameTagline">打出讀音，把金魚撈起來</p>
       </div>
     </div>
     <div class="spacer"></div>
@@ -488,7 +669,7 @@
     <label class="group"><span class="lbl">單字等級</span>
       <select id="packSelect" aria-label="選擇單字等級"></select>
     </label>
-    <label class="group"><span class="lbl">速度</span>
+    <label class="group" id="speedGroup"><span class="lbl">速度</span>
       <select id="speedSelect" aria-label="遊戲速度">
         <option value="slow">慢一點</option>
         <option value="standard">標準</option>
@@ -563,6 +744,18 @@
       </div>
     </div>
 
+    <div class="cards-board" id="cardsBoard" aria-label="字卡猜猜樂">
+      <div class="cards-mat" id="cardsMat">
+        <div class="prompt-card">
+          <span class="prompt-label">中文意思</span>
+          <div class="prompt-meaning" id="promptMeaning">？</div>
+          <span class="prompt-pack" id="promptPack">N5</span>
+          <div class="prompt-hint">點對的日文字卡</div>
+        </div>
+        <div class="word-cards" id="wordCards"></div>
+      </div>
+    </div>
+
     <div class="stage-hud" aria-label="遊戲狀態">
       <div class="score-box">
         <div class="score-num" id="hudScore">0</div>
@@ -578,7 +771,18 @@
 
     <div class="overlay" id="startOverlay">
       <div class="card demo-card">
-        <h1>怎麼玩</h1>
+        <h1>選一種玩法</h1>
+        <div class="mode-picker" role="group" aria-label="選遊戲模式">
+          <button type="button" class="mode-btn" id="modeKingyoBtn" aria-pressed="true">
+            <span class="mode-name">撈字金魚</span>
+            <span class="mode-desc">打讀音撈金魚</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeCardsBtn" aria-pressed="false">
+            <span class="mode-name">字卡猜猜樂</span>
+            <span class="mode-desc">看中文點字卡</span>
+          </button>
+        </div>
+        <div id="kingyoHow">
         <div class="demo-row">
           <div class="demo-stage" id="demoStage" aria-label="玩法示範動畫">
             <div class="demo-caption" id="demoCaption"></div>
@@ -590,7 +794,33 @@
             <p>金魚帶著單字游過去。</p>
             <p>把讀音打完，按 Enter，就撈起來了。</p>
             <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
-            <p class="note">單字照 JLPT 分級，上面可以換。游走的字進錯字本，連對兩次畢業。</p>
+            <p class="note">單字照 JLPT 分級，上面可以換。答錯或游走的字進錯字本，連對兩次畢業。</p>
+          </div>
+        </div>
+        </div>
+        <div id="cardsHow" hidden>
+          <div class="demo-row">
+            <div class="cards-preview" aria-hidden="true">
+              <div class="preview-prompt">
+                <span class="prompt-label">中文意思</span>
+                <div class="prompt-meaning">蘋果</div>
+                <span class="prompt-pack">N5</span>
+              </div>
+              <div class="preview-grid">
+                <div class="preview-card"><span class="wc-word">猫</span><span class="wc-kana">ねこ</span></div>
+                <div class="preview-card is-answer"><span class="badge">○</span><span class="wc-word">林檎</span><span class="wc-kana">りんご</span></div>
+                <div class="preview-card"><span class="wc-word">学校</span><span class="wc-kana">がっこう</span></div>
+                <div class="preview-card"><span class="wc-word">雨</span><span class="wc-kana">あめ</span></div>
+                <div class="preview-card"><span class="wc-word">本</span><span class="wc-kana">ほん</span></div>
+                <div class="preview-card"><span class="wc-word">電車</span><span class="wc-kana">でんしゃ</span></div>
+              </div>
+            </div>
+            <div class="demo-side">
+              <p>左邊是中文，點右邊對的日文字卡。</p>
+              <p>字卡下面小字是讀音。</p>
+              <p>答錯記一個 ✕。三個 ✕，結束。</p>
+              <p class="note">單字照 JLPT 分級，上面可以換。答錯的字進錯字本，連對兩次畢業。</p>
+            </div>
           </div>
         </div>
         <div class="btn-row">
@@ -610,7 +840,8 @@
         <div class="btn-row">
           <button class="btn btn-primary" id="againBtn">再來一局</button>
           <button class="btn btn-red" id="reviewMistakeBtn" hidden>練錯字本</button>
-          <button class="btn" id="backBtn">回開始畫面</button>
+          <button class="btn" id="switchModeBtn">換玩字卡猜猜樂</button>
+          <button class="btn" id="backBtn">回選單</button>
         </div>
       </div>
     </div>
@@ -618,7 +849,7 @@
     <div class="overlay" id="pauseOverlay" hidden>
       <div class="card">
         <h1>暫停中</h1>
-        <p>休息一下，魚不會跑。</p>
+        <p>休息一下，不會跑掉。</p>
         <div class="btn-row">
           <button class="btn btn-primary" id="resumeBtn">繼續</button>
           <button class="btn" id="quitBtn">結束這局</button>
@@ -639,7 +870,7 @@
   <div class="manager">
     <section class="panel" aria-labelledby="addTitle">
       <h2 id="addTitle">加單字</h2>
-      <p class="sub">最近學到什麼就加什麼，金魚會帶著它游過去。存在這台裝置，下次打開還在。</p>
+      <p class="sub">最近學到什麼就加什麼，兩種玩法都會出到它。存在這台裝置，下次打開還在。</p>
       <form id="addForm">
         <div class="field">
           <label for="fWord">日文</label>
@@ -677,13 +908,13 @@
 
     <section class="panel panel-wide" id="profPanel" aria-labelledby="profTitle">
       <h2 id="profTitle">熟練度與錯字本</h2>
-      <p class="sub">答對和游走都會記下來。游走的字進錯字本，之後會多出現；連續答對兩次，就從錯字本畢業。快游出去才撈到的，也會多出現一點。</p>
+      <p class="sub">答對和答錯都會記下來。答錯的字進錯字本，之後會多出現；連續答對兩次，就從錯字本畢業。快游出去才撈到的，也會多出現一點。</p>
       <div class="prof-summary" id="profSummary"></div>
       <div class="level-bars" id="levelBars"></div>
       <p class="prof-legend">
         <span class="swatch mastered"></span>熟了
         <span class="swatch practiced"></span>練過
-        <span>熟練度照連續答對算，游走會掉下來。</span>
+        <span>熟練度照連續答對算，答錯會掉下來。</span>
       </p>
       <h3 class="prof-subhead">錯字本</h3>
       <ul class="mistake-list" id="mistakeList"></ul>
@@ -872,6 +1103,8 @@
   delete settings.micSpeed;
   delete settings.typeSpeed;
   delete settings.lastMode;
+  /* game mode: "kingyo" (typing) or "cards" (字卡猜猜樂) */
+  if (settings.mode !== "cards") settings.mode = "kingyo";
 
   /* ---------------- Proficiency + mistake book ----------------
      Every word keeps its own record: correct catches, escapes,
@@ -981,6 +1214,15 @@
   var packSelect=$("packSelect");
   var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
       reviewMistakeBtn=$("reviewMistakeBtn");
+  var logoFishEl=$("logoFish"), logoCardEl=$("logoCard"),
+      gameTitle=$("gameTitle"), gameTagline=$("gameTagline"),
+      speedGroup=$("speedGroup"),
+      cardsBoard=$("cardsBoard"), cardsMat=$("cardsMat"),
+      promptMeaning=$("promptMeaning"), promptPack=$("promptPack"),
+      wordCardsEl=$("wordCards"),
+      modeKingyoBtn=$("modeKingyoBtn"), modeCardsBtn=$("modeCardsBtn"),
+      kingyoHow=$("kingyoHow"), cardsHow=$("cardsHow"),
+      startBtn=$("startBtn"), switchModeBtn=$("switchModeBtn");
 
   /* ---------------- Goldfish (hand-drawn SVG, facing right) ----------------
      Flowing three-lobe tail that wags (CSS on .tail), fluttering fin,
@@ -1149,6 +1391,20 @@
     o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+0.38);
   }
 
+  function chimeSound(){
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    [660, 990].forEach(function(freq, i){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.setValueAtTime(freq, t + i*0.09);
+      g.gain.setValueAtTime(0.0001, t + i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.13, t + i*0.09 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i*0.09 + 0.34);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t + i*0.09); o.stop(t + i*0.09 + 0.4);
+    });
+  }
+
   /* ---------------- Game state & swim profile ----------------
      Fish swim straight across the pool with a gentle bob. Speed is
      set as "seconds to cross the pool" so it feels the same on phone
@@ -1226,8 +1482,11 @@
     if (!game) return;
     hudScore.textContent = game.score;
     hudCombo.textContent = game.combo >= 2 ? "連擊 ×" + game.combo : "";
-    hudLevel.textContent = (game.packLabel || sourceLabel(settings.source)) +
-      " · 速度等級 " + game.level;
+    hudLevel.textContent = game.mode === "cards"
+      ? (game.packLabel || sourceLabel(settings.source)) + " · 第 " +
+        Math.max(1, game.questionNo) + " 題"
+      : (game.packLabel || sourceLabel(settings.source)) +
+        " · 速度等級 " + game.level;
     var lost = 3 - game.lives;
     Array.prototype.forEach.call(strikesEl.children, function(el, i){
       el.classList.toggle("lost", i < lost);
@@ -1501,67 +1760,396 @@
     if (game && game.playing) updateTargetHighlight();
   }
 
-  function startGame(){
+  /* ---------------- Game modes ----------------
+     selectedMode is what the menu picker shows; body[data-mode] is
+     what the stage actually displays. They only split while a game
+     is paused behind the menu, so picking the other mode there does
+     not tear up the game in progress until 開始 is pressed. */
+  var selectedMode = settings.mode;
+  function modeName(mode){ return mode === "cards" ? "字卡猜猜樂" : "撈字金魚"; }
+
+  function renderCardIdle(){
+    promptMeaning.textContent = "？";
+    promptMeaning.className = "prompt-meaning";
+    promptPack.textContent = sourceLabel(settings.source);
+    wordCardsEl.innerHTML = "";
+    ["あ","か","さ","た","な","は"].forEach(function(kana, i){
+      var card = document.createElement("div");
+      card.className = "word-card";
+      card.setAttribute("aria-hidden", "true");
+      card.style.animationDelay = (i * 45) + "ms";
+      var w = document.createElement("span");
+      w.className = "wc-word"; w.textContent = kana;
+      var k = document.createElement("span");
+      k.className = "wc-kana"; k.textContent = "　";
+      card.appendChild(w); card.appendChild(k);
+      wordCardsEl.appendChild(card);
+    });
+  }
+
+  function applyVisualMode(mode){
+    document.body.setAttribute("data-mode", mode);
+    logoFishEl.hidden = mode === "cards";
+    logoCardEl.hidden = mode !== "cards";
+    if (mode === "cards"){
+      gameTitle.innerHTML = '字卡<span class="cut">猜猜樂</span>';
+      gameTagline.textContent = "看中文，點對的日文字卡";
+      document.title = "字卡猜猜樂";
+    } else {
+      gameTitle.innerHTML = '撈字<span class="cut">金魚</span>';
+      gameTagline.textContent = "打出讀音，把金魚撈起來";
+      document.title = "撈字金魚";
+    }
+    speedGroup.hidden = mode === "cards";
+    typeForm.hidden = mode === "cards";
+    cardsBoard.classList.toggle("hide-kana", !settings.showKana);
+    if (mode === "cards" && !(game && game.mode === "cards" && game.playing)){
+      renderCardIdle();
+    }
+  }
+
+  /* Picker in the menu: updates the how-to panel and start button.
+     Outside a running game the stage follows right away. */
+  function selectMode(mode){
+    selectedMode = mode;
+    settings.mode = mode;
+    saveJSON(LS_SETTINGS, settings);
+    modeKingyoBtn.setAttribute("aria-pressed", mode === "kingyo" ? "true" : "false");
+    modeCardsBtn.setAttribute("aria-pressed", mode === "cards" ? "true" : "false");
+    kingyoHow.hidden = mode !== "kingyo";
+    cardsHow.hidden = mode !== "cards";
+    startBtn.textContent = mode === "cards" ? "開始猜猜樂" : "開始撈魚";
+    if (!(game && game.playing)) applyVisualMode(mode);
+    if (!startOverlay.hidden){
+      if (mode === "kingyo") startDemo();
+      else stopDemo();
+    }
+  }
+  modeKingyoBtn.addEventListener("click", function(){ selectMode("kingyo"); });
+  modeCardsBtn.addEventListener("click", function(){ selectMode("cards"); });
+
+  /* ---------------- 字卡猜猜樂 ----------------
+     Left: a Chinese meaning. Right: six Japanese word cards, the
+     word big, its reading small underneath. Questions come from the
+     same weighted deck as the goldfish, so mistake-book words keep
+     coming back and every answer updates the same records. */
+  function hiraToKata(str){
+    return str.replace(/[ぁ-ゖ]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) + 0x60);
+    });
+  }
+  /* Reading shown under the word. A kana-only word would repeat
+     itself, so show the other kana script instead （あなた → アナタ,
+     コーヒー → こーひー). */
+  function displayKana(w){
+    if (normalize(w.word) !== normalize(w.kana)) return w.kana;
+    var kata = hiraToKata(w.kana);
+    return kata !== w.kana ? kata : kataToHira(w.kana);
+  }
+  function meaningTokens(meaning){
+    return String(meaning || "")
+      .replace(/[（）()]/g, " ")
+      .split(/[／\/、，,；;・\s]+/)
+      .filter(function(t){ return t.length > 0; });
+  }
+  /* Two words are too close to sit in the same question when a
+     player could defend either as the answer: same meaning (or one
+     meaning inside the other), same reading, or same written word. */
+  function tooClose(a, b){
+    if (wordKey(a) === wordKey(b)) return true;
+    if (normalize(a.word) === normalize(b.word)) return true;
+    if (normalize(a.kana) === normalize(b.kana)) return true;
+    var ma = String(a.meaning || ""), mb = String(b.meaning || "");
+    if (ma && mb){
+      if (ma === mb) return true;
+      if (ma.length >= 2 && mb.indexOf(ma) >= 0) return true;
+      if (mb.length >= 2 && ma.indexOf(mb) >= 0) return true;
+      var tb = meaningTokens(mb);
+      if (meaningTokens(ma).some(function(t){ return tb.indexOf(t) >= 0; })) return true;
+    }
+    return false;
+  }
+  function scriptKind(word){
+    var hasKanji = /[一-鿿]/.test(word);
+    var hasKana = /[ぁ-ゖァ-ヶー]/.test(word);
+    return hasKanji && hasKana ? "mixed" : hasKanji ? "kanji" : "kana";
+  }
+  /* Questions need a Chinese meaning; duplicates collapse to one. */
+  function cardQuestionPool(words){
+    var seen = {}, out = [];
+    words.forEach(function(w){
+      if (!w.meaning || !String(w.meaning).trim()) return;
+      var key = wordKey(w);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(w);
+    });
+    return out;
+  }
+  function pickDistractors(answer, count){
+    var inPool = {};
+    game.pool.forEach(function(w){ inPool[wordKey(w)] = true; });
+    var seen = {}, candidates = [];
+    game.pool.concat(BUILTIN, myWords).forEach(function(w){
+      if (!w.meaning || !String(w.meaning).trim()) return;
+      var key = wordKey(w);
+      if (seen[key]) return;
+      seen[key] = true;
+      candidates.push(w);
+    });
+    var answerKind = scriptKind(answer.word);
+    var scored = candidates
+      .filter(function(w){ return !tooClose(w, answer); })
+      .map(function(w){
+        var score = Math.random() * 0.9;
+        if (!inPool[wordKey(w)]) score += 2;               /* current pool first */
+        if ((w.pack || "") !== (answer.pack || "")) score += 1; /* same level next */
+        score += Math.abs(w.word.length - answer.word.length) * 0.35;
+        if (scriptKind(w.word) !== answerKind) score += 0.4;
+        return { w:w, score:score };
+      })
+      .sort(function(a, b){ return a.score - b.score; });
+    var picked = [];
+    for (var i = 0; i < scored.length && picked.length < count; i++){
+      var w = scored[i].w;
+      if (picked.some(function(p){ return tooClose(p, w); })) continue;
+      picked.push(w);
+    }
+    return picked;
+  }
+  function shuffle(list){
+    for (var i = list.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+  /* Advance after the feedback pause; waits out a pause or the menu
+     instead of changing the question behind the overlay. */
+  function scheduleCardNext(delay, action){
+    var owner = game;
+    var token = ++owner.cardToken;
+    clearTimeout(owner.cardTimer);
+    var tick = function(){
+      if (game !== owner || !owner.playing || owner.cardToken !== token) return;
+      if (owner.paused || !startOverlay.hidden){
+        owner.cardTimer = setTimeout(tick, 250);
+        return;
+      }
+      action();
+    };
+    owner.cardTimer = setTimeout(tick, delay);
+  }
+  function cardScorePop(text){
+    var el = document.createElement("div");
+    el.className = "score-pop" + (game.combo >= 3 ? " combo" : "");
+    el.textContent = text;
+    el.style.left = "50%"; el.style.top = "14px";
+    cardsMat.appendChild(el);
+    el.animate([
+      {transform:"translate(-50%,0) scale(.7)", opacity:0},
+      {transform:"translate(-50%,-10px) scale(1.08)", opacity:1, offset:.25},
+      {transform:"translate(-50%,-34px) scale(1)", opacity:0}
+    ],{duration:1100, easing:"ease-out"}).onfinish = function(){ el.remove(); };
+  }
+  function nextCardQuestion(){
+    if (!game || !game.playing || game.mode !== "cards") return;
+    if (!game.pool.length){
+      setMsg("這個單字池沒有能出題的單字，先換一個等級。");
+      endGame();
+      return;
+    }
+    game.questionNo += 1;
+    game.cardLocked = false;
+    var answer = drawWord();
+    game.currentAnswer = answer;
+    var options = shuffle([answer].concat(pickDistractors(answer, 5)))
+      .map(function(w){ return { data:w, correct:w === answer }; });
+
+    promptMeaning.textContent = answer.meaning;
+    promptMeaning.className = "prompt-meaning" +
+      (String(answer.meaning).length >= 6 ? " long" : "");
+    promptPack.textContent = answer.pack
+      ? sourceLabel(answer.pack)
+      : (settings.source === "mistakes" ? "錯字本" : "我的單字");
+
+    wordCardsEl.innerHTML = "";
+    options.forEach(function(opt, i){
+      var w = opt.data;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "word-card" +
+        (w.word.length >= 7 ? " xlong" : w.word.length >= 5 ? " long" : "");
+      btn.style.animationDelay = (i * 45) + "ms";
+      btn.setAttribute("aria-label", w.word + "，讀音 " + w.kana);
+      var badge = document.createElement("span");
+      badge.className = "badge"; badge.setAttribute("aria-hidden", "true");
+      var wordEl = document.createElement("span");
+      wordEl.className = "wc-word"; wordEl.textContent = w.word;
+      var kanaEl = document.createElement("span");
+      kanaEl.className = "wc-kana"; kanaEl.textContent = displayKana(w);
+      btn.appendChild(badge); btn.appendChild(wordEl); btn.appendChild(kanaEl);
+      btn._isCorrect = opt.correct;
+      btn.addEventListener("click", function(){ answerCard(btn, opt); });
+      wordCardsEl.appendChild(btn);
+    });
+    updateHUD();
+    setFeedback("第 " + game.questionNo + " 題：看中文，點對的日文字卡。" +
+      (game.cardSupplement && game.questionNo === 1
+        ? "單字不多，其他字卡先從內建單字補。" : ""));
+  }
+  function answerCard(btn, opt){
+    if (!game || !game.playing || game.mode !== "cards" ||
+        game.paused || game.cardLocked) return;
+    game.cardLocked = true;
     ensureAudio();
+    var answer = game.currentAnswer;
+    var buttons = Array.prototype.slice.call(wordCardsEl.children);
+    buttons.forEach(function(b){ b.disabled = true; });
+    var correctBtn = buttons.filter(function(b){ return b._isCorrect; })[0];
+
+    if (opt.correct){
+      game.combo += 1;
+      game.maxCombo = Math.max(game.maxCombo, game.combo);
+      game.hits += 1;
+      var result = recordResult(answer, true, false);
+      if (result.graduated) game.graduated += 1;
+      var gained = 100 + (game.combo - 1) * 10;
+      game.score += gained;
+      chimeSound();
+      btn.classList.add("is-correct");
+      btn.querySelector(".badge").textContent = "○";
+      buttons.forEach(function(b){ if (b !== btn) b.classList.add("is-dim"); });
+      cardScorePop("+" + gained + (game.combo >= 3 ? "　" + game.combo + " 連擊！" : ""));
+      setFeedback('答對：<span class="jp-text">' + escapeHtml(answer.word) +
+        "（" + escapeHtml(answer.kana) + "）</span>＝" + escapeHtml(answer.meaning) +
+        (result.graduated ? "。錯字本畢業！" : ""));
+      updateHUD();
+      scheduleCardNext(1050, nextCardQuestion);
+    } else {
+      game.lives -= 1;
+      game.combo = 0;
+      game.escapes += 1;
+      recordResult(answer, false, false);
+      if (game.lives > 0) requeueWord(answer);
+      var key = wordKey(answer);
+      if (!game.missedKeys[key]){
+        game.missedKeys[key] = true;
+        game.missed.push(answer);
+      }
+      bloop();
+      stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+      flash.classList.add("on");
+      setTimeout(function(){ flash.classList.remove("on"); }, 180);
+      btn.classList.add("is-wrong");
+      btn.querySelector(".badge").textContent = "✕";
+      if (correctBtn && correctBtn !== btn){
+        correctBtn.classList.add("is-reveal");
+        correctBtn.querySelector(".badge").textContent = "○";
+      }
+      buttons.forEach(function(b){
+        if (b !== btn && b !== correctBtn) b.classList.add("is-dim");
+      });
+      setFeedback('答錯了。正確是 <span class="jp-text">' + escapeHtml(answer.word) +
+        "（" + escapeHtml(answer.kana) + "）</span>＝" + escapeHtml(answer.meaning) +
+        (game.lives > 0 ? "。記一個 ✕。" : "。三個 ✕ 了。"));
+      updateHUD();
+      if (game.lives > 0) scheduleCardNext(2300, nextCardQuestion);
+      else scheduleCardNext(2300, endGame);
+    }
+  }
+
+  function startGame(mode){
+    ensureAudio();
+    mode = mode || selectedMode;
+    selectedMode = mode;
+    settings.mode = mode;
+    saveJSON(LS_SETTINGS, settings);
     var poolWords = wordPool();
-    if (!poolWords.length){
+    var questionPool = mode === "cards" ? cardQuestionPool(poolWords) : poolWords;
+    if (!questionPool.length){
+      applyVisualMode(mode);
       if (settings.source === "mistakes"){
-        setMsg("錯字本是空的，游走的字才會進來。先選一個等級玩一局。");
-        overOverlay.hidden = true;
-        pauseOverlay.hidden = true;
-        startOverlay.hidden = false;
-        demoResumeBtn.hidden = true;
-        startDemo();
-        stage.scrollIntoView({behavior:"smooth", block:"center"});
+        setMsg("錯字本是空的，答錯的字才會進來。先選一個等級玩一局。");
+      } else if (poolWords.length){
+        setMsg("這些單字還沒寫中文意思。先補上意思，或上面換一個等級。");
       } else {
         setMsg("你還沒加自己的單字。先在下面加一個，或上面換一個等級。");
+      }
+      overOverlay.hidden = true;
+      pauseOverlay.hidden = true;
+      startOverlay.hidden = false;
+      demoResumeBtn.hidden = true;
+      selectMode(mode);
+      if (settings.source !== "mistakes" && !poolWords.length){
         document.querySelector(".manager").scrollIntoView({behavior:"smooth"});
+      } else {
+        stage.scrollIntoView({behavior:"smooth", block:"center"});
       }
       return;
     }
     setMsg("");
     stopDemo();
     demoResumeBtn.hidden = true;
+    if (game && game.cardTimer) clearTimeout(game.cardTimer);
     pool.querySelectorAll(".target-wrap,.poi,.splash-drop,.splash-ring,.meaning-pop,.score-pop")
       .forEach(function(el){ el.remove(); });
     bowlFish.innerHTML = "";
     bowlCount.textContent = "撈到 0 條";
     game = {
-      playing:true, paused:false, pool:poolWords,
+      mode:mode, playing:true, paused:false, pool:questionPool,
       packLabel:sourceLabel(settings.source), deck:[], lastWordKey:"",
       fish:[], score:0, combo:0, maxCombo:0, lives:3, level:1,
       hits:0, caught:0, escapes:0, graduated:0,
       elapsed:0, levelTimer:0, spawnTimer:0.3, lastTs:0, raf:0,
-      missed:[], missedKeys:{}
+      missed:[], missedKeys:{},
+      questionNo:0, cardLocked:false, currentAnswer:null,
+      cardTimer:0, cardToken:0,
+      cardSupplement: mode === "cards" && questionPool.length < 6
     };
+    applyVisualMode(mode);
     startOverlay.hidden = true;
     overOverlay.hidden = true;
     pauseOverlay.hidden = true;
     pauseBtn.hidden = false;
     pauseBtn.textContent = "暫停";
     updateHUD();
-    game.raf = requestAnimationFrame(loop);
-    setFeedback('<span class="placeholder">打完讀音，按 Enter 撈起來。</span>');
-    typeInput.focus();
+    if (mode === "cards"){
+      nextCardQuestion();
+    } else {
+      game.raf = requestAnimationFrame(loop);
+      setFeedback('<span class="placeholder">打完讀音，按 Enter 撈起來。</span>');
+      typeInput.focus();
+    }
   }
 
   function endGame(){
     if (!game) return;
     game.playing = false;
     cancelAnimationFrame(game.raf);
+    clearTimeout(game.cardTimer);
+    game.cardToken += 1;
     pauseBtn.hidden = true;
+    var cards = game.mode === "cards";
     $("finalScore").textContent = game.score + " 分";
     $("finalStats").textContent =
-      "撈了 " + game.hits + " 條，游走 " + game.escapes + " 條，最高連擊 ×" + game.maxCombo +
+      (cards
+        ? "答對 " + game.hits + " 題，答錯 " + game.escapes + " 題"
+        : "撈了 " + game.hits + " 條，游走 " + game.escapes + " 條") +
+      "，最高連擊 ×" + game.maxCombo +
       (game.graduated ? "，錯字本畢業 " + game.graduated + " 個" : "") +
-      "（" + (game.packLabel || "") + "，速度等級 " + game.level + "）";
+      "（" + modeName(game.mode) + "，" + (game.packLabel || "") +
+      (cards ? "" : "，速度等級 " + game.level) + "）";
+    switchModeBtn.textContent = "換玩" + modeName(cards ? "kingyo" : "cards");
     renderWordLists();
     var box = $("reviewBox");
     box.innerHTML = "";
     if (game.missed.length){
       var stillWeak = game.missed.some(function(w){ return isWeakEntry(statFor(w)); });
       var h = document.createElement("h3");
-      h.textContent = stillWeak ? "游走的，進錯字本了：" : "游走過的，後來都撈回來了：";
+      h.textContent = stillWeak
+        ? (cards ? "答錯的，進錯字本了：" : "游走的，進錯字本了：")
+        : (cards ? "答錯過的，後來都答對了：" : "游走過的，後來都撈回來了：");
       box.appendChild(h);
       var ul = document.createElement("ul");
       game.missed.forEach(function(w){
@@ -1573,7 +2161,7 @@
         var e = statFor(w);
         if (e){
           var meta=document.createElement("span"); meta.className="meta";
-          meta.textContent = "對 " + e.c + " 次 · 游走 " + e.m + " 次 · " +
+          meta.textContent = "對 " + e.c + " 次 · 錯 " + e.m + " 次 · " +
             (isWeakEntry(e)
               ? "再連對 " + (2 - e.streak) + " 次就從錯字本畢業"
               : "已經從錯字本畢業");
@@ -1584,7 +2172,7 @@
       box.appendChild(ul);
     } else {
       var p = document.createElement("p");
-      p.textContent = "一條都沒漏。";
+      p.textContent = cards ? "一題都沒答錯。" : "一條都沒漏。";
       box.appendChild(p);
     }
     overOverlay.hidden = false;
@@ -1595,7 +2183,7 @@
     game.paused = paused;
     pauseOverlay.hidden = !paused;
     pauseBtn.textContent = paused ? "繼續" : "暫停";
-    if (!paused) typeInput.focus();
+    if (!paused && game.mode === "kingyo") typeInput.focus();
   }
 
   function setFeedback(html){ feedbackBox.innerHTML = html; }
@@ -1774,27 +2362,38 @@
   function stopDemo(){ demoToken++; }
 
   /* ---------------- Controls ---------------- */
-  $("startBtn").addEventListener("click", function(){ startGame(); });
+  /* 練錯字本 starts in the mode on screen: the picker's mode in the
+     menu, the finished game's mode on the end card. */
+  function mistakeStartMode(){
+    return (!startOverlay.hidden || !game) ? selectedMode : game.mode;
+  }
+  startBtn.addEventListener("click", function(){ startGame(selectedMode); });
   startMistakeBtn.addEventListener("click", function(){
+    var mode = mistakeStartMode();
     setSource("mistakes");
-    startGame();
+    startGame(mode);
   });
   reviewMistakeBtn.addEventListener("click", function(){
+    var mode = mistakeStartMode();
     setSource("mistakes");
-    startGame();
+    startGame(mode);
   });
   mistakeTopBtn.addEventListener("click", function(){
     if (game && game.playing && !game.paused) setPaused(true);
     $("profPanel").scrollIntoView({behavior:"smooth"});
   });
   $("againBtn").addEventListener("click", function(){
-    startGame();
+    startGame(game ? game.mode : selectedMode);
+  });
+  switchModeBtn.addEventListener("click", function(){
+    startGame(game && game.mode === "cards" ? "kingyo" : "cards");
   });
   $("backBtn").addEventListener("click", function(){
     overOverlay.hidden = true;
     startOverlay.hidden = false;
     demoResumeBtn.hidden = true;
-    startDemo();
+    setFeedback('<span class="placeholder">還沒開始。按上面的按鈕就能玩。</span>');
+    selectMode(selectedMode);
   });
   $("howBtn").addEventListener("click", function(){
     if (game && game.playing && !game.paused) setPaused(true);
@@ -1802,24 +2401,29 @@
     overOverlay.hidden = true;
     startOverlay.hidden = false;
     demoResumeBtn.hidden = !(game && game.playing);
-    startDemo();
+    selectMode(game && game.playing ? game.mode : selectedMode);
     stage.scrollIntoView({behavior:"smooth", block:"center"});
   });
   demoResumeBtn.addEventListener("click", function(){
     stopDemo();
     startOverlay.hidden = true;
+    if (game) selectMode(game.mode);
     setPaused(false);
   });
-  startDemo();
+  selectMode(selectedMode);
   pauseBtn.addEventListener("click", function(){
-    if (!startOverlay.hidden){ stopDemo(); startOverlay.hidden = true; }
+    if (!startOverlay.hidden){
+      stopDemo();
+      startOverlay.hidden = true;
+      if (game && game.playing) selectMode(game.mode);
+    }
     if (game) setPaused(!game.paused);
   });
   speedSelect.value = settings.speed;
   speedSelect.addEventListener("change", function(){
     settings.speed = speedSelect.value;
     saveJSON(LS_SETTINGS, settings);
-    if (game && game.playing){
+    if (game && game.playing && game.mode === "kingyo"){
       clampSpawnTimer();
       popText("score-pop", "速度：" + SPEED_LABEL[speedSelect.value],
         pool.clientWidth/2, 30);
@@ -1840,6 +2444,7 @@
     document.querySelectorAll(".target-wrap").forEach(function(el){
       el.classList.toggle("hide-kana", !settings.showKana);
     });
+    cardsBoard.classList.toggle("hide-kana", !settings.showKana);
   }
   kanaToggle.addEventListener("click", function(){
     settings.showKana = !settings.showKana;
@@ -1857,7 +2462,7 @@
   typeInput.addEventListener("compositionend", updateTargetHighlight);
   typeInput.addEventListener("input", updateTargetHighlight);
   stage.addEventListener("click", function(ev){
-    if (game && game.playing && !game.paused &&
+    if (game && game.playing && game.mode === "kingyo" && !game.paused &&
         !ev.target.closest("button")){
       typeInput.focus();
     }
@@ -1872,6 +2477,7 @@
       setMsg("先按開始，再打字。");
       return;
     }
+    if (game.mode === "cards") return;
     if (tryCatch(text)){
       setFeedback('撈到：<span class="jp-text">' + escapeHtml(text) + "</span>");
       typeInput.value = "";
@@ -1929,32 +2535,43 @@
     var prev = settings.source;
     settings.source = value;
     var poolWords = wordPool();
-    if (game && game.playing && !poolWords.length){
+    var effectivePool = (game && game.playing && game.mode === "cards")
+      ? cardQuestionPool(poolWords) : poolWords;
+    if (game && game.playing && !effectivePool.length){
       /* nothing to switch to mid-game: keep this game as it is */
       settings.source = prev;
       packSelect.value = prev;
       sourceSelect.value = prev;
       setMsg(value === "mistakes"
-        ? "錯字本是空的，游走的字才會進來。這局先照舊玩。"
-        : "你還沒加自己的單字，先在左邊加幾個。這局先照舊玩。");
+        ? "錯字本是空的，答錯的字才會進來。這局先照舊玩。"
+        : poolWords.length
+          ? "這些單字還沒寫中文意思，沒辦法出題。這局先照舊玩。"
+          : "你還沒加自己的單字，先在左邊加幾個。這局先照舊玩。");
       return;
     }
     saveJSON(LS_SETTINGS, settings);
     packSelect.value = value;
     sourceSelect.value = value;
     renderWordLists();
+    if (!game || !game.playing){
+      hudLevel.textContent = sourceLabel(value);
+      if (document.body.getAttribute("data-mode") === "cards") renderCardIdle();
+    }
     if (game && game.playing && poolWords.length){
-      /* switch right away: fish already swimming stay, new ones
-         come from the level just picked */
-      game.pool = poolWords;
+      /* switch right away: fish already swimming / the card question
+         on screen stay, new ones come from the level just picked */
+      game.pool = effectivePool;
       game.deck = [];
       game.packLabel = sourceLabel(value);
+      if (game.mode === "cards") game.cardSupplement = effectivePool.length < 6;
       updateHUD();
-      popText("score-pop", "換成 " + sourceLabel(value), pool.clientWidth/2, 30);
+      if (game.mode === "kingyo"){
+        popText("score-pop", "換成 " + sourceLabel(value), pool.clientWidth/2, 30);
+      }
     }
     if (!poolWords.length){
       setMsg(value === "mistakes"
-        ? "錯字本是空的，游走的字才會進來。"
+        ? "錯字本是空的，答錯的字才會進來。"
         : "你還沒加自己的單字，先在左邊加幾個。");
     } else if (value === "mistakes"){
       setMsg("換好了：錯字本，共 " + poolWords.length + " 個，連對兩次畢業。");
@@ -1984,12 +2601,12 @@
     dots.className = "dots";
     dots.textContent = Array(level+1).join("●") + Array(6-level).join("○");
     badge.appendChild(badgeLabel); badge.appendChild(dots);
-    if (e) badge.title = "對 " + e.c + " 次，游走 " + e.m + " 次";
+    if (e) badge.title = "對 " + e.c + " 次，錯 " + e.m + " 次";
     li.appendChild(badge);
     if (e && (e.c + e.m) > 0){
       var counts=document.createElement("span");
       counts.className = "stat-count";
-      counts.textContent = "對 " + e.c + " · 游走 " + e.m;
+      counts.textContent = "對 " + e.c + " · 錯 " + e.m;
       li.appendChild(counts);
     }
     if (deletable){
@@ -2061,7 +2678,7 @@
     if (!weak.length){
       var li = document.createElement("li");
       li.className = "empty-row";
-      li.innerHTML = '<span class="empty">錯字本是空的。沒撈到、游走的字會進來。</span>';
+      li.innerHTML = '<span class="empty">錯字本是空的。答錯的字會進來。</span>';
       mistakeList.appendChild(li);
     } else {
       weak.forEach(function(w){
@@ -2077,11 +2694,11 @@
           var entry = statFor(w);
           if (entry){ entry.ok = true; saveJSON(LS_STATS, stats); }
           renderWordLists();
-          setMsg("「" + w.word + "」移出錯字本了。之後再游走，還是會回來。");
+          setMsg("「" + w.word + "」移出錯字本了。之後再答錯，還是會回來。");
         });
         var meta=document.createElement("span"); meta.className="meta";
         meta.textContent = e
-          ? "游走 " + e.m + " 次 · 對 " + e.c + " 次 · 再連對 " + (2 - e.streak) + " 次畢業"
+          ? "答錯 " + e.m + " 次 · 對 " + e.c + " 次 · 再連對 " + (2 - e.streak) + " 次畢業"
           : "";
         item.appendChild(a); item.appendChild(b); item.appendChild(c);
         item.appendChild(ok); item.appendChild(meta);
@@ -2128,8 +2745,9 @@
   renderWordLists();
 
   mistakeBtn.addEventListener("click", function(){
+    var mode = mistakeStartMode();
     setSource("mistakes");
-    startGame();
+    startGame(mode);
     stage.scrollIntoView({behavior:"smooth", block:"center"});
   });
   var clearArmTimer = 0;
@@ -2174,7 +2792,7 @@
     setMsg("加好了：「" + word + "（" + kana + "）」。");
     if (game && game.playing &&
         (settings.source === "mine" || settings.source === "mixed")){
-      game.pool = wordPool();
+      game.pool = game.mode === "cards" ? cardQuestionPool(wordPool()) : wordPool();
       game.deck = [];
     }
   });
@@ -2226,7 +2844,7 @@
         renderWordLists();
         if (game && game.playing &&
             (settings.source === "mine" || settings.source === "mixed")){
-          game.pool = wordPool();
+          game.pool = game.mode === "cards" ? cardQuestionPool(wordPool()) : wordPool();
           game.deck = [];
         }
         setMsg("匯入好了，加了 " + added + " 個" +
