@@ -63,7 +63,18 @@
     padding:0 12px;font-size:14.5px;font-weight:800;
   }
   .settings select:focus{outline:3px solid var(--gold);outline-offset:1px}
-  .settings select#packSelect{max-width:min(62vw,260px)}
+  /* level entry point: the picking itself happens in a modal */
+  .level-btn{
+    display:inline-flex;align-items:center;gap:7px;min-height:40px;max-width:100%;
+    border:0;border-radius:999px;background:var(--paper);color:var(--ink);
+    padding:5px 16px;font-size:15px;font-weight:900;white-space:nowrap;
+    box-shadow:0 3px 0 #c4b28a;transition:background .15s;
+  }
+  .level-btn:hover{background:#fdf3cf}
+  .level-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c4b28a}
+  .level-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .level-btn .level-btn-value{color:#8e2f26}
+  .level-btn .level-btn-chev{color:#8a6414;font-size:13px;line-height:1}
   .settings .spacer{flex:1}
   /* mode switch tabs : always visible above the frame */
   .mode-tabs{display:flex;gap:6px;background:#0a1f36;
@@ -159,8 +170,12 @@
     line-height:1;color:var(--paper);font-variant-numeric:tabular-nums}
   .score-unit{font-size:15px;font-weight:900;color:#a9c2da}
   .level-line{font-weight:900;font-size:14.5px;line-height:1.5;color:var(--ai);
-    background:#e4edf6;border-radius:16px;padding:5px 13px;
-    box-shadow:inset 0 0 0 1.5px #b9cddd}
+    background:#e4edf6;border:0;border-radius:16px;padding:5px 13px;min-height:38px;
+    box-shadow:inset 0 0 0 1.5px #b9cddd;text-align:left}
+  .level-line::after{content:"▾";margin-left:7px;color:#8a6414;font-size:12px}
+  .level-line:hover{background:#fdf3cf;box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .level-line:active{transform:translateY(1px)}
+  .level-line:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .combo-line{display:inline-flex;align-items:center;min-height:34px;
     font-weight:900;font-size:14.5px;color:#8a6414;white-space:nowrap;
     background:#fdf3cf;border:1.5px solid var(--gold);border-radius:999px;padding:4px 14px}
@@ -373,6 +388,81 @@
   .msg{width:100%;color:#8e2f26;font-size:14px;font-weight:700;line-height:1.65}
   .msg:empty{display:none}
 
+
+  /* ---------- level picker modal : paper signboard over the stall ---------- */
+  .level-modal{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,16,28,.64);padding:20px;
+  }
+  .level-modal[hidden]{display:none}
+  .level-card{
+    position:relative;width:100%;max-width:620px;max-height:calc(100dvh - 40px);
+    display:flex;flex-direction:column;background:var(--paper);border-radius:16px;
+    padding:26px 28px 22px;
+    box-shadow:inset 0 0 0 2px var(--line),0 12px 0 rgba(3,10,18,.5);
+    animation:levelPop .18s ease-out;
+  }
+  @keyframes levelPop{from{opacity:0;transform:translateY(10px) scale(.98)}
+    to{opacity:1;transform:translateY(0) scale(1)}}
+  .level-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:11px;border-radius:16px 16px 0 0;
+    background:repeating-linear-gradient(45deg,#d8c49a 0 9px,#bfa678 9px 18px);
+  }
+  .level-head{display:flex;align-items:flex-start;gap:14px;flex:none}
+  .level-head h2{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+    font-size:29px;font-weight:800;letter-spacing:.06em;line-height:1.2;color:var(--ink)}
+  .level-head p{margin:5px 0 0;font-size:14px;font-weight:700;line-height:1.6;color:var(--muted)}
+  .level-close{
+    margin-left:auto;flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;
+    border:0;background:var(--paper2);color:#8e2f26;font-size:19px;font-weight:900;line-height:1;
+    box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a;
+  }
+  .level-close:hover{background:#fbe7e2}
+  .level-close:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--line),0 1px 0 #c4b28a}
+  .level-close:focus-visible,.level-opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .level-grid{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+    margin-top:18px;overflow-y:auto;padding:2px;min-height:0;
+  }
+  .level-opt{
+    position:relative;border:0;border-radius:12px;background:#fffdf6;color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 #c4b28a;
+    padding:14px 10px 12px;min-height:84px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    transition:background .12s,box-shadow .12s;
+  }
+  .level-opt:hover{background:#fdf3cf}
+  .level-opt:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--line),0 1px 0 #c4b28a}
+  .level-opt .level-name{font-size:19px;font-weight:900;line-height:1.3;text-align:center;word-break:break-all}
+  .level-opt.is-level .level-name{
+    font-family:"Baloo 2","M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.1}
+  .level-opt .level-count{font-size:13px;font-weight:800;color:var(--muted)}
+  .level-opt.is-selected{
+    background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 #b98a2e}
+  .level-opt.is-selected .level-count{color:#8a6414}
+  .level-opt .level-check{
+    position:absolute;top:8px;right:8px;width:25px;height:25px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;
+    background:#2e7d4f;color:#fff;font-size:15px;font-weight:900;line-height:1;
+  }
+  .level-opt.is-selected .level-check{display:flex}
+  .level-note{flex:none;margin:14px 0 0;font-size:14px;font-weight:800;line-height:1.65;color:#8e2f26}
+  .level-note:empty{display:none}
+  @media (max-width:560px){
+    .level-modal{align-items:flex-end;padding:0}
+    .level-card{max-width:none;max-height:calc(100dvh - 28px);border-radius:18px 18px 0 0;
+      padding:24px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .level-card::before{border-radius:18px 18px 0 0}
+    .level-head h2{font-size:25px}
+    .level-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+    .level-opt{min-height:74px;padding:12px 8px 10px}
+    .level-opt.is-wide{grid-column:1/-1;min-height:64px}
+    .level-btn{font-size:14px;padding:5px 13px;min-height:38px}
+    .level-line{min-height:34px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .level-card{animation:none}
+  }
 
   /* ---------- mode picker (start card) ---------- */
   .mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
@@ -754,9 +844,10 @@
       </button>
     </div>
     <div class="spacer"></div>
-    <label class="group"><span class="lbl">單字等級</span>
-      <select id="packSelect" aria-label="選擇單字等級"></select>
-    </label>
+    <button type="button" class="level-btn" id="levelBtn" aria-haspopup="dialog" aria-expanded="false">
+      <span>單字等級：<span class="level-btn-value" id="levelBtnValue">N5</span></span>
+      <span class="level-btn-chev" aria-hidden="true">▾</span>
+    </button>
     <label class="group" id="speedGroup"><span class="lbl">速度</span>
       <select id="speedSelect" aria-label="遊戲速度">
         <option value="slow">慢一點</option>
@@ -872,7 +963,7 @@
             <p>金魚帶著單字游過去。</p>
             <p>把讀音打完，按 Enter，就撈起來了。</p>
             <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
-            <p class="note">單字照 JLPT 分級，上面可以換。答錯或游走的字進錯字本，連對兩次畢業。</p>
+            <p class="note">單字照 JLPT 分級，點上面「單字等級」可以換。答錯或游走的字進錯字本，連對兩次畢業。</p>
           </div>
         </div>
         </div>
@@ -897,7 +988,7 @@
               <p>左邊是中文，點右邊對的假名。</p>
               <p>答對會翻出漢字寫法。</p>
               <p>答錯記一個 ✕。三個 ✕，結束。</p>
-              <p class="note">單字照 JLPT 分級，上面可以換。答錯的字進錯字本，連對兩次畢業。</p>
+              <p class="note">單字照 JLPT 分級，點上面「單字等級」可以換。答錯的字進錯字本，連對兩次畢業。</p>
             </div>
           </div>
         </div>
@@ -946,7 +1037,7 @@
     </div>
     <div class="hud-section hud-meta">
       <span class="hud-label">等級・進度</span>
-      <div class="level-line" id="hudLevel">N5</div>
+      <button type="button" class="level-line" id="hudLevel" aria-haspopup="dialog" aria-expanded="false" aria-label="N5，點一下換單字等級">N5</button>
     </div>
     <div class="hud-section hud-meta">
       <div class="combo-line" id="hudCombo"></div>
@@ -1029,6 +1120,21 @@
   </div>
 
 </div>
+
+<div class="level-modal" id="levelModal" hidden>
+  <div class="level-card" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <div class="level-head">
+      <div>
+        <h2 id="levelModalTitle">選單字等級</h2>
+        <p>點一個就換好。遊戲中換的話，下一題／下一條魚開始用新等級。</p>
+      </div>
+      <button type="button" class="level-close" id="levelCloseBtn" aria-label="關閉">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid" role="group" aria-label="單字等級選項"></div>
+    <p class="level-note" id="levelNote" role="status"></p>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -1313,7 +1419,9 @@
   var feedbackBox=$("feedbackBox"), msgBox=$("msgBox");
   var typeForm=$("typeForm"), typeInput=$("typeInput");
   var speedSelect=$("speedSelect");
-  var packSelect=$("packSelect");
+  var levelBtn=$("levelBtn"), levelBtnValue=$("levelBtnValue"),
+      levelModal=$("levelModal"), levelGrid=$("levelGrid"),
+      levelNote=$("levelNote"), levelCloseBtn=$("levelCloseBtn");
   var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
       reviewMistakeBtn=$("reviewMistakeBtn");
   var logoFishEl=$("logoFish"), logoCardEl=$("logoCard"),
@@ -1581,15 +1689,21 @@
     game.deck.splice(idx, 0, w);
   }
 
+  /* The HUD level pill is also the button that opens the level
+     picker, so its label says both where you are and what it does. */
+  function renderHudLevel(text){
+    hudLevel.textContent = text;
+    hudLevel.setAttribute("aria-label", text + "，點一下換單字等級");
+  }
   function updateHUD(){
     if (!game) return;
     hudScore.textContent = game.score;
     hudCombo.textContent = game.combo >= 2 ? "連擊 ×" + game.combo : "";
-    hudLevel.textContent = game.mode === "cards"
+    renderHudLevel(game.mode === "cards"
       ? (game.packLabel || sourceLabel(settings.source)) + " · 第 " +
         Math.max(1, game.questionNo) + " 題"
       : (game.packLabel || sourceLabel(settings.source)) +
-        " · 速度等級 " + game.level;
+        " · 速度等級 " + game.level);
     var lost = 3 - game.lives;
     Array.prototype.forEach.call(strikesEl.querySelectorAll(".strike"), function(el, i){
       el.classList.toggle("lost", i < lost);
@@ -1972,7 +2086,7 @@
     startOverlay.hidden = false;
     hudScore.textContent = "0";
     hudCombo.textContent = "";
-    hudLevel.textContent = sourceLabel(settings.source);
+    renderHudLevel(sourceLabel(settings.source));
     Array.prototype.forEach.call(strikesEl.querySelectorAll(".strike"), function(el){
       el.classList.remove("lost");
     });
@@ -2660,18 +2774,25 @@
       mistakeList = $("mistakeList");
   var mistakeBtn = $("mistakeBtn"),
       clearStatsBtn = $("clearStatsBtn");
-  [packSelect, sourceSelect].forEach(function(sel){
-    SOURCE_OPTIONS.forEach(function(o){
-      var opt = document.createElement("option");
-      opt.value = o.id;
-      opt.textContent = o.label;
-      sel.appendChild(opt);
-    });
-    sel.value = settings.source;
+  SOURCE_OPTIONS.forEach(function(o){
+    var opt = document.createElement("option");
+    opt.value = o.id;
+    opt.textContent = o.label;
+    sourceSelect.appendChild(opt);
   });
+  sourceSelect.value = settings.source;
+
+  /* The settings-strip button only shows the current level; picking
+     happens in the modal. Same source ids and storage as before. */
+  function renderLevelButton(){
+    levelBtnValue.textContent = sourceLabel(settings.source);
+    levelBtn.setAttribute("aria-label",
+      "單字等級，目前" + sourceLabel(settings.source) + "，點一下換等級");
+  }
 
   /* Counts that move as you play: mistake book size on the top
-     button, the start/end cards, and both source dropdowns. */
+     button, the start/end cards, and the word-library dropdown.
+     The modal rebuilds its counts every time it opens. */
   function updateMistakeCounts(){
     var n = mistakeWords().length;
     if (mistakeTopBtn) mistakeTopBtn.textContent = "錯字本 · " + n;
@@ -2683,17 +2804,15 @@
       reviewMistakeBtn.hidden = n === 0;
       reviewMistakeBtn.textContent = "練錯字本 · " + n + " 個";
     }
-    [packSelect, sourceSelect].forEach(function(sel){
-      if (!sel) return;
-      Array.prototype.forEach.call(sel.options, function(opt){
-        if (opt.value === "mistakes") opt.textContent = "錯字本（" + n + " 個）";
-        else if (opt.value === "mine") opt.textContent = "只用我的（" + myWords.length + " 個）";
-        else if (opt.value === "all") opt.textContent = "全部等級混著（" + BUILTIN.length + " 個）";
-        else if (opt.value !== "mixed"){
-          var pack = PACKS.filter(function(p){ return p.id === opt.value; })[0];
-          if (pack) opt.textContent = pack.label + "（" + pack.words.length + " 個）";
-        }
-      });
+    Array.prototype.forEach.call(sourceSelect.options, function(opt){
+      if (opt.value === "mistakes") opt.textContent = "錯字本（" + n + " 個）";
+      else if (opt.value === "mine") opt.textContent = "只用我的（" + myWords.length + " 個）";
+      else if (opt.value === "all") opt.textContent = "全部等級混著（" + BUILTIN.length + " 個）";
+      else if (opt.value === "mixed") opt.textContent = "全部等級＋我的（" + (BUILTIN.length + myWords.length) + " 個）";
+      else {
+        var pack = PACKS.filter(function(p){ return p.id === opt.value; })[0];
+        if (pack) opt.textContent = pack.label + "（" + pack.words.length + " 個）";
+      }
     });
   }
   function setSource(value){
@@ -2705,21 +2824,21 @@
     if (game && game.playing && !effectivePool.length){
       /* nothing to switch to mid-game: keep this game as it is */
       settings.source = prev;
-      packSelect.value = prev;
       sourceSelect.value = prev;
+      renderLevelButton();
       setMsg(value === "mistakes"
         ? "錯字本是空的，答錯的字才會進來。這局先照舊玩。"
         : poolWords.length
           ? "這些單字還沒寫中文意思，沒辦法出題。這局先照舊玩。"
           : "你還沒加自己的單字，先在左邊加幾個。這局先照舊玩。");
-      return;
+      return false;
     }
     saveJSON(LS_SETTINGS, settings);
-    packSelect.value = value;
     sourceSelect.value = value;
+    renderLevelButton();
     renderWordLists();
     if (!game || !game.playing){
-      hudLevel.textContent = sourceLabel(value);
+      renderHudLevel(sourceLabel(value));
       if (document.body.getAttribute("data-mode") === "cards") renderCardIdle();
     }
     if (game && game.playing && poolWords.length){
@@ -2743,10 +2862,112 @@
     } else {
       setMsg("換好了：" + sourceLabel(value) + "，共 " + poolWords.length + " 個單字。");
     }
+    return true;
   }
-  packSelect.addEventListener("change", function(){ setSource(packSelect.value); });
   sourceSelect.addEventListener("change", function(){ setSource(sourceSelect.value); });
-  hudLevel.textContent = sourceLabel(settings.source);
+  renderHudLevel(sourceLabel(settings.source));
+  renderLevelButton();
+
+  /* ---------------- Level picker modal ----------------
+     Opened from the settings-strip button or the HUD level pill.
+     While it is open a running game pauses (fish stop, the card
+     timer waits); closing restores whatever pause state it had.
+     Picking applies through setSource, so the new pool starts with
+     the next fish / next question and the choice is saved. */
+  function sourceCount(id){
+    for (var i=0;i<PACKS.length;i++){
+      if (PACKS[i].id === id) return PACKS[i].words.length;
+    }
+    if (id === "all") return BUILTIN.length;
+    if (id === "mixed") return BUILTIN.length + myWords.length;
+    if (id === "mine") return myWords.length;
+    if (id === "mistakes") return mistakeWords().length;
+    return 0;
+  }
+  function renderLevelOptions(){
+    levelGrid.innerHTML = "";
+    SOURCE_OPTIONS.forEach(function(o){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      var isLevel = PACKS.some(function(p){ return p.id === o.id; });
+      var selected = o.id === settings.source;
+      btn.className = "level-opt" + (isLevel ? " is-level" : "") +
+        (o.id === "mistakes" ? " is-wide" : "") +
+        (selected ? " is-selected" : "");
+      btn.setAttribute("aria-pressed", selected ? "true" : "false");
+      var check = document.createElement("span");
+      check.className = "level-check"; check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+      var name = document.createElement("span");
+      name.className = "level-name"; name.textContent = o.label;
+      var count = document.createElement("span");
+      count.className = "level-count";
+      count.textContent = sourceCount(o.id) + " 個單字";
+      btn.appendChild(check); btn.appendChild(name); btn.appendChild(count);
+      btn.addEventListener("click", function(){
+        if (o.id === settings.source){ closeLevelModal(); return; }
+        if (setSource(o.id)){
+          closeLevelModal();
+        } else {
+          /* could not switch mid-game: stay open and say why */
+          levelNote.textContent = msgBox.textContent;
+          renderLevelOptions();
+        }
+      });
+      levelGrid.appendChild(btn);
+    });
+  }
+  var levelOpener = null, levelPausedGame = false, levelPrevOverflow = "";
+  function openLevelModal(opener){
+    if (!levelModal.hidden) return;
+    levelOpener = opener || levelBtn;
+    levelPausedGame = !!(game && game.playing && !game.paused);
+    if (levelPausedGame) game.paused = true;
+    levelNote.textContent = "";
+    renderLevelOptions();
+    levelModal.hidden = false;
+    levelBtn.setAttribute("aria-expanded", "true");
+    hudLevel.setAttribute("aria-expanded", "true");
+    levelPrevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    var selected = levelGrid.querySelector(".is-selected");
+    (selected || levelCloseBtn).focus();
+  }
+  function closeLevelModal(){
+    if (levelModal.hidden) return;
+    levelModal.hidden = true;
+    levelBtn.setAttribute("aria-expanded", "false");
+    hudLevel.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = levelPrevOverflow;
+    var resume = levelPausedGame && game && game.playing;
+    if (resume) game.paused = false;
+    levelPausedGame = false;
+    if (resume && game.mode === "kingyo") typeInput.focus();
+    else if (levelOpener) levelOpener.focus();
+    levelOpener = null;
+  }
+  levelBtn.addEventListener("click", function(){ openLevelModal(levelBtn); });
+  hudLevel.addEventListener("click", function(){ openLevelModal(hudLevel); });
+  levelCloseBtn.addEventListener("click", closeLevelModal);
+  levelModal.addEventListener("click", function(ev){
+    if (ev.target === levelModal) closeLevelModal();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (levelModal.hidden) return;
+    if (ev.key === "Escape"){
+      ev.preventDefault();
+      closeLevelModal();
+    } else if (ev.key === "Tab"){
+      var focusable = levelModal.querySelectorAll("button");
+      if (!focusable.length) return;
+      var first = focusable[0], last = focusable[focusable.length - 1];
+      if (ev.shiftKey && document.activeElement === first){
+        ev.preventDefault(); last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last){
+        ev.preventDefault(); first.focus();
+      }
+    }
+  });
 
   function wordRow(w, deletable, index){
     var li = document.createElement("li");
