@@ -75,6 +75,12 @@
   .level-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .level-btn .level-btn-value{color:#8e2f26}
   .level-btn .level-btn-chev{color:#8a6414;font-size:13px;line-height:1}
+  /* same button inside the paper word-library panel: white face so it
+     still reads as a button against the panel */
+  .panel .level-btn{background:#fffdf6;justify-self:start;
+    box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a}
+  .panel .level-btn:hover{background:#fdf3cf}
+  .panel .level-btn:active{box-shadow:inset 0 0 0 2px var(--line),0 1px 0 #c4b28a}
   .settings .spacer{flex:1}
   /* mode switch tabs : always visible above the frame */
   .mode-tabs{display:flex;gap:6px;background:#0a1f36;
@@ -1090,8 +1096,10 @@
     <section class="panel" aria-labelledby="listTitle">
       <h2 id="listTitle">單字庫</h2>
       <div class="field">
-        <label for="sourceSelect">用哪些單字</label>
-        <select id="sourceSelect"></select>
+        <button type="button" class="level-btn" id="libraryLevelBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="單字等級，目前N5，點一下換等級">
+          <span>單字等級：<span class="level-btn-value" id="libraryLevelBtnValue">N5</span></span>
+          <span class="level-btn-chev" aria-hidden="true">▾</span>
+        </button>
       </div>
       <p class="sub">照 JLPT 等級分：N5、N4、N3、N2、N1。學到哪就練哪一級。</p>
       <p class="sub" id="wordCount"></p>
@@ -1420,6 +1428,7 @@
   var typeForm=$("typeForm"), typeInput=$("typeInput");
   var speedSelect=$("speedSelect");
   var levelBtn=$("levelBtn"), levelBtnValue=$("levelBtnValue"),
+      libraryLevelBtn=$("libraryLevelBtn"), libraryLevelBtnValue=$("libraryLevelBtnValue"),
       levelModal=$("levelModal"), levelGrid=$("levelGrid"),
       levelNote=$("levelNote"), levelCloseBtn=$("levelCloseBtn");
   var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
@@ -2769,30 +2778,27 @@
 
   /* ---------------- Word manager ---------------- */
   var myWordList = $("myWordList"), builtinList = $("builtinList");
-  var sourceSelect = $("sourceSelect");
   var profSummary = $("profSummary"), levelBars = $("levelBars"),
       mistakeList = $("mistakeList");
   var mistakeBtn = $("mistakeBtn"),
       clearStatsBtn = $("clearStatsBtn");
-  SOURCE_OPTIONS.forEach(function(o){
-    var opt = document.createElement("option");
-    opt.value = o.id;
-    opt.textContent = o.label;
-    sourceSelect.appendChild(opt);
-  });
-  sourceSelect.value = settings.source;
 
-  /* The settings-strip button only shows the current level; picking
-     happens in the modal. Same source ids and storage as before. */
+  /* All three level entry points (settings strip, HUD pill, and the
+     word-library button) only show the current level; picking happens
+     in the one modal. renderLevelButton keeps the two pill buttons in
+     sync, renderHudLevel the HUD. Same source ids/storage as before. */
   function renderLevelButton(){
-    levelBtnValue.textContent = sourceLabel(settings.source);
-    levelBtn.setAttribute("aria-label",
-      "單字等級，目前" + sourceLabel(settings.source) + "，點一下換等級");
+    var label = sourceLabel(settings.source);
+    levelBtnValue.textContent = label;
+    libraryLevelBtnValue.textContent = label;
+    var aria = "單字等級，目前" + label + "，點一下換等級";
+    levelBtn.setAttribute("aria-label", aria);
+    libraryLevelBtn.setAttribute("aria-label", aria);
   }
 
   /* Counts that move as you play: mistake book size on the top
-     button, the start/end cards, and the word-library dropdown.
-     The modal rebuilds its counts every time it opens. */
+     button and the start/end cards. The modal rebuilds its counts
+     every time it opens. */
   function updateMistakeCounts(){
     var n = mistakeWords().length;
     if (mistakeTopBtn) mistakeTopBtn.textContent = "錯字本 · " + n;
@@ -2804,16 +2810,6 @@
       reviewMistakeBtn.hidden = n === 0;
       reviewMistakeBtn.textContent = "練錯字本 · " + n + " 個";
     }
-    Array.prototype.forEach.call(sourceSelect.options, function(opt){
-      if (opt.value === "mistakes") opt.textContent = "錯字本（" + n + " 個）";
-      else if (opt.value === "mine") opt.textContent = "只用我的（" + myWords.length + " 個）";
-      else if (opt.value === "all") opt.textContent = "全部等級混著（" + BUILTIN.length + " 個）";
-      else if (opt.value === "mixed") opt.textContent = "全部等級＋我的（" + (BUILTIN.length + myWords.length) + " 個）";
-      else {
-        var pack = PACKS.filter(function(p){ return p.id === opt.value; })[0];
-        if (pack) opt.textContent = pack.label + "（" + pack.words.length + " 個）";
-      }
-    });
   }
   function setSource(value){
     var prev = settings.source;
@@ -2824,7 +2820,6 @@
     if (game && game.playing && !effectivePool.length){
       /* nothing to switch to mid-game: keep this game as it is */
       settings.source = prev;
-      sourceSelect.value = prev;
       renderLevelButton();
       setMsg(value === "mistakes"
         ? "錯字本是空的，答錯的字才會進來。這局先照舊玩。"
@@ -2834,7 +2829,6 @@
       return false;
     }
     saveJSON(LS_SETTINGS, settings);
-    sourceSelect.value = value;
     renderLevelButton();
     renderWordLists();
     if (!game || !game.playing){
@@ -2864,12 +2858,12 @@
     }
     return true;
   }
-  sourceSelect.addEventListener("change", function(){ setSource(sourceSelect.value); });
   renderHudLevel(sourceLabel(settings.source));
   renderLevelButton();
 
   /* ---------------- Level picker modal ----------------
-     Opened from the settings-strip button or the HUD level pill.
+     Opened from the settings-strip button, the HUD level pill, or
+     the word-library button — all three show the same choice.
      While it is open a running game pauses (fish stop, the card
      timer waits); closing restores whatever pause state it had.
      Picking applies through setSource, so the new pool starts with
@@ -2927,6 +2921,7 @@
     renderLevelOptions();
     levelModal.hidden = false;
     levelBtn.setAttribute("aria-expanded", "true");
+    libraryLevelBtn.setAttribute("aria-expanded", "true");
     hudLevel.setAttribute("aria-expanded", "true");
     levelPrevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -2937,6 +2932,7 @@
     if (levelModal.hidden) return;
     levelModal.hidden = true;
     levelBtn.setAttribute("aria-expanded", "false");
+    libraryLevelBtn.setAttribute("aria-expanded", "false");
     hudLevel.setAttribute("aria-expanded", "false");
     document.body.style.overflow = levelPrevOverflow;
     var resume = levelPausedGame && game && game.playing;
@@ -2947,6 +2943,7 @@
     levelOpener = null;
   }
   levelBtn.addEventListener("click", function(){ openLevelModal(levelBtn); });
+  libraryLevelBtn.addEventListener("click", function(){ openLevelModal(libraryLevelBtn); });
   hudLevel.addEventListener("click", function(){ openLevelModal(hudLevel); });
   levelCloseBtn.addEventListener("click", closeLevelModal);
   levelModal.addEventListener("click", function(ev){
