@@ -23,13 +23,13 @@
     margin:0;color:var(--ink);
     font-family:"Noto Sans TC",system-ui,sans-serif;
     background-color:var(--night);
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36' viewBox='0 0 72 36'%3E%3Cg fill='none' stroke='%237fa8cc' stroke-opacity='.15' stroke-width='1.6'%3E%3Ccircle cx='0' cy='36' r='34'/%3E%3Ccircle cx='72' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='0' cy='36' r='24'/%3E%3Ccircle cx='72' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='0' cy='36' r='14'/%3E%3Ccircle cx='72' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36' viewBox='0 0 72 36'%3E%3Cg fill='none' stroke='%237fa8cc' stroke-opacity='.09' stroke-width='1.6'%3E%3Ccircle cx='0' cy='36' r='34'/%3E%3Ccircle cx='72' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='0' cy='36' r='24'/%3E%3Ccircle cx='72' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='0' cy='36' r='14'/%3E%3Ccircle cx='72' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
     background-size:72px 36px;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button,input,select{font:inherit}
   button{min-height:42px;cursor:pointer}
-  .wrap{max-width:1060px;margin:0 auto;padding:14px 14px 42px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 44px}
 
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
@@ -42,17 +42,18 @@
   .topbar .tagline{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9c2da;letter-spacing:.04em}
   .topbar .spacer{flex:1}
   .top-btn{
-    border:1px solid rgba(217,164,65,.55);border-radius:999px;padding:0 18px;font-weight:900;font-size:14.5px;
-    background:rgba(8,22,38,.65);color:#e9eef5;
+    border:1.5px solid rgba(217,164,65,.5);border-radius:999px;padding:0 18px;font-weight:900;font-size:14.5px;
+    background:#102a45;color:#e9eef5;transition:background .15s,border-color .15s;
   }
+  .top-btn:hover{border-color:var(--gold);background:#163453}
   .top-btn[aria-pressed="true"]{background:var(--gold);color:#20344c;border-color:var(--gold)}
   .top-btn:active{transform:translateY(2px)}
 
   /* ---------- settings strip ---------- */
   .settings{
     display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px;
-    background:rgba(8,22,38,.62);border:1px solid rgba(127,168,204,.35);
-    border-radius:14px;padding:8px 14px;color:#e9eef5;
+    background:#102a45;border:1px solid rgba(127,168,204,.4);
+    border-radius:12px;padding:9px 14px;color:#e9eef5;
   }
   .settings .group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .settings .group[hidden]{display:none}
@@ -71,8 +72,8 @@
   /* ---------- stage : festival night ---------- */
   .stage{
     position:relative;height:min(68vh,640px);min-height:480px;overflow:hidden;
-    border-radius:18px;border:4px solid #081726;
-    box-shadow:0 10px 0 rgba(3,10,18,.55);
+    border-radius:16px;border:3px solid #071627;
+    box-shadow:0 8px 0 rgba(3,10,18,.5);
     background:linear-gradient(180deg,#0e2742 0%,#14324f 46%,#173a5c 100%);
     touch-action:manipulation;user-select:none;-webkit-user-select:none;
   }
@@ -127,20 +128,32 @@
   .water-deco .weed{position:absolute;bottom:-6px;opacity:.55}
 
   /* in-stage HUD */
-  .stage-hud{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;
-    padding:12px 16px;pointer-events:none}
-  .score-box{color:#f7f0dd;background:rgba(8,22,38,.58);border-radius:14px;padding:5px 16px 7px}
-  .score-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:46px;line-height:.95;
-    text-shadow:0 3px 0 rgba(4,14,24,.65);font-variant-numeric:tabular-nums}
-  .combo-line{font-weight:900;font-size:16px;color:var(--gold);text-shadow:0 2px 0 rgba(4,14,24,.65);min-height:22px}
-  .level-line{font-weight:800;font-size:13px;color:#c9d9ea;text-shadow:0 1px 0 rgba(4,14,24,.6)}
+  .stage-hud{position:absolute;top:12px;left:14px;right:14px;z-index:10;
+    display:flex;align-items:center;gap:14px;pointer-events:none;
+    background:var(--paper);border-radius:13px;padding:8px 16px;
+    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 rgba(3,10,18,.45)}
+  .score-box{display:flex;align-items:center;gap:10px;min-width:0}
+  .hud-label{font-size:12px;font-weight:900;letter-spacing:.18em;color:var(--muted);white-space:nowrap}
+  .score-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:34px;
+    line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .score-unit{font-size:14px;font-weight:900;color:var(--muted);margin-left:-6px}
+  .level-line{font-weight:900;font-size:13px;color:var(--ai);white-space:nowrap;
+    background:#e4edf6;border-radius:999px;padding:3px 11px;
+    box-shadow:inset 0 0 0 1.5px #b9cddd}
+  .combo-line{font-weight:900;font-size:13px;color:#8a6414;white-space:nowrap;
+    background:#fdf3cf;border-radius:999px;padding:3px 11px;
+    box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .combo-line:empty{display:none}
   .stage-hud .spacer{flex:1}
-  .strikes{display:flex;gap:6px;background:rgba(8,22,38,.58);border-radius:14px;padding:8px 14px}
+  .strikes{display:flex;align-items:center;gap:6px}
+  .strikes .hud-label{margin-right:2px}
   .strike{
-    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:32px;line-height:1;
-    color:rgba(247,240,221,.3);text-shadow:0 2px 0 rgba(4,14,24,.5);
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;line-height:1;
+    color:#c3ae83;background:#fffdf6;box-shadow:inset 0 0 0 2px var(--line);
   }
-  .strike.lost{color:#e04a3a;text-shadow:0 2px 0 rgba(4,14,24,.6);animation:strikePop .35s ease}
+  .strike.lost{color:#fff;background:var(--shu);box-shadow:inset 0 0 0 2px var(--shu-dark);
+    animation:strikePop .35s ease}
   @keyframes strikePop{0%{transform:scale(1.9) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
 
   /* ---------- goldfish + word tag ---------- */
@@ -221,7 +234,7 @@
   .bowl-fish .mini svg{position:static;width:100%;height:100%}
   .bowl-count{
     position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;
-    background:rgba(8,22,38,.72);color:#f2ead6;border-radius:999px;padding:2px 12px;
+    background:#102a45;color:#f2ead6;border-radius:999px;padding:2px 12px;
     font-size:12.5px;font-weight:900;
   }
 
@@ -231,7 +244,7 @@
   .overlay[hidden]{display:none}
   .card{
     position:relative;max-width:600px;width:100%;background:var(--paper);border-radius:14px;
-    padding:34px 32px 24px;
+    padding:30px 32px 24px;
     box-shadow:inset 0 0 0 2px var(--line), 0 12px 0 rgba(3,10,18,.5);
   }
   .card::before{
@@ -283,7 +296,7 @@
   .demo-side p.note{font-size:13px;font-weight:500;color:var(--muted);line-height:1.7}
   .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
   .btn{
-    border:0;border-radius:999px;padding:4px 28px;font-weight:900;font-size:17px;
+    border:0;border-radius:999px;padding:4px 28px;min-height:48px;font-weight:900;font-size:17px;
     background:var(--paper2);color:var(--ink);box-shadow:0 5px 0 #c4b28a;
   }
   .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c4b28a}
@@ -304,10 +317,10 @@
   /* ---------- control bar ---------- */
   .control-bar{
     margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
-    background:var(--paper);border-radius:16px;padding:12px 16px;
-    box-shadow:inset 0 0 0 2px var(--line), 0 6px 0 rgba(3,10,18,.5);
+    background:var(--paper);border-radius:14px;padding:12px 16px;
+    box-shadow:inset 0 0 0 2px var(--line), 0 5px 0 rgba(3,10,18,.5);
   }
-  .feedback{flex:1 1 170px;min-width:0;font-size:15px;line-height:1.6;color:#46586a}
+  .feedback{flex:1 1 170px;min-width:0;font-size:15px;font-weight:600;line-height:1.6;color:#46586a}
   .feedback .jp-text{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--ink);font-size:21px}
   .feedback .placeholder{color:var(--muted)}
   .type-form{display:flex;gap:10px;flex:2 1 300px;min-width:0}
@@ -330,7 +343,7 @@
   /* ---------- mode picker (start card) ---------- */
   .mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
   .mode-btn{
-    border:0;border-radius:14px;padding:12px 16px;text-align:left;
+    border:0;border-radius:12px;padding:13px 16px;text-align:left;
     background:#fffdf6;color:var(--ink);
     box-shadow:inset 0 0 0 2px var(--line),0 4px 0 #c4b28a;
     display:flex;flex-direction:column;gap:2px;min-height:64px;
@@ -355,29 +368,29 @@
   }
   .cards-board{
     display:none;position:absolute;left:2.6%;right:2.6%;top:16.5%;bottom:3.6%;z-index:3;
-    border-radius:16px;padding:15px;
+    border-radius:14px;padding:12px;
     background:
-      repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 118px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 118px),
       repeating-linear-gradient(0deg,#8a5a33 0 13px,#7c4f27 13px 26px);
-    box-shadow:inset 0 2px 0 rgba(255,220,170,.35),inset 0 -3px 0 rgba(0,0,0,.35),
-      0 8px 14px rgba(3,10,18,.45);
+    box-shadow:inset 0 2px 0 rgba(255,220,170,.3),inset 0 -3px 0 rgba(0,0,0,.3),
+      0 6px 12px rgba(3,10,18,.4);
   }
   body[data-mode="cards"] .cards-board{display:block}
   .cards-mat{
-    position:relative;height:100%;border-radius:9px;padding:18px;
-    background:#1d4066;
-    box-shadow:inset 0 0 0 3px rgba(4,26,44,.55),inset 0 10px 22px rgba(210,240,255,.10);
-    display:grid;grid-template-columns:minmax(190px,300px) minmax(0,1fr);gap:18px;
+    position:relative;height:100%;border-radius:8px;padding:20px;
+    background:#1a3a5c;
+    box-shadow:inset 0 0 0 2px rgba(4,26,44,.6),inset 0 8px 18px rgba(210,240,255,.08);
+    display:grid;grid-template-columns:minmax(190px,290px) minmax(0,1fr);gap:20px;
   }
   .prompt-card{
-    position:relative;overflow:hidden;border-radius:14px;background:var(--paper);
-    box-shadow:inset 0 0 0 2px var(--line),0 5px 0 rgba(3,10,18,.45);
+    position:relative;overflow:hidden;border-radius:12px;background:var(--paper);
+    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 rgba(3,10,18,.4);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:26px 16px 20px;min-width:0;
+    text-align:center;padding:28px 18px 22px;min-width:0;
   }
-  .prompt-card::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;
+  .prompt-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
     background:var(--shu)}
-  .prompt-label{font-size:13px;font-weight:900;letter-spacing:.22em;color:var(--muted)}
+  .prompt-label{font-size:12.5px;font-weight:900;letter-spacing:.3em;text-indent:.3em;color:#8e2f26}
   .prompt-meaning{
     font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
     font-size:clamp(38px,5vw,58px);line-height:1.22;margin:12px 0 14px;
@@ -395,51 +408,61 @@
     gap:14px;align-content:center;min-height:0;min-width:0;
   }
   .word-card{
-    position:relative;border:0;border-radius:14px;background:#fffdf4;color:var(--ink);
-    padding:14px 10px;min-height:0;min-width:0;
-    box-shadow:inset 0 0 0 2px #e3d3ac,0 5px 0 rgba(3,10,18,.45);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    position:relative;border:0;border-radius:12px;background:#fffdf4;color:var(--ink);
+    padding:10px;min-height:0;min-width:0;perspective:700px;
+    box-shadow:inset 0 0 0 2px #e3d3ac,0 4px 0 rgba(3,10,18,.4);
     transition:transform .12s,box-shadow .12s,opacity .2s,background .15s;
     animation:cardDeal .35s ease both;
     -webkit-tap-highlight-color:transparent;
   }
-  @keyframes cardDeal{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .wc-inner{display:block;position:relative;width:100%;height:100%;
+    transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+  .word-card.is-flipped .wc-inner{transform:rotateY(180deg)}
+  .wc-face{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:7px;padding:6px;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .wc-back{transform:rotateY(180deg)}
+  @keyframes cardDeal{from{opacity:.65;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   .word-card:hover:not(:disabled){
-    transform:translateY(-3px);
-    box-shadow:inset 0 0 0 2.5px var(--gold),0 8px 0 rgba(3,10,18,.45);
+    transform:translateY(-2px);
+    box-shadow:inset 0 0 0 2.5px var(--gold),0 6px 0 rgba(3,10,18,.4);
   }
   .word-card:active:not(:disabled){transform:translateY(2px);
     box-shadow:inset 0 0 0 2.5px var(--gold),0 2px 0 rgba(3,10,18,.45)}
   .word-card:disabled{cursor:default;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+  .word-card:disabled .wc-kana{-webkit-text-fill-color:#a83226}
   .wc-word{
     font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:800;
     font-size:clamp(26px,3.6vw,40px);line-height:1.15;text-align:center;word-break:break-all;
   }
-  .word-card.long .wc-word{font-size:clamp(21px,2.8vw,31px)}
-  .word-card.xlong .wc-word{font-size:clamp(18px,2.3vw,25px)}
+  .wc-front .wc-word{font-size:clamp(30px,4vw,44px);letter-spacing:.04em}
+  .word-card.long .wc-word{font-size:clamp(22px,3vw,32px)}
+  .word-card.xlong .wc-word{font-size:clamp(18px,2.4vw,26px)}
+  .word-card.long .wc-front .wc-word{font-size:clamp(26px,3.2vw,34px)}
+  .word-card.xlong .wc-front .wc-word{font-size:clamp(22px,2.7vw,29px)}
+  .word-card.xxlong .wc-word{font-size:clamp(17px,2.1vw,23px)}
+  .word-card.xxlong .wc-front .wc-word{font-size:clamp(19px,2.3vw,24px)}
   .wc-kana{
     font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:700;
     font-size:15.5px;color:#a83226;letter-spacing:.05em;line-height:1.3;
     text-align:center;word-break:break-all;
+    border-top:2px dotted #e3d3ac;padding-top:6px;min-width:56%;
   }
-  .cards-board.hide-kana .wc-kana{visibility:hidden}
   .word-card .badge{
-    position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;
+    position:absolute;top:8px;right:10px;width:27px;height:27px;border-radius:50%;z-index:2;
     display:none;align-items:center;justify-content:center;
     font-size:17px;font-weight:900;color:#fff;line-height:1;
   }
   .word-card.is-correct,.word-card.is-reveal{
-    background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 5px 0 rgba(3,10,18,.45);
-    animation:cardPop .45s ease;
+    background:#f8eecb;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.4);
   }
   .word-card.is-correct .badge,.word-card.is-reveal .badge{display:flex;background:#2e7d4f}
   .word-card.is-wrong{
-    background:#fbe3d8;box-shadow:inset 0 0 0 3px var(--shu),0 5px 0 rgba(3,10,18,.45);
+    background:#f9e2da;box-shadow:inset 0 0 0 3px var(--shu),0 4px 0 rgba(3,10,18,.4);
     animation:cardShake .4s ease;
   }
   .word-card.is-wrong .badge{display:flex;background:var(--shu)}
   .word-card.is-dim{opacity:.48}
-  @keyframes cardPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1.2deg)}100%{transform:scale(1)}}
   @keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
   /* cards preview on the start card */
@@ -464,8 +487,9 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:3px;padding:8px 4px;min-width:0;
   }
-  .preview-card .wc-word{font-size:23px;white-space:nowrap}
-  .preview-card .wc-kana{font-size:13px;white-space:nowrap;letter-spacing:0}
+  .preview-card .wc-word{font-size:21px;white-space:nowrap}
+  .preview-card .wc-kana{font-size:13px;white-space:nowrap;letter-spacing:0;border-top:0;padding-top:0;min-width:0}
+  .preview-card.is-answer .wc-word{font-size:21px}
   .preview-card.is-answer{background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.45)}
   .preview-card .badge{
     position:absolute;top:6px;right:7px;width:24px;height:24px;border-radius:50%;
@@ -473,35 +497,42 @@
     font-size:14px;font-weight:900;color:#fff;background:#2e7d4f;line-height:1;
   }
   @media (max-width:760px){
-    .cards-board{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
+    .cards-board{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:9px;border-radius:12px}
     .cards-mat{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);
       gap:12px;padding:12px}
-    .prompt-card{flex-direction:row;flex-wrap:wrap;gap:4px 14px;padding:16px 14px 12px}
+    .prompt-card{flex-direction:row;flex-wrap:wrap;gap:4px 14px;padding:15px 14px 12px}
     .prompt-meaning{font-size:34px;margin:0}
     .prompt-meaning.long{font-size:26px}
     .prompt-hint{display:none}
     .word-cards{grid-template-columns:repeat(2,minmax(0,1fr));
       grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;align-content:stretch}
     .wc-word{font-size:26px}
+    .wc-front .wc-word{font-size:30px}
     .word-card.long .wc-word{font-size:21px}
     .word-card.xlong .wc-word{font-size:18px}
+    .word-card.long .wc-front .wc-word{font-size:25px}
+    .word-card.xlong .wc-front .wc-word{font-size:21px}
+    .word-card.xxlong .wc-word{font-size:16px}
+    .word-card.xxlong .wc-front .wc-word{font-size:18px}
     .wc-kana{font-size:13.5px}
-    .cards-preview{height:auto;min-height:196px;grid-template-columns:96px minmax(0,1fr);padding:10px;gap:10px}
+    .cards-preview{height:198px;min-height:0;grid-template-columns:96px minmax(0,1fr);padding:10px;gap:10px}
     .preview-prompt .prompt-meaning{font-size:27px}
-    .preview-card .wc-word{font-size:19px}
+    .preview-card .wc-word{font-size:18px}
+    .preview-card.is-answer .wc-word{font-size:18px}
     .preview-card .wc-kana{font-size:11.5px}
     .mode-btn{padding:10px 12px;min-height:58px}
     .mode-btn .mode-name{font-size:18px}
   }
   @media (prefers-reduced-motion:reduce){
     .word-card,.word-card.is-correct,.word-card.is-reveal,.word-card.is-wrong{animation:none}
+    .wc-inner{transition:none}
   }
 
   /* ---------- word manager ---------- */
-  .manager{margin-top:26px;display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
+  .manager{margin-top:22px;display:grid;grid-template-columns:5fr 6fr;gap:18px;align-items:start}
   @media (max-width:760px){.manager{grid-template-columns:1fr}}
-  .panel{background:var(--paper);border-radius:16px;padding:22px;
-    box-shadow:inset 0 0 0 2px var(--line), 0 6px 0 rgba(3,10,18,.5)}
+  .panel{background:var(--paper);border-radius:14px;padding:22px;
+    box-shadow:inset 0 0 0 2px var(--line), 0 5px 0 rgba(3,10,18,.5)}
   .panel h2{margin:0 0 10px;padding-bottom:8px;font-size:20px;font-weight:800;
     font-family:"Shippori Mincho B1","Noto Serif TC",serif;letter-spacing:.08em;color:var(--night2);
     border-bottom:2px solid var(--line)}
@@ -594,10 +625,18 @@
     .wrap{padding:10px 8px 36px}
     .topbar .tagline{display:none}
     .logo-fish{width:50px;height:36px}
-    .stage{height:60vh;min-height:450px;border-radius:14px}
+    .stage{height:68vh;min-height:500px;border-radius:14px}
     .pool-frame{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
-    .score-num{font-size:36px}
-    .strike{font-size:26px}
+    .stage-hud{top:8px;left:8px;right:8px;padding:6px 11px;gap:8px;border-radius:11px}
+    .score-box{gap:7px}
+    .hud-label{font-size:11px;letter-spacing:.1em}
+    .score-num{font-size:27px}
+    .score-unit{font-size:12.5px;margin-left:-4px}
+    .level-line{font-size:11.5px;padding:2px 8px}
+    .combo-line{font-size:11.5px;padding:2px 8px}
+    .strikes{gap:4px}
+    .strikes .hud-label{display:none}
+    .strike{width:24px;height:24px;font-size:14px}
     .target-wrap{width:140px;margin-left:-70px}
     .fish{width:106px;height:75px}
     .tag{padding:6px 14px 5px}
@@ -609,21 +648,24 @@
     .card{padding:26px 18px 16px;max-height:100%;overflow:auto;border-radius:12px}
     .card h1{font-size:31px}
     .card p{font-size:14px;line-height:1.7}
-    .demo-row{grid-template-columns:1fr;gap:10px}
-    .demo-stage{height:252px}
+    .demo-row{grid-template-columns:1fr;gap:8px}
+    .demo-stage{height:198px}
     .demo-caption{font-size:14px;right:86px}
     .demo-strikes span{font-size:22px}
     .demo-pool{top:56px}
     .demo-stage .target-wrap{width:122px;margin-left:-61px}
     .demo-stage .fish{width:90px;height:64px}
-    .card.demo-card{padding:20px 16px 12px}
-    .card.demo-card .btn-row{margin-top:9px;position:sticky;bottom:-12px;
-      background:var(--paper);padding:10px 0 12px}
+    .card.demo-card{padding:18px 14px 12px}
+    .card.demo-card .btn-row{margin-top:10px}
     .demo-type{height:40px;min-width:168px;font-size:19px;bottom:16px}
     .demo-stage .tag .word{font-size:21px}
-    .demo-side p{margin-bottom:5px;font-size:14.5px;line-height:1.55}
-    .demo-side p.note{font-size:12px;line-height:1.55}
-    .card.demo-card h1{font-size:26px;margin-bottom:2px}
+    .demo-side p{margin-bottom:3px;font-size:13.5px;line-height:1.5}
+    .demo-side p.note{font-size:11.5px;line-height:1.5}
+    .card.demo-card h1{font-size:24px;margin-bottom:8px}
+    .mode-picker{margin-bottom:10px;gap:9px}
+    .top-btn{padding:0 14px;font-size:13.5px;min-height:38px}
+    .settings{padding:8px 12px;gap:6px 14px}
+    .settings select{min-height:34px;font-size:13.5px}
     .btn-row{margin-top:12px;gap:9px}
     .btn{font-size:15px;padding:2px 18px}
     .final-score{font-size:46px}
@@ -750,7 +792,7 @@
           <span class="prompt-label">中文意思</span>
           <div class="prompt-meaning" id="promptMeaning">？</div>
           <span class="prompt-pack" id="promptPack">N5</span>
-          <div class="prompt-hint">點對的日文字卡</div>
+          <div class="prompt-hint">點對的假名字卡</div>
         </div>
         <div class="word-cards" id="wordCards"></div>
       </div>
@@ -758,12 +800,15 @@
 
     <div class="stage-hud" aria-label="遊戲狀態">
       <div class="score-box">
+        <span class="hud-label">分數</span>
         <div class="score-num" id="hudScore">0</div>
-        <div class="combo-line" id="hudCombo"></div>
+        <span class="score-unit">分</span>
         <div class="level-line" id="hudLevel">N5</div>
+        <div class="combo-line" id="hudCombo"></div>
       </div>
       <div class="spacer"></div>
       <div class="strikes" id="strikes" aria-label="失誤標記">
+        <span class="hud-label">失誤</span>
         <span class="strike">✕</span><span class="strike">✕</span><span class="strike">✕</span>
       </div>
     </div>
@@ -779,7 +824,7 @@
           </button>
           <button type="button" class="mode-btn" id="modeCardsBtn" aria-pressed="false">
             <span class="mode-name">字卡猜猜樂</span>
-            <span class="mode-desc">看中文點字卡</span>
+            <span class="mode-desc">看中文點假名</span>
           </button>
         </div>
         <div id="kingyoHow">
@@ -807,17 +852,17 @@
                 <span class="prompt-pack">N5</span>
               </div>
               <div class="preview-grid">
-                <div class="preview-card"><span class="wc-word">猫</span><span class="wc-kana">ねこ</span></div>
+                <div class="preview-card"><span class="wc-word">ねこ</span></div>
                 <div class="preview-card is-answer"><span class="badge">○</span><span class="wc-word">林檎</span><span class="wc-kana">りんご</span></div>
-                <div class="preview-card"><span class="wc-word">学校</span><span class="wc-kana">がっこう</span></div>
-                <div class="preview-card"><span class="wc-word">雨</span><span class="wc-kana">あめ</span></div>
-                <div class="preview-card"><span class="wc-word">本</span><span class="wc-kana">ほん</span></div>
-                <div class="preview-card"><span class="wc-word">電車</span><span class="wc-kana">でんしゃ</span></div>
+                <div class="preview-card"><span class="wc-word">さかな</span></div>
+                <div class="preview-card"><span class="wc-word">あめ</span></div>
+                <div class="preview-card"><span class="wc-word">ほん</span></div>
+                <div class="preview-card"><span class="wc-word">くるま</span></div>
               </div>
             </div>
             <div class="demo-side">
-              <p>左邊是中文，點右邊對的日文字卡。</p>
-              <p>字卡下面小字是讀音。</p>
+              <p>左邊是中文，點右邊對的假名。</p>
+              <p>答對會翻出漢字寫法。</p>
               <p>答錯記一個 ✕。三個 ✕，結束。</p>
               <p class="note">單字照 JLPT 分級，上面可以換。答錯的字進錯字本，連對兩次畢業。</p>
             </div>
@@ -1488,7 +1533,7 @@
       : (game.packLabel || sourceLabel(settings.source)) +
         " · 速度等級 " + game.level;
     var lost = 3 - game.lives;
-    Array.prototype.forEach.call(strikesEl.children, function(el, i){
+    Array.prototype.forEach.call(strikesEl.querySelectorAll(".strike"), function(el, i){
       el.classList.toggle("lost", i < lost);
     });
   }
@@ -1778,11 +1823,14 @@
       card.className = "word-card";
       card.setAttribute("aria-hidden", "true");
       card.style.animationDelay = (i * 45) + "ms";
+      var inner = document.createElement("span");
+      inner.className = "wc-inner";
+      var face = document.createElement("span");
+      face.className = "wc-face wc-front";
       var w = document.createElement("span");
       w.className = "wc-word"; w.textContent = kana;
-      var k = document.createElement("span");
-      k.className = "wc-kana"; k.textContent = "　";
-      card.appendChild(w); card.appendChild(k);
+      face.appendChild(w); inner.appendChild(face);
+      card.appendChild(inner);
       wordCardsEl.appendChild(card);
     });
   }
@@ -1793,7 +1841,7 @@
     logoCardEl.hidden = mode !== "cards";
     if (mode === "cards"){
       gameTitle.innerHTML = '字卡<span class="cut">猜猜樂</span>';
-      gameTagline.textContent = "看中文，點對的日文字卡";
+      gameTagline.textContent = "看中文，點對的假名";
       document.title = "字卡猜猜樂";
     } else {
       gameTitle.innerHTML = '撈字<span class="cut">金魚</span>';
@@ -1802,7 +1850,7 @@
     }
     speedGroup.hidden = mode === "cards";
     typeForm.hidden = mode === "cards";
-    cardsBoard.classList.toggle("hide-kana", !settings.showKana);
+    kanaToggle.hidden = mode === "cards";
     if (mode === "cards" && !(game && game.mode === "cards" && game.playing)){
       renderCardIdle();
     }
@@ -1829,22 +1877,15 @@
   modeCardsBtn.addEventListener("click", function(){ selectMode("cards"); });
 
   /* ---------------- 字卡猜猜樂 ----------------
-     Left: a Chinese meaning. Right: six Japanese word cards, the
-     word big, its reading small underneath. Questions come from the
+     Left: a Chinese meaning. Right: six kana cards; answering
+     flips the correct one over to its written form. Questions come
+     from the
      same weighted deck as the goldfish, so mistake-book words keep
      coming back and every answer updates the same records. */
-  function hiraToKata(str){
-    return str.replace(/[ぁ-ゖ]/g, function(c){
-      return String.fromCharCode(c.charCodeAt(0) + 0x60);
-    });
-  }
-  /* Reading shown under the word. A kana-only word would repeat
-     itself, so show the other kana script instead （あなた → アナタ,
-     コーヒー → こーひー). */
-  function displayKana(w){
-    if (normalize(w.word) !== normalize(w.kana)) return w.kana;
-    var kata = hiraToKata(w.kana);
-    return kata !== w.kana ? kata : kataToHira(w.kana);
+  /* Kana shown on a card front. A kana-only word keeps its own
+     script （テレビ stays katakana); a kanji word shows its reading. */
+  function cardKana(w){
+    return normalize(w.word) === normalize(w.kana) ? w.word : w.kana;
   }
   function meaningTokens(meaning){
     return String(meaning || "")
@@ -1978,23 +2019,40 @@
       var w = opt.data;
       var btn = document.createElement("button");
       btn.type = "button";
+      var front = cardKana(w);
       btn.className = "word-card" +
-        (w.word.length >= 7 ? " xlong" : w.word.length >= 5 ? " long" : "");
+        (front.length >= 6 || w.word.length >= 7 ? " xxlong"
+        : front.length >= 5 || w.word.length >= 5 ? " xlong"
+        : front.length >= 4 ? " long" : "");
       btn.style.animationDelay = (i * 45) + "ms";
-      btn.setAttribute("aria-label", w.word + "，讀音 " + w.kana);
+      btn.setAttribute("aria-label", front);
       var badge = document.createElement("span");
       badge.className = "badge"; badge.setAttribute("aria-hidden", "true");
+      var inner = document.createElement("span");
+      inner.className = "wc-inner";
+      var frontFace = document.createElement("span");
+      frontFace.className = "wc-face wc-front";
+      var frontEl = document.createElement("span");
+      frontEl.className = "wc-word"; frontEl.textContent = front;
+      frontFace.appendChild(frontEl);
+      var backFace = document.createElement("span");
+      backFace.className = "wc-face wc-back";
       var wordEl = document.createElement("span");
       wordEl.className = "wc-word"; wordEl.textContent = w.word;
-      var kanaEl = document.createElement("span");
-      kanaEl.className = "wc-kana"; kanaEl.textContent = displayKana(w);
-      btn.appendChild(badge); btn.appendChild(wordEl); btn.appendChild(kanaEl);
+      backFace.appendChild(wordEl);
+      if (normalize(w.word) !== normalize(w.kana)){
+        var kanaEl = document.createElement("span");
+        kanaEl.className = "wc-kana"; kanaEl.textContent = w.kana;
+        backFace.appendChild(kanaEl);
+      }
+      inner.appendChild(frontFace); inner.appendChild(backFace);
+      btn.appendChild(badge); btn.appendChild(inner);
       btn._isCorrect = opt.correct;
       btn.addEventListener("click", function(){ answerCard(btn, opt); });
       wordCardsEl.appendChild(btn);
     });
     updateHUD();
-    setFeedback("第 " + game.questionNo + " 題：看中文，點對的日文字卡。" +
+    setFeedback("第 " + game.questionNo + " 題：看中文，點對的假名。" +
       (game.cardSupplement && game.questionNo === 1
         ? "單字不多，其他字卡先從內建單字補。" : ""));
   }
@@ -2017,7 +2075,7 @@
       var gained = 100 + (game.combo - 1) * 10;
       game.score += gained;
       chimeSound();
-      btn.classList.add("is-correct");
+      btn.classList.add("is-correct", "is-flipped");
       btn.querySelector(".badge").textContent = "○";
       buttons.forEach(function(b){ if (b !== btn) b.classList.add("is-dim"); });
       cardScorePop("+" + gained + (game.combo >= 3 ? "　" + game.combo + " 連擊！" : ""));
@@ -2025,7 +2083,7 @@
         "（" + escapeHtml(answer.kana) + "）</span>＝" + escapeHtml(answer.meaning) +
         (result.graduated ? "。錯字本畢業！" : ""));
       updateHUD();
-      scheduleCardNext(1050, nextCardQuestion);
+      scheduleCardNext(2000, nextCardQuestion);
     } else {
       game.lives -= 1;
       game.combo = 0;
@@ -2044,7 +2102,7 @@
       btn.classList.add("is-wrong");
       btn.querySelector(".badge").textContent = "✕";
       if (correctBtn && correctBtn !== btn){
-        correctBtn.classList.add("is-reveal");
+        correctBtn.classList.add("is-reveal", "is-flipped");
         correctBtn.querySelector(".badge").textContent = "○";
       }
       buttons.forEach(function(b){
@@ -2054,8 +2112,8 @@
         "（" + escapeHtml(answer.kana) + "）</span>＝" + escapeHtml(answer.meaning) +
         (game.lives > 0 ? "。記一個 ✕。" : "。三個 ✕ 了。"));
       updateHUD();
-      if (game.lives > 0) scheduleCardNext(2300, nextCardQuestion);
-      else scheduleCardNext(2300, endGame);
+      if (game.lives > 0) scheduleCardNext(2700, nextCardQuestion);
+      else scheduleCardNext(2700, endGame);
     }
   }
 
@@ -2444,7 +2502,6 @@
     document.querySelectorAll(".target-wrap").forEach(function(el){
       el.classList.toggle("hide-kana", !settings.showKana);
     });
-    cardsBoard.classList.toggle("hide-kana", !settings.showKana);
   }
   kanaToggle.addEventListener("click", function(){
     settings.showKana = !settings.showKana;
