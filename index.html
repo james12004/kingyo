@@ -593,14 +593,29 @@
   }
   .word-card.is-wrong .badge{display:flex;background:var(--shu)}
   .word-card.is-dim{opacity:.48}
+  /* answered, waiting to advance: cards no longer lift on hover */
+  .word-cards.is-locked .word-card:hover{transform:none;
+    box-shadow:inset 0 0 0 2px #e3d3ac,0 4px 0 rgba(3,10,18,.4)}
+  .word-cards.is-locked .word-card.is-correct:hover,
+  .word-cards.is-locked .word-card.is-reveal:hover{
+    box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.4)}
+  .word-cards.is-locked .word-card.is-wrong:hover{
+    box-shadow:inset 0 0 0 3px var(--shu),0 4px 0 rgba(3,10,18,.4)}
   @keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
-  /* cards preview on the start card */
+  /* cards preview on the start card : looping demo, same idea as the
+     goldfish one — kana cards, a cursor taps the right one, it flips
+     to its written form. Purely decorative, never clickable. */
   .cards-preview{
+    position:relative;overflow:hidden;pointer-events:none;user-select:none;
+    -webkit-user-select:none;
     border-radius:14px;border:3px solid #081726;background:#1d4066;
     padding:14px;display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;
     height:272px;align-items:stretch;
   }
+  .preview-prompt,.preview-grid{transition:opacity .38s ease}
+  .cards-preview.is-resetting .preview-prompt,
+  .cards-preview.is-resetting .preview-grid{opacity:0}
   .preview-prompt{
     position:relative;overflow:hidden;border-radius:12px;background:var(--paper);
     box-shadow:inset 0 0 0 2px var(--line),0 4px 0 rgba(3,10,18,.45);
@@ -616,15 +631,42 @@
     box-shadow:inset 0 0 0 2px #e3d3ac,0 4px 0 rgba(3,10,18,.45);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:3px;padding:8px 4px;min-width:0;
+    transition:opacity .3s ease,background .25s ease,box-shadow .25s ease;
   }
   .preview-card .wc-word{font-size:21px;white-space:nowrap}
   .preview-card .wc-kana{font-size:13px;white-space:nowrap;letter-spacing:0;border-top:0;padding-top:0;min-width:0}
+  .preview-card.is-answer{perspective:700px}
   .preview-card.is-answer .wc-word{font-size:21px}
-  .preview-card.is-answer{background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.45)}
+  .preview-card.is-answer.is-revealed{background:#fdf3cf;
+    box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(3,10,18,.45)}
+  .preview-card.is-dim{opacity:.42}
+  .preview-inner{display:block;position:relative;width:100%;height:100%;
+    transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+  .preview-card.is-flipped .preview-inner{transform:rotateY(180deg)}
+  .preview-face{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .preview-back{transform:rotateY(180deg)}
   .preview-card .badge{
-    position:absolute;top:6px;right:7px;width:24px;height:24px;border-radius:50%;
+    position:absolute;top:6px;right:7px;width:24px;height:24px;border-radius:50%;z-index:2;
     display:flex;align-items:center;justify-content:center;
     font-size:14px;font-weight:900;color:#fff;background:#2e7d4f;line-height:1;
+    transform:scale(0);transition:transform .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  .preview-card.is-revealed .badge{transform:scale(1)}
+  .preview-ripple{
+    position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;
+    border-radius:50%;border:3px solid var(--gold);opacity:0;z-index:2;
+  }
+  .preview-cursor{
+    position:absolute;left:0;top:0;width:34px;height:44px;z-index:5;opacity:0;
+    filter:drop-shadow(0 4px 4px rgba(3,10,18,.5));will-change:transform,opacity;
+  }
+  .preview-cursor svg{width:100%;height:100%;display:block;overflow:visible}
+  .preview-score{
+    position:absolute;left:0;top:0;z-index:5;opacity:0;white-space:nowrap;
+    font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:26px;
+    color:var(--gold);text-shadow:0 3px 0 rgba(4,14,24,.65);will-change:transform,opacity;
   }
   @media (max-width:760px){
     .cards-board{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:9px;border-radius:12px}
@@ -650,12 +692,17 @@
     .preview-card .wc-word{font-size:18px}
     .preview-card.is-answer .wc-word{font-size:18px}
     .preview-card .wc-kana{font-size:11.5px}
+    .preview-card .badge{width:20px;height:20px;font-size:12px;top:4px;right:5px}
+    .preview-cursor{width:28px;height:36px}
+    .preview-score{font-size:21px}
     .mode-btn{padding:10px 12px;min-height:58px}
     .mode-btn .mode-name{font-size:18px}
   }
   @media (prefers-reduced-motion:reduce){
     .word-card,.word-card.is-correct,.word-card.is-reveal,.word-card.is-wrong{animation:none}
     .wc-inner{transition:none}
+    .preview-prompt,.preview-grid,.preview-card,.preview-inner,
+    .preview-card .badge{transition:none}
   }
 
   /* ---------- word manager ---------- */
@@ -975,20 +1022,34 @@
         </div>
         <div id="cardsHow" hidden>
           <div class="demo-row">
-            <div class="cards-preview" aria-hidden="true">
+            <div class="cards-preview" id="cardsPreview" aria-hidden="true">
               <div class="preview-prompt">
                 <span class="prompt-label">中文意思</span>
                 <div class="prompt-meaning">蘋果</div>
                 <span class="prompt-pack">N5</span>
               </div>
-              <div class="preview-grid">
+              <div class="preview-grid" id="previewGrid">
                 <div class="preview-card"><span class="wc-word">ねこ</span></div>
-                <div class="preview-card is-answer"><span class="badge">○</span><span class="wc-word">林檎</span><span class="wc-kana">りんご</span></div>
+                <div class="preview-card is-answer" id="previewAnswer">
+                  <span class="preview-inner">
+                    <span class="preview-face preview-front"><span class="wc-word">りんご</span></span>
+                    <span class="preview-face preview-back"><span class="wc-word">林檎</span><span class="wc-kana">りんご</span></span>
+                  </span>
+                  <span class="preview-ripple" id="previewRipple"></span>
+                  <span class="badge">✓</span>
+                </div>
                 <div class="preview-card"><span class="wc-word">さかな</span></div>
                 <div class="preview-card"><span class="wc-word">あめ</span></div>
                 <div class="preview-card"><span class="wc-word">ほん</span></div>
                 <div class="preview-card"><span class="wc-word">くるま</span></div>
               </div>
+              <div class="preview-cursor" id="previewCursor">
+                <svg viewBox="0 0 34 44">
+                  <path d="M7 3 L7 34 L15.5 26.5 L20.5 40 L27 37.5 L22 24.5 L32 24.5 Z"
+                    fill="#fffdf4" stroke="#1d2b3a" stroke-width="2.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="preview-score" id="previewScore">+100</div>
             </div>
             <div class="demo-side">
               <p>左邊是中文，點右邊對的假名。</p>
@@ -1998,6 +2059,7 @@
     promptMeaning.textContent = "？";
     promptMeaning.className = "prompt-meaning";
     promptPack.textContent = sourceLabel(settings.source);
+    wordCardsEl.classList.remove("is-locked");
     wordCardsEl.innerHTML = "";
     ["あ","か","さ","た","な","は"].forEach(function(kana, i){
       var card = document.createElement("div");
@@ -2056,8 +2118,8 @@
     startBtn.textContent = mode === "cards" ? "開始猜猜樂" : "開始撈魚";
     if (!(game && game.playing)) applyVisualMode(mode);
     if (!startOverlay.hidden){
-      if (mode === "kingyo") startDemo();
-      else stopDemo();
+      if (mode === "kingyo"){ stopCardsDemo(); startDemo(); }
+      else { stopDemo(); startCardsDemo(); }
     }
   }
   modeKingyoBtn.addEventListener("click", function(){ selectMode("kingyo"); });
@@ -2078,7 +2140,7 @@
       game.cardToken += 1;
       game = null;
     }
-    stopDemo();
+    stopDemo(); stopCardsDemo();
     pool.querySelectorAll(".target-wrap,.poi,.splash-drop,.splash-ring,.meaning-pop,.score-pop")
       .forEach(function(el){ el.remove(); });
     cardsMat.querySelectorAll(".score-pop")
@@ -2196,20 +2258,41 @@
     return list;
   }
   /* Advance after the feedback pause; waits out a pause or the menu
-     instead of changing the question behind the overlay. */
+     instead of changing the question behind the overlay. Tapping
+     again during the pause advances right away (skipCardWait). */
   function scheduleCardNext(delay, action){
     var owner = game;
     var token = ++owner.cardToken;
     clearTimeout(owner.cardTimer);
+    owner.cardAdvance = { action:action, readyAt:performance.now() + 250 };
     var tick = function(){
       if (game !== owner || !owner.playing || owner.cardToken !== token) return;
       if (owner.paused || !startOverlay.hidden){
         owner.cardTimer = setTimeout(tick, 250);
         return;
       }
+      owner.cardAdvance = null;
       action();
     };
     owner.cardTimer = setTimeout(tick, delay);
+  }
+  /* Tap / Space / Enter during the reveal pause: advance now.
+     The answering tap itself cannot trigger this (250ms guard in
+     scheduleCardNext), and the advance is consumed before running,
+     so rapid taps cannot score twice or skip a question: the next
+     question also ignores answers for a beat after a skip. */
+  function skipCardWait(){
+    if (!game || !game.playing || game.mode !== "cards" || game.paused ||
+        !game.cardAdvance || !startOverlay.hidden || !levelModal.hidden) return false;
+    if (performance.now() < game.cardAdvance.readyAt) return false;
+    var owner = game;
+    var action = owner.cardAdvance.action;
+    owner.cardAdvance = null;
+    owner.cardToken += 1;
+    clearTimeout(owner.cardTimer);
+    owner.cardAnswerReadyAt = performance.now() + 300;
+    action();
+    return true;
   }
   function cardScorePop(text){
     var el = document.createElement("div");
@@ -2232,6 +2315,8 @@
     }
     game.questionNo += 1;
     game.cardLocked = false;
+    game.cardAdvance = null;
+    wordCardsEl.classList.remove("is-locked");
     var answer = drawWord();
     game.currentAnswer = answer;
     var options = shuffle([answer].concat(pickDistractors(answer, 5)))
@@ -2288,12 +2373,16 @@
   }
   function answerCard(btn, opt){
     if (!game || !game.playing || game.mode !== "cards" ||
-        game.paused || game.cardLocked) return;
+        game.paused || game.cardLocked ||
+        performance.now() < (game.cardAnswerReadyAt || 0)) return;
     game.cardLocked = true;
     ensureAudio();
     var answer = game.currentAnswer;
     var buttons = Array.prototype.slice.call(wordCardsEl.children);
-    buttons.forEach(function(b){ b.disabled = true; });
+    /* Not disabled: a disabled button swallows the tap that should
+       skip the reveal pause. cardLocked guards re-answering. */
+    wordCardsEl.classList.add("is-locked");
+    buttons.forEach(function(b){ b.setAttribute("aria-disabled", "true"); });
     var correctBtn = buttons.filter(function(b){ return b._isCorrect; })[0];
 
     if (opt.correct){
@@ -2347,6 +2436,30 @@
     }
   }
 
+  /* Reveal-pause skip: tap anywhere on the board or the message
+     bar. Overlay buttons (resume, start, …) never count. */
+  stage.addEventListener("click", function(ev){
+    if (ev.target.closest && ev.target.closest(".overlay")) return;
+    skipCardWait();
+  });
+  feedbackBox.addEventListener("click", function(){ skipCardWait(); });
+  document.addEventListener("keydown", function(ev){
+    if (ev.repeat || (ev.key !== " " && ev.key !== "Enter")) return;
+    var t = ev.target;
+    /* A focused word card skips directly (answered cards are
+       aria-disabled, so do not rely on native button activation).
+       Other buttons/inputs keep their own Space/Enter behaviour,
+       and typing mode has no pending advance, so its Enter is
+       untouched. */
+    if (t && t.closest && t.closest(".word-card")){
+      if (skipCardWait()) ev.preventDefault();
+      return;
+    }
+    if (t && t.closest &&
+        t.closest("button,input,select,textarea,a,[contenteditable]")) return;
+    if (skipCardWait()) ev.preventDefault();
+  });
+
   function startGame(mode){
     ensureAudio();
     mode = mode || selectedMode;
@@ -2378,7 +2491,7 @@
       return;
     }
     setMsg("");
-    stopDemo();
+    stopDemo(); stopCardsDemo();
     demoResumeBtn.hidden = true;
     if (game && game.cardTimer) clearTimeout(game.cardTimer);
     pool.querySelectorAll(".target-wrap,.poi,.splash-drop,.splash-ring,.meaning-pop,.score-pop")
@@ -2393,7 +2506,7 @@
       elapsed:0, levelTimer:0, spawnTimer:0.3, lastTs:0, raf:0,
       missed:[], missedKeys:{},
       questionNo:0, cardLocked:false, currentAnswer:null,
-      cardTimer:0, cardToken:0,
+      cardTimer:0, cardToken:0, cardAdvance:null, cardAnswerReadyAt:0,
       cardSupplement: mode === "cards" && questionPool.length < 6
     };
     applyVisualMode(mode);
@@ -2418,6 +2531,7 @@
     cancelAnimationFrame(game.raf);
     clearTimeout(game.cardTimer);
     game.cardToken += 1;
+    game.cardAdvance = null;
     pauseBtn.hidden = true;
     var cards = game.mode === "cards";
     $("finalScore").textContent = game.score + " 分";
@@ -2650,6 +2764,118 @@
   }
   function stopDemo(){ demoToken++; }
 
+  /* ---------------- 字卡猜猜樂 demo on the start card ----------------
+     Loops by itself, same level as the goldfish demo: six kana
+     cards, a cursor slides in and taps りんご, the card flips to
+     林檎 with a check and +100, holds, then fades back to kana.
+     Only runs while the cards how-to is on screen. */
+  var cardsPreview = $("cardsPreview"), previewGrid = $("previewGrid"),
+      previewAnswer = $("previewAnswer"), previewRipple = $("previewRipple"),
+      previewCursor = $("previewCursor"), previewScore = $("previewScore");
+  var cardsDemoToken = 0;
+  function cardsDemoAlive(token){
+    return token === cardsDemoToken && !startOverlay.hidden && !cardsHow.hidden;
+  }
+  function cardsDemoReset(revealed){
+    cardsPreview.classList.remove("is-resetting");
+    Array.prototype.forEach.call(previewGrid.children, function(card){
+      card.classList.remove("is-dim");
+      card.getAnimations().forEach(function(a){ a.cancel(); });
+    });
+    previewAnswer.classList.toggle("is-flipped", !!revealed);
+    previewAnswer.classList.toggle("is-revealed", !!revealed);
+    [previewCursor, previewScore, previewRipple].forEach(function(el){
+      el.getAnimations().forEach(function(a){ a.cancel(); });
+      el.style.opacity = "0";
+    });
+  }
+  async function runCardsDemo(token){
+    while (cardsDemoAlive(token)){
+      cardsDemoReset(false);
+      /* cards deal in, all kana */
+      Array.prototype.forEach.call(previewGrid.children, function(card, i){
+        card.animate([
+          {transform:"translateY(14px)", opacity:0},
+          {transform:"translateY(0)", opacity:1}
+        ],{duration:380, delay:i * 55, easing:"ease-out", fill:"backwards"});
+      });
+      await demoSleep(950); if (!cardsDemoAlive(token)) return;
+
+      /* cursor slides in from below and lands on りんご */
+      var box = cardsPreview.getBoundingClientRect();
+      var ans = previewAnswer.getBoundingClientRect();
+      var tipX = ans.left - box.left + ans.width * 0.58;
+      var tipY = ans.top - box.top + ans.height * 0.62;
+      /* cursor tip sits at (7,3) in its 34x44 box; scale to rendered size */
+      var scale = previewCursor.offsetWidth / 34 || 1;
+      var tx = tipX - 7 * scale, ty = tipY - 3 * scale;
+      var sx = box.width - 34, sy = box.height + 12;
+      previewCursor.animate([
+        {transform:"translate(" + sx + "px," + sy + "px)", opacity:0},
+        {transform:"translate(" + (sx + (tx - sx) * 0.55) + "px," +
+          (sy + (ty - sy) * 0.72) + "px)", opacity:1, offset:.45},
+        {transform:"translate(" + tx + "px," + ty + "px)", opacity:1}
+      ],{duration:850, easing:"cubic-bezier(.3,.7,.35,1)", fill:"forwards"});
+      await demoSleep(900); if (!cardsDemoAlive(token)) return;
+
+      /* tap: cursor presses, card dips, ripple rings out */
+      previewCursor.animate([
+        {transform:"translate(" + tx + "px," + ty + "px) scale(1)", opacity:1},
+        {transform:"translate(" + tx + "px," + (ty + 3) + "px) scale(.86)", opacity:1, offset:.45},
+        {transform:"translate(" + tx + "px," + ty + "px) scale(1)", opacity:1}
+      ],{duration:300, easing:"ease-in-out", fill:"forwards"});
+      previewAnswer.animate([
+        {transform:"scale(1)"},
+        {transform:"scale(.94) translateY(2px)", offset:.45},
+        {transform:"scale(1)"}
+      ],{duration:300, easing:"ease-in-out"});
+      previewRipple.animate([
+        {transform:"scale(.4)", opacity:.95},
+        {transform:"scale(3.4)", opacity:0}
+      ],{duration:560, easing:"ease-out"});
+      await demoSleep(320); if (!cardsDemoAlive(token)) return;
+
+      /* flip to the written form, check + score, others fade back */
+      previewAnswer.classList.add("is-flipped", "is-revealed");
+      Array.prototype.forEach.call(previewGrid.children, function(card){
+        if (card !== previewAnswer) card.classList.add("is-dim");
+      });
+      var scoreX = ans.right - box.left + 7;
+      var scoreY = ans.top - box.top + ans.height * 0.3;
+      previewScore.style.left = scoreX + "px";
+      previewScore.style.top = scoreY + "px";
+      previewScore.animate([
+        {transform:"translate(0,6px) scale(.6)", opacity:0},
+        {transform:"translate(0,-8px) scale(1.12)", opacity:1, offset:.35},
+        {transform:"translate(0,-16px) scale(1)", opacity:1}
+      ],{duration:650, easing:"ease-out", fill:"forwards"});
+      await demoSleep(650); if (!cardsDemoAlive(token)) return;
+
+      /* cursor leaves, flipped card holds so it can be read */
+      previewCursor.animate([
+        {transform:"translate(" + tx + "px," + ty + "px)", opacity:1},
+        {transform:"translate(" + (tx + 46) + "px," + (box.height + 12) + "px)", opacity:0}
+      ],{duration:600, easing:"cubic-bezier(.4,.6,.5,1)", fill:"forwards"});
+      await demoSleep(1350); if (!cardsDemoAlive(token)) return;
+
+      /* fade out and loop back to all-kana */
+      cardsPreview.classList.add("is-resetting");
+      previewScore.animate([{opacity:1},{opacity:0}],
+        {duration:380, easing:"ease", fill:"forwards"});
+      await demoSleep(460); if (!cardsDemoAlive(token)) return;
+    }
+  }
+  function startCardsDemo(){
+    var token = ++cardsDemoToken;
+    if (demoReduced){
+      /* static revealed state, no motion */
+      cardsDemoReset(true);
+      return;
+    }
+    runCardsDemo(token);
+  }
+  function stopCardsDemo(){ cardsDemoToken++; }
+
   /* ---------------- Controls ---------------- */
   /* 練錯字本 starts in the mode on screen: the picker's mode in the
      menu, the finished game's mode on the end card. */
@@ -2694,7 +2920,7 @@
     stage.scrollIntoView({behavior:"smooth", block:"center"});
   });
   demoResumeBtn.addEventListener("click", function(){
-    stopDemo();
+    stopDemo(); stopCardsDemo();
     startOverlay.hidden = true;
     if (game) selectMode(game.mode);
     setPaused(false);
@@ -2702,7 +2928,7 @@
   selectMode(selectedMode);
   pauseBtn.addEventListener("click", function(){
     if (!startOverlay.hidden){
-      stopDemo();
+      stopDemo(); stopCardsDemo();
       startOverlay.hidden = true;
       if (game && game.playing) selectMode(game.mode);
     }
