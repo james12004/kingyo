@@ -29,7 +29,7 @@
   }
   button,input,select{font:inherit}
   button{min-height:42px;cursor:pointer}
-  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 44px}
+  .wrap{max-width:1256px;margin:0 auto;padding:18px 16px 44px}
 
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
@@ -64,6 +64,25 @@
   }
   .settings select:focus{outline:3px solid var(--gold);outline-offset:1px}
   .settings select#packSelect{max-width:min(62vw,260px)}
+  .settings .spacer{flex:1}
+  /* mode switch tabs : always visible above the frame */
+  .mode-tabs{display:flex;gap:6px;background:#0a1f36;
+    border:1.5px solid rgba(217,164,65,.45);border-radius:14px;padding:5px}
+  .mode-tab{
+    border:0;border-radius:10px;background:transparent;color:#c9d9ea;
+    padding:6px 22px 5px;min-height:52px;text-align:left;
+    display:flex;flex-direction:column;justify-content:center;gap:1px;
+    transition:background .15s,color .15s;
+  }
+  .mode-tab .mode-name{font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+    font-size:19px;font-weight:800;letter-spacing:.08em;line-height:1.25;white-space:nowrap}
+  .mode-tab .mode-desc{font-size:12px;font-weight:700;color:#8fb0cf;white-space:nowrap}
+  .mode-tab:hover:not([aria-pressed="true"]){background:rgba(247,240,221,.1);color:#f2ead6}
+  .mode-tab[aria-pressed="true"]{background:var(--paper);color:var(--ink);
+    box-shadow:0 3px 0 #c4b28a}
+  .mode-tab[aria-pressed="true"] .mode-desc{color:#8e2f26}
+  .mode-tab:active{transform:translateY(2px)}
+  .mode-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .pack-details{margin-top:6px}
   .pack-details summary{font-size:15px}
   .pack-details .cnt{color:var(--muted);font-weight:700;font-size:13px;margin-left:6px}
@@ -127,34 +146,49 @@
   }
   .water-deco .weed{position:absolute;bottom:-6px;opacity:.55}
 
-  /* in-stage HUD */
-  .stage-hud{position:absolute;top:12px;left:14px;right:14px;z-index:10;
-    display:flex;align-items:center;gap:14px;pointer-events:none;
-    background:var(--paper);border-radius:13px;padding:8px 16px;
-    box-shadow:inset 0 0 0 2px var(--line),0 4px 0 rgba(3,10,18,.45)}
-  .score-box{display:flex;align-items:center;gap:10px;min-width:0}
-  .hud-label{font-size:12px;font-weight:900;letter-spacing:.18em;color:var(--muted);white-space:nowrap}
-  .score-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:34px;
-    line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
-  .score-unit{font-size:14px;font-weight:900;color:var(--muted);margin-left:-6px}
-  .level-line{font-weight:900;font-size:13px;color:var(--ai);white-space:nowrap;
-    background:#e4edf6;border-radius:999px;padding:3px 11px;
+  /* ---------- HUD rail : outside the frame, right-hand column ---------- */
+  .play-layout{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:18px;align-items:stretch}
+  .stage-hud{display:flex;flex-direction:column;justify-content:space-between;
+    padding:22px 2px 22px 22px;color:#f2ead6;
+    border-left:2px dashed rgba(217,164,65,.4)}
+  .hud-section{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .hud-section + .hud-section{border-top:1.5px dotted rgba(169,194,218,.35);padding-top:18px}
+  .hud-label{font-size:12.5px;font-weight:900;letter-spacing:.28em;color:#a9c2da;white-space:nowrap}
+  .score-row{display:flex;align-items:baseline;gap:7px}
+  .score-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:58px;
+    line-height:1;color:var(--paper);font-variant-numeric:tabular-nums}
+  .score-unit{font-size:15px;font-weight:900;color:#a9c2da}
+  .level-line{font-weight:900;font-size:14.5px;line-height:1.5;color:var(--ai);
+    background:#e4edf6;border-radius:16px;padding:5px 13px;
     box-shadow:inset 0 0 0 1.5px #b9cddd}
-  .combo-line{font-weight:900;font-size:13px;color:#8a6414;white-space:nowrap;
-    background:#fdf3cf;border-radius:999px;padding:3px 11px;
-    box-shadow:inset 0 0 0 1.5px var(--gold)}
-  .combo-line:empty{display:none}
-  .stage-hud .spacer{flex:1}
-  .strikes{display:flex;align-items:center;gap:6px}
-  .strikes .hud-label{margin-right:2px}
+  .combo-line{display:inline-flex;align-items:center;min-height:34px;
+    font-weight:900;font-size:14.5px;color:#8a6414;white-space:nowrap;
+    background:#fdf3cf;border:1.5px solid var(--gold);border-radius:999px;padding:4px 14px}
+  .combo-line:empty{background:transparent;color:#7e97b3;border-style:dashed;
+    border-color:rgba(217,164,65,.45)}
+  .combo-line:empty::after{content:"連擊 —"}
+  .strikes{display:flex;align-items:center;gap:7px}
   .strike{
-    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;line-height:1;
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;line-height:1;
     color:#c3ae83;background:#fffdf6;box-shadow:inset 0 0 0 2px var(--line);
   }
   .strike.lost{color:#fff;background:var(--shu);box-shadow:inset 0 0 0 2px var(--shu-dark);
     animation:strikePop .35s ease}
   @keyframes strikePop{0%{transform:scale(1.9) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
+  @media (max-width:920px){
+    .play-layout{grid-template-columns:minmax(0,1fr);gap:0}
+    .stage-hud{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;
+      align-items:center;gap:10px 26px;padding:14px 4px 2px;
+      border-left:0;border-top:2px dashed rgba(217,164,65,.4);margin-top:14px}
+    .hud-section{flex-direction:row;align-items:center;gap:9px}
+    .hud-section + .hud-section{border-top:0;padding-top:0}
+    .hud-section.hud-meta .hud-label{display:none}
+    .score-num{font-size:36px}
+    .level-line{font-size:13px;padding:4px 11px}
+    .combo-line{min-height:30px;font-size:13px;padding:3px 12px}
+    .strike{width:28px;height:28px;font-size:15px}
+  }
 
   /* ---------- goldfish + word tag ---------- */
   .target-wrap{position:absolute;left:0;top:0;width:172px;margin-left:-86px;text-align:center;
@@ -627,16 +661,17 @@
     .logo-fish{width:50px;height:36px}
     .stage{height:68vh;min-height:500px;border-radius:14px}
     .pool-frame{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
-    .stage-hud{top:8px;left:8px;right:8px;padding:6px 11px;gap:8px;border-radius:11px}
-    .score-box{gap:7px}
-    .hud-label{font-size:11px;letter-spacing:.1em}
-    .score-num{font-size:27px}
-    .score-unit{font-size:12.5px;margin-left:-4px}
-    .level-line{font-size:11.5px;padding:2px 8px}
-    .combo-line{font-size:11.5px;padding:2px 8px}
+    .stage-hud{gap:8px 18px;padding-top:12px;margin-top:12px}
+    .hud-label{font-size:11px;letter-spacing:.14em}
+    .score-num{font-size:30px}
+    .score-unit{font-size:12.5px}
+    .level-line{font-size:12px;padding:3px 10px}
+    .combo-line{min-height:28px;font-size:12px;padding:2px 10px}
     .strikes{gap:4px}
-    .strikes .hud-label{display:none}
-    .strike{width:24px;height:24px;font-size:14px}
+    .strike{width:25px;height:25px;font-size:14px}
+    .mode-tabs{flex:1 1 100%}
+    .mode-tab{flex:1;align-items:center;text-align:center;padding:5px 8px;min-height:50px}
+    .mode-tab .mode-name{font-size:17px}
     .target-wrap{width:140px;margin-left:-70px}
     .fish{width:106px;height:75px}
     .tag{padding:6px 14px 5px}
@@ -707,7 +742,18 @@
     <button class="top-btn" id="pauseBtn" hidden>暫停</button>
   </header>
 
-  <div class="settings" aria-label="單字等級與速度設定">
+  <div class="settings" aria-label="遊戲模式、單字等級與速度設定">
+    <div class="mode-tabs" role="group" aria-label="選遊戲模式">
+      <button type="button" class="mode-tab" id="tabKingyoBtn" aria-pressed="true">
+        <span class="mode-name">撈字金魚</span>
+        <span class="mode-desc">打讀音撈金魚</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabCardsBtn" aria-pressed="false">
+        <span class="mode-name">字卡猜猜樂</span>
+        <span class="mode-desc">看中文點假名</span>
+      </button>
+    </div>
+    <div class="spacer"></div>
     <label class="group"><span class="lbl">單字等級</span>
       <select id="packSelect" aria-label="選擇單字等級"></select>
     </label>
@@ -720,6 +766,7 @@
     </label>
   </div>
 
+  <div class="play-layout">
   <div class="stage" id="stage">
     <div class="scene" aria-hidden="true">
       <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMin slice">
@@ -798,20 +845,6 @@
       </div>
     </div>
 
-    <div class="stage-hud" aria-label="遊戲狀態">
-      <div class="score-box">
-        <span class="hud-label">分數</span>
-        <div class="score-num" id="hudScore">0</div>
-        <span class="score-unit">分</span>
-        <div class="level-line" id="hudLevel">N5</div>
-        <div class="combo-line" id="hudCombo"></div>
-      </div>
-      <div class="spacer"></div>
-      <div class="strikes" id="strikes" aria-label="失誤標記">
-        <span class="hud-label">失誤</span>
-        <span class="strike">✕</span><span class="strike">✕</span><span class="strike">✕</span>
-      </div>
-    </div>
     <div class="flash" id="flash"></div>
 
     <div class="overlay" id="startOverlay">
@@ -901,6 +934,30 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <aside class="stage-hud" aria-label="遊戲狀態">
+    <div class="hud-section">
+      <span class="hud-label">分數</span>
+      <div class="score-row">
+        <div class="score-num" id="hudScore">0</div>
+        <span class="score-unit">分</span>
+      </div>
+    </div>
+    <div class="hud-section hud-meta">
+      <span class="hud-label">等級・進度</span>
+      <div class="level-line" id="hudLevel">N5</div>
+    </div>
+    <div class="hud-section hud-meta">
+      <div class="combo-line" id="hudCombo"></div>
+    </div>
+    <div class="hud-section">
+      <span class="hud-label">失誤</span>
+      <div class="strikes" id="strikes" aria-label="失誤標記">
+        <span class="strike">✕</span><span class="strike">✕</span><span class="strike">✕</span>
+      </div>
+    </div>
+  </aside>
   </div>
 
   <div class="control-bar">
@@ -1266,6 +1323,7 @@
       promptMeaning=$("promptMeaning"), promptPack=$("promptPack"),
       wordCardsEl=$("wordCards"),
       modeKingyoBtn=$("modeKingyoBtn"), modeCardsBtn=$("modeCardsBtn"),
+      tabKingyoBtn=$("tabKingyoBtn"), tabCardsBtn=$("tabCardsBtn"),
       kingyoHow=$("kingyoHow"), cardsHow=$("cardsHow"),
       startBtn=$("startBtn"), switchModeBtn=$("switchModeBtn");
 
@@ -1856,12 +1914,18 @@
     }
   }
 
+  function syncModeTabs(mode){
+    tabKingyoBtn.setAttribute("aria-pressed", mode === "kingyo" ? "true" : "false");
+    tabCardsBtn.setAttribute("aria-pressed", mode === "cards" ? "true" : "false");
+  }
+
   /* Picker in the menu: updates the how-to panel and start button.
      Outside a running game the stage follows right away. */
   function selectMode(mode){
     selectedMode = mode;
     settings.mode = mode;
     saveJSON(LS_SETTINGS, settings);
+    syncModeTabs(mode);
     modeKingyoBtn.setAttribute("aria-pressed", mode === "kingyo" ? "true" : "false");
     modeCardsBtn.setAttribute("aria-pressed", mode === "cards" ? "true" : "false");
     kingyoHow.hidden = mode !== "kingyo";
@@ -1875,6 +1939,49 @@
   }
   modeKingyoBtn.addEventListener("click", function(){ selectMode("kingyo"); });
   modeCardsBtn.addEventListener("click", function(){ selectMode("cards"); });
+
+  /* Always-visible tabs above the frame. Switching stops whatever is
+     running, clears the stage and the HUD, and lands on the new
+     mode's start card — never auto-starts. Settings and records
+     (level, pool, speed, proficiency, mistake book) are untouched. */
+  function switchMode(mode){
+    var current = (game && game.playing) ? game.mode : selectedMode;
+    if (mode === current){ syncModeTabs(mode); return; }
+    if (game){
+      game.playing = false;
+      game.paused = false;
+      cancelAnimationFrame(game.raf);
+      clearTimeout(game.cardTimer);
+      game.cardToken += 1;
+      game = null;
+    }
+    stopDemo();
+    pool.querySelectorAll(".target-wrap,.poi,.splash-drop,.splash-ring,.meaning-pop,.score-pop")
+      .forEach(function(el){ el.remove(); });
+    cardsMat.querySelectorAll(".score-pop")
+      .forEach(function(el){ el.remove(); });
+    bowlFish.innerHTML = "";
+    bowlCount.textContent = "撈到 0 條";
+    flash.classList.remove("on");
+    typeInput.value = "";
+    pauseBtn.hidden = true;
+    pauseBtn.textContent = "暫停";
+    overOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    demoResumeBtn.hidden = true;
+    startOverlay.hidden = false;
+    hudScore.textContent = "0";
+    hudCombo.textContent = "";
+    hudLevel.textContent = sourceLabel(settings.source);
+    Array.prototype.forEach.call(strikesEl.querySelectorAll(".strike"), function(el){
+      el.classList.remove("lost");
+    });
+    setMsg("");
+    setFeedback('<span class="placeholder">還沒開始。按上面的按鈕就能玩。</span>');
+    selectMode(mode);
+  }
+  tabKingyoBtn.addEventListener("click", function(){ switchMode("kingyo"); });
+  tabCardsBtn.addEventListener("click", function(){ switchMode("cards"); });
 
   /* ---------------- 字卡猜猜樂 ----------------
      Left: a Chinese meaning. Right: six kana cards; answering
@@ -2123,6 +2230,7 @@
     selectedMode = mode;
     settings.mode = mode;
     saveJSON(LS_SETTINGS, settings);
+    syncModeTabs(mode);
     var poolWords = wordPool();
     var questionPool = mode === "cards" ? cardQuestionPool(poolWords) : poolWords;
     if (!questionPool.length){
