@@ -857,6 +857,265 @@
     .target-wrap.danger .tag,
     .fish .tail,.fish .fin,.water-deco .ring,.water-deco .bubble{animation:none}
   }
+
+  /* ---------- 學習 / 測驗 top tabs ---------- */
+  .view-tabs{display:flex;gap:6px;background:#0a1f36;border:1.5px solid rgba(217,164,65,.45);
+    border-radius:16px;padding:6px;margin-bottom:12px}
+  .view-tab{flex:1;border:0;border-radius:11px;background:transparent;color:#c9d9ea;
+    padding:9px 18px 8px;min-height:58px;text-align:left;display:flex;flex-direction:column;
+    justify-content:center;gap:1px;transition:background .15s,color .15s}
+  .view-tab .view-name{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:22px;
+    font-weight:800;letter-spacing:.1em;line-height:1.25}
+  .view-tab .view-desc{font-size:12.5px;font-weight:700;color:#8fb0cf}
+  .view-tab:hover:not([aria-pressed="true"]){background:rgba(247,240,221,.1);color:#f2ead6}
+  .view-tab[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #c4b28a}
+  .view-tab[aria-pressed="true"] .view-desc{color:#8e2f26}
+  .view-tab:active{transform:translateY(2px)}
+  .view-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- 學習區 : calm paper ledger, same festival language ---------- */
+  .study{background:var(--paper);border-radius:16px;padding:26px 28px 30px;position:relative;
+    box-shadow:inset 0 0 0 2px var(--line),0 8px 0 rgba(3,10,18,.5)}
+  .study::before{content:"";position:absolute;top:0;left:0;right:0;height:11px;
+    border-radius:16px 16px 0 0;
+    background:repeating-linear-gradient(45deg,#d8c49a 0 9px,#bfa678 9px 18px)}
+  .study h2{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    letter-spacing:.06em;color:var(--night2);margin:0}
+  .study-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+  .study-head h2{font-size:28px}
+  .study-head p{margin:0;color:var(--muted);font-weight:700;font-size:14.5px}
+  /* level tags */
+  .study-levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .study-level{position:relative;border:0;border-radius:12px;background:#fffdf6;color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a;padding:16px 8px 10px;min-height:74px;
+    display:flex;flex-direction:column;align-items:center;gap:2px}
+  .study-level::before{content:"";position:absolute;top:6px;left:50%;width:9px;height:9px;
+    margin-left:-4.5px;border-radius:50%;background:#fffdf6;box-shadow:inset 0 0 0 2.5px #c93a2e}
+  .study-level .lv-name{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:21px;line-height:1.15}
+  .study-level .lv-count{font-size:12px;font-weight:800;color:var(--muted)}
+  .study-level .lv-bar{width:82%;height:6px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;margin-top:4px}
+  .study-level .lv-bar i{display:block;height:100%;background:var(--gold)}
+  .study-level:hover{background:#fdf3cf}
+  .study-level:active{transform:translateY(2px)}
+  .study-level[aria-pressed="true"]{background:#fdf3cf;box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 #b98a2e}
+  .study-level:focus-visible,.study-subtab:focus-visible,.speak-btn:focus-visible,
+  .mark-btn:focus-visible,.lib-word:focus-visible,.filter-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  /* sub tabs : quiet underline */
+  .study-subtabs{display:flex;gap:26px;border-bottom:2px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+  .study-subtab{border:0;background:transparent;color:var(--muted);font-weight:900;font-size:16.5px;
+    padding:4px 2px 10px;min-height:44px;position:relative}
+  .study-subtab[aria-pressed="true"]{color:var(--shu-dark)}
+  .study-subtab[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;
+    height:3.5px;border-radius:3px;background:var(--shu)}
+  /* home */
+  .study-home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+  .today-sheet{background:#fffdf6;border-radius:14px;padding:22px 24px;
+    box-shadow:inset 0 0 0 2px var(--line)}
+  .today-date{font-size:13.5px;font-weight:900;color:#8e2f26;letter-spacing:.08em}
+  .today-sheet h3{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:25px;
+    margin:4px 0 14px;color:var(--night2);letter-spacing:.05em}
+  .today-rows{border-top:2px dotted var(--line)}
+  .today-row{display:flex;align-items:baseline;gap:12px;padding:11px 2px;border-bottom:2px dotted var(--line)}
+  .today-row .t-label{font-weight:800;color:#46586a;font-size:15px}
+  .today-row .t-num{margin-left:auto;font-family:"Baloo 2","Noto Sans TC",sans-serif;
+    font-weight:800;font-size:30px;line-height:1;color:var(--ai);font-variant-numeric:tabular-nums}
+  .today-row .t-unit{font-weight:900;color:var(--muted);font-size:13.5px}
+  .today-note{color:var(--muted);font-size:14px;font-weight:700;line-height:1.75;margin:14px 0 0}
+  .today-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .ledger h3{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:20px;
+    margin:2px 0 10px;color:var(--night2);letter-spacing:.05em}
+  .ledger-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ledger-total strong{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;
+    font-size:40px;line-height:1;color:var(--ai);font-variant-numeric:tabular-nums}
+  .ledger-total span{font-weight:900;color:#46586a;font-size:14.5px}
+  .big-bar{height:15px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;margin:10px 0 12px}
+  .big-bar i{display:block;height:100%;background:var(--gold)}
+  .ledger-counts{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:800;font-size:14.5px;color:#46586a}
+  .ledger-counts b{font-variant-numeric:tabular-nums}
+  .ledger-counts .c-known b{color:#2e7d4f}
+  .ledger-counts .c-review b{color:var(--shu)}
+  .ledger-levels{margin-top:18px;border-top:2px dotted var(--line)}
+  .ledger-level{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;
+    align-items:center;padding:8px 2px;border-bottom:2px dotted var(--line)}
+  .ledger-level .ll-name{font-weight:900;color:var(--night2)}
+  .ledger-level .ll-bar{height:10px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .ledger-level .ll-bar i{display:block;height:100%;background:#7fa8cc}
+  .ledger-level .ll-meta{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .plan-strip{margin-top:26px;border-top:2px solid var(--line);padding-top:18px;
+    display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
+  .plan-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .plan-item .p-label{font-weight:900;color:#46586a;font-size:14.5px}
+  .plan-item input[type="date"]{min-height:42px;border-radius:12px;border:2px solid #c9d4e2;
+    background:#fffdf6;color:var(--ink);padding:0 12px;font-size:15px;font-weight:700}
+  .plan-item input[type="date"]:focus{outline:3px solid var(--gold);outline-offset:1px}
+  .plan-text{font-weight:800;color:var(--night2);font-size:15px}
+  .plan-text b{color:var(--shu);font-variant-numeric:tabular-nums}
+  .seg{display:inline-flex;gap:4px;background:var(--paper2);border-radius:999px;padding:4px;
+    box-shadow:inset 0 0 0 1.5px var(--line)}
+  .seg button{border:0;border-radius:999px;background:transparent;color:#46586a;font-weight:900;
+    padding:0 16px;min-height:36px;font-size:14.5px}
+  .seg button[aria-pressed="true"]{background:#fffdf6;color:var(--shu-dark);
+    box-shadow:0 2px 0 #c4b28a}
+  .seg button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .text-btn{border:0;background:transparent;color:var(--muted);font-weight:900;font-size:13.5px;
+    text-decoration:underline;text-underline-offset:3px;padding:0 4px;min-height:36px}
+  /* flashcard queue */
+  .queue{max-width:740px;margin:0 auto}
+  .queue-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .queue-progress{flex:1;height:12px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+  .queue-progress i{display:block;height:100%;background:var(--gold);transition:width .3s ease}
+  .queue-count{font-weight:900;color:#46586a;font-size:14.5px;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .flashcard{position:relative;background:#fffdf6;border-radius:16px;padding:38px 36px 28px;
+    box-shadow:inset 0 0 0 2px var(--line),0 5px 0 #c4b28a;text-align:center}
+  .flashcard::before{content:"";position:absolute;top:13px;left:50%;width:13px;height:13px;
+    margin-left:-6.5px;border-radius:50%;background:#fffdf6;box-shadow:inset 0 0 0 3px #c93a2e}
+  .fc-tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .fc-tag{border-radius:999px;padding:3px 13px;font-size:13px;font-weight:900;
+    background:#e4edf6;color:var(--ai);box-shadow:inset 0 0 0 1.5px #b9cddd}
+  .fc-tag.kind-new{background:#fdf3cf;color:#8a6414;box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .fc-tag.kind-review{background:#fbe7e2;color:#8e2f26;box-shadow:inset 0 0 0 1.5px #e0aca4}
+  .fc-word{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:clamp(52px,9vw,76px);line-height:1.25;color:var(--ink);word-break:break-all}
+  .fc-kana{font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;font-weight:700;
+    font-size:22px;color:#a83226;letter-spacing:.06em;margin-top:2px}
+  .fc-next{color:var(--muted);font-size:13.5px;font-weight:800;margin-top:10px}
+  .speak-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .speak-btn{border:2px solid #b9cddd;border-radius:999px;background:#fffdf6;color:var(--ai);
+    font-weight:900;font-size:14.5px;padding:0 20px;min-height:42px;
+    display:inline-flex;align-items:center;gap:7px}
+  .speak-btn:hover{background:#e4edf6}
+  .speak-btn:active{transform:translateY(1px)}
+  .speak-btn svg{width:17px;height:17px;flex:none}
+  .fc-reveal-btn{margin-top:22px}
+  .fc-back{margin-top:22px;border-top:2px dotted var(--line);padding-top:20px;text-align:left}
+  .fc-meaning{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:30px;color:var(--night2);text-align:center;line-height:1.35}
+  .fc-section{margin-top:16px}
+  .fc-section h4{margin:0 0 5px;font-size:13px;font-weight:900;letter-spacing:.14em;color:#8e2f26}
+  .fc-section p{margin:0;line-height:1.85;font-size:16px;color:#33475c}
+  .fc-example{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:21px!important;
+    line-height:1.7!important;color:var(--ink)!important}
+  .fc-example-tr{color:var(--muted)!important;font-weight:700;font-size:15px!important}
+  .fc-back .speak-row{justify-content:flex-start}
+  .mark-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+  .mark-btn{border-radius:999px;font-weight:900;font-size:18px;min-height:56px;padding:4px 10px}
+  .mark-known{border:0;background:#2e7d4f;color:#fff;box-shadow:0 5px 0 #1e5636}
+  .mark-known:active{transform:translateY(4px);box-shadow:0 1px 0 #1e5636}
+  .mark-review{border:2.5px solid var(--shu);background:#fffdf6;color:var(--shu-dark);
+    box-shadow:0 5px 0 #e0aca4}
+  .mark-review:active{transform:translateY(4px);box-shadow:0 1px 0 #e0aca4}
+  .queue-exit{margin-top:16px;text-align:center}
+  .queue-done{text-align:center;padding:26px 10px 8px}
+  .queue-done h3{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:30px;
+    margin:0 0 12px;color:var(--night2)}
+  .queue-done p{color:#46586a;font-weight:700;line-height:1.9;margin:6px 0;font-size:16px}
+  .queue-done .btn-row{justify-content:center}
+  /* library */
+  .lib-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+  .lib-search{flex:1 1 240px;min-height:48px;border-radius:999px;border:2px solid #c9d4e2;
+    background:#fffdf6;color:var(--ink);padding:0 20px;font-size:16px}
+  .lib-search:focus{outline:3px solid var(--gold);outline-offset:1px}
+  .filter-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .filter-chip{border:2px solid var(--line);border-radius:999px;background:#fffdf6;
+    color:#46586a;font-weight:900;font-size:14px;padding:0 16px;min-height:42px}
+  .filter-chip[aria-pressed="true"]{background:var(--ai);border-color:var(--ai);color:#fff}
+  .lib-group h3{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:21px;
+    margin:22px 0 10px;color:var(--night2);letter-spacing:.05em}
+  .lib-group h3 .g-meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;
+    color:var(--muted);font-weight:800;margin-left:10px;letter-spacing:0}
+  .lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .lib-word{border:0;border-radius:12px;background:#fffdf6;color:var(--ink);text-align:left;
+    box-shadow:inset 0 0 0 2px var(--line);padding:12px 16px;min-height:64px;
+    display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .lib-word:hover{background:#fdf3cf}
+  .lib-word .w{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px}
+  .lib-word .k{font-family:"M PLUS Rounded 1c",sans-serif;color:#a83226;font-weight:700;font-size:14.5px}
+  .lib-word .m{color:var(--muted);font-size:14px;font-weight:700}
+  .status-pill{margin-left:auto;align-self:center;border-radius:999px;padding:2px 11px;
+    font-size:12px;font-weight:900;white-space:nowrap}
+  .status-pill.known{background:#e2f0e6;color:#2e7d4f;box-shadow:inset 0 0 0 1.5px #a9cdb4}
+  .status-pill.review{background:#fbe7e2;color:#8e2f26;box-shadow:inset 0 0 0 1.5px #e0aca4}
+  .status-pill.none{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .lib-empty{color:var(--muted);font-weight:700;line-height:1.9;padding:18px 2px}
+  /* grammar */
+  .grammar-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .grammar-head p{margin:0;color:var(--muted);font-weight:700;font-size:14.5px}
+  .grammar-group h3{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-size:21px;
+    margin:22px 0 10px;color:var(--night2);letter-spacing:.05em}
+  .grammar-group h3 .g-meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;
+    color:var(--muted);font-weight:800;margin-left:10px;letter-spacing:0}
+  .grammar-card{background:#fffdf6;border-radius:14px;margin-bottom:10px;
+    box-shadow:inset 0 0 0 2px var(--line)}
+  .grammar-card summary{cursor:pointer;list-style:none;padding:16px 20px;min-height:56px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .grammar-card summary::-webkit-details-marker{display:none}
+  .grammar-card summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:14px}
+  .grammar-form{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:23px;color:var(--ink)}
+  .grammar-level{border:2px solid var(--shu);color:var(--shu);border-radius:8px;
+    padding:0 8px;font-size:13px;font-weight:900;line-height:1.7}
+  .grammar-meaning{color:#46586a;font-weight:700;font-size:15px}
+  .grammar-card summary .status-pill{margin-left:auto}
+  .grammar-card summary .chev{color:var(--muted);font-weight:900;transition:transform .2s}
+  .grammar-card[open ] summary .chev{transform:rotate(180deg)}
+  .grammar-body{border-top:2px dotted var(--line);padding:16px 20px 20px}
+  .grammar-body h4{margin:14px 0 6px;font-size:13px;font-weight:900;letter-spacing:.14em;color:#8e2f26}
+  .grammar-body h4:first-child{margin-top:0}
+  .conn-list{margin:0;padding:0;list-style:none}
+  .conn-list li{line-height:1.85;font-size:15.5px;color:#33475c;padding:3px 0;
+    border-bottom:1px dotted var(--line)}
+  .conn-list li:last-child{border-bottom:0}
+  .grammar-body p{margin:0;line-height:1.85;font-size:15.5px;color:#33475c}
+  .grammar-example{background:#eef3f9;border-radius:12px;padding:14px 18px;margin-top:6px}
+  .grammar-example .fc-example{font-size:20px!important}
+  .grammar-body .speak-row{justify-content:flex-start}
+  .grammar-body .mark-row{max-width:520px}
+  .grammar-next{color:var(--muted);font-size:13.5px;font-weight:800;margin-top:12px}
+  /* word detail modal */
+  .detail-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;
+    justify-content:center;background:rgba(5,16,28,.64);padding:20px}
+  .detail-modal[hidden]{display:none}
+  .detail-card{position:relative;width:100%;max-width:620px;max-height:calc(100dvh - 40px);
+    overflow-y:auto;background:var(--paper);border-radius:16px;padding:30px 30px 24px;
+    box-shadow:inset 0 0 0 2px var(--line),0 12px 0 rgba(3,10,18,.5)}
+  .detail-card::before{content:"";position:absolute;top:0;left:0;right:0;height:11px;
+    border-radius:16px 16px 0 0;
+    background:repeating-linear-gradient(45deg,#d8c49a 0 9px,#bfa678 9px 18px)}
+  .detail-close{position:absolute;top:20px;right:18px;width:44px;height:44px;min-height:44px;
+    border-radius:50%;border:0;background:var(--paper2);color:#8e2f26;font-size:19px;
+    font-weight:900;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a}
+  .detail-close:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  @media (max-width:860px){
+    .study-home{grid-template-columns:1fr}
+    .study-levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .study{padding:20px 14px 24px;border-radius:14px}
+    .study-head h2{font-size:24px}
+    .view-tab{padding:8px 12px;min-height:54px}
+    .view-tab .view-name{font-size:19px}
+    .view-tab .view-desc{font-size:11.5px}
+    .study-subtabs{gap:18px}
+    .flashcard{padding:34px 18px 22px}
+    .lib-grid{grid-template-columns:1fr}
+    .mark-row{gap:10px}
+    .mark-btn{font-size:16px;min-height:52px}
+    .detail-modal{align-items:flex-end;padding:0}
+    .detail-card{max-width:none;max-height:calc(100dvh - 28px);border-radius:18px 18px 0 0;
+      padding:26px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .grammar-card summary{padding:14px 14px}
+    .grammar-body{padding:14px 14px 18px}
+    .today-sheet{padding:18px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .queue-progress i,.grammar-card summary .chev{transition:none}
+  }
+
 </style>
 </head>
 <body data-mode="kingyo">
@@ -884,6 +1143,38 @@
     <button class="top-btn" id="kanaToggle" aria-pressed="true" title="顯示或隱藏假名讀音">假名讀音：開</button>
     <button class="top-btn" id="pauseBtn" hidden>暫停</button>
   </header>
+
+
+  <nav class="view-tabs" aria-label="學習或測驗">
+    <button type="button" class="view-tab" id="viewStudyBtn" aria-pressed="false">
+      <span class="view-name">學習</span>
+      <span class="view-desc">看紙卡，慢慢記</span>
+    </button>
+    <button type="button" class="view-tab" id="viewQuizBtn" aria-pressed="true">
+      <span class="view-name">測驗</span>
+      <span class="view-desc">撈字金魚・字卡猜猜樂</span>
+    </button>
+  </nav>
+
+  <section class="study" id="studyView" hidden aria-label="學習區">
+    <div class="study-head">
+      <h2>學習紙卡</h2>
+      <p>照等級一張一張看，記住的就往後排，沒記住的明天再來。</p>
+    </div>
+    <div class="study-levels" id="studyLevels" role="group" aria-label="選 JLPT 等級"></div>
+    <div class="study-subtabs" role="group" aria-label="學習區分頁">
+      <button type="button" class="study-subtab" id="subTodayBtn" aria-pressed="true">今日份量</button>
+      <button type="button" class="study-subtab" id="subLibraryBtn" aria-pressed="false">單字札</button>
+      <button type="button" class="study-subtab" id="subGrammarBtn" aria-pressed="false">文法札</button>
+    </div>
+
+    <div id="studyToday"></div>
+    <div id="studyQueue" hidden></div>
+    <div id="studyLibrary" hidden></div>
+    <div id="studyGrammar" hidden></div>
+  </section>
+
+  <div id="quizView">
 
   <div class="settings" aria-label="遊戲模式、單字等級與速度設定">
     <div class="mode-tabs" role="group" aria-label="選遊戲模式">
@@ -1183,11 +1474,16 @@
       <div class="prof-actions">
         <button class="btn btn-primary" id="mistakeBtn">練錯字本</button>
         <div class="spacer"></div>
-        <button class="clear-btn" id="clearStatsBtn" type="button">清除熟練度記錄</button>
+        <button class="clear-btn" id="clearStatsBtn" type="button">清除學習與熟練度記錄</button>
       </div>
     </section>
   </div>
+  </div><!-- /quizView -->
 
+</div>
+
+<div class="detail-modal" id="detailModal" hidden>
+  <div class="detail-card" id="detailCard" role="dialog" aria-modal="true" aria-label="單字詳情"></div>
 </div>
 
 <div class="level-modal" id="levelModal" hidden>
@@ -1341,6 +1637,12 @@
     return id;
   }
 
+
+  /* Study data: part of speech, example, translation, usage note
+     for every preset word; grammar notes graded by JLPT level. */
+  var WORD_INFO = {"私": ["代名詞", "私は台湾から来ました。", "我來自台灣。", "自稱，正式場合也常用；口語有時省略。"], "あなた": ["代名詞", "あなたのお名前は何ですか。", "你叫什麼名字？", "指對方，知道名字後通常直接叫名字更自然。"], "先生": ["名詞", "先生に質問しました。", "我向老師提問了。", "也可稱呼醫生、律師等專業人士。"], "学生": ["名詞", "妹は高校の学生です。", "妹妹是高中生。", "泛指在學的學生，前面常加學校階段。"], "会社員": ["名詞", "父は会社員です。", "爸爸是公司職員。", "在公司上班的人，不指特定職位。"], "銀行員": ["名詞", "銀行員に相談しました。", "我諮詢了銀行員。", "在銀行工作的人。"], "医者": ["名詞", "医者に診てもらいました。", "我請醫生看診了。", "口語常用；正式說法是医師。"], "ありがとう": ["挨拶", "手伝ってくれて、ありがとう。", "謝謝你幫忙。", "對長輩或正式場合說「ありがとうございます」。"], "友達": ["名詞", "友達と映画を見ました。", "我和朋友看了電影。", "朋友的通稱，前面可加「仲のいい」表示好友。"], "家族": ["名詞", "家族は四人です。", "我家有四個人。", "指家人整體；數人數時說「四人家族」也可以。"], "本": ["名詞", "この本は面白いです。", "這本書很有趣。", "書的通稱，數本數用「冊」。"], "辞書": ["名詞", "分からない言葉を辞書で調べました。", "我用辭典查了不懂的詞。", "查字義用「辞書で調べる」。"], "雑誌": ["名詞", "雑誌を買いました。", "我買了雜誌。", "定期出版的刊物。"], "新聞": ["名詞", "朝、新聞を読みます。", "早上我會看報紙。", "讀報用「新聞を読む」。"], "ノート": ["名詞", "ノートに漢字を書きました。", "我在筆記本上寫了漢字。", "筆記本；寫在上面用助詞「に」。"], "鉛筆": ["名詞", "鉛筆で名前を書いてください。", "請用鉛筆寫名字。", "工具用助詞「で」。"], "鞄": ["名詞", "鞄の中に財布があります。", "包包裡有錢包。", "包包的通稱。"], "時計": ["名詞", "壁の時計は三時を指しています。", "牆上的時鐘指著三點。", "掛鐘、手錶都叫時計；手錶常說腕時計。"], "傘": ["名詞", "雨が降っているので、傘を持っていきます。", "因為在下雨，我要帶傘。", "撐傘是「傘をさす」。"], "鍵": ["名詞", "鍵をなくしました。", "我把鑰匙弄丟了。", "上鎖是「鍵をかける」。"], "部屋": ["名詞", "私の部屋は二階にあります。", "我的房間在二樓。", "房間；打掃房間是「部屋を掃除する」。"], "教室": ["名詞", "教室に学生がいます。", "教室裡有學生。", "上課的房間。"], "食堂": ["名詞", "食堂で昼ご飯を食べました。", "我在食堂吃了午餐。", "學校、公司裡吃飯的地方。"], "ホテル": ["名詞", "駅の近くのホテルに泊まります。", "我住車站附近的飯店。", "住宿用「ホテルに泊まる」。"], "こんにちは": ["挨拶", "こんにちは、いい天気ですね。", "你好，天氣真好。", "白天打招呼用，晚上改說こんばんは。"], "受付": ["名詞", "受付で名前を言ってください。", "請在櫃台報上名字。", "接待處，也指負責接待的人。"], "階段": ["名詞", "階段を上がってください。", "請走樓梯上去。", "上樓梯用「階段を上がる」。"], "電車": ["名詞", "電車で学校へ行きます。", "我搭電車去學校。", "交通工具用助詞「で」。"], "車": ["名詞", "車で買い物に行きます。", "我開車去買東西。", "泛指汽車。"], "自転車": ["名詞", "自転車で駅まで行きました。", "我騎腳踏車到車站。", "騎車也用「自転車に乗る」。"], "学校": ["名詞", "学校は八時に始まります。", "學校八點開始上課。", "去學校是「学校へ行く」。"], "銀行": ["名詞", "銀行でお金を下ろしました。", "我在銀行領了錢。", "領錢是「お金を下ろす」。"], "郵便局": ["名詞", "郵便局で手紙を出しました。", "我在郵局寄了信。", "寄信是「手紙を出す」。"], "図書館": ["名詞", "図書館で本を借りました。", "我在圖書館借了書。", "借書是「本を借りる」。"], "病院": ["名詞", "熱があるので、病院へ行きます。", "因為發燒，我要去醫院。", "去醫院是「病院へ行く」。"], "今日": ["名詞・副詞", "今日は忙しいです。", "今天很忙。", "讀きょう；正式文件有時讀こんにち。"], "明日": ["名詞・副詞", "明日、友達に会います。", "明天我要見朋友。", "讀あした；書面也讀あす。"], "昨日": ["名詞・副詞", "昨日は雨でした。", "昨天下雨。", "讀きのう。"], "朝": ["名詞", "朝ご飯を食べました。", "我吃了早餐。", "早餐固定說「朝ご飯」。"], "夜": ["名詞", "夜は早く寝ます。", "晚上我早點睡。", "夜晚；「夜に」表示在晚上。"], "午前": ["名詞", "午前十時に会議があります。", "上午十點有會議。", "放在時間前面，如午前十時。"], "午後": ["名詞", "午後から雨が降ります。", "下午開始下雨。", "放在時間前面，如午後三時。"], "今": ["名詞・副詞", "今、家にいます。", "我現在在家。", "現在這個時間點。"], "毎日": ["名詞・副詞", "毎日日本語を勉強します。", "我每天學日文。", "後面常直接接動詞，不加「に」。"], "毎朝": ["名詞・副詞", "毎朝六時に起きます。", "我每天早上六點起床。", "每天早上，後面可接時間。"], "起きる": ["動詞・自動詞", "明日は早く起きます。", "明天我要早起。", "起床；醒來也用這個字。"], "寝る": ["動詞・自動詞", "昨夜は十一時に寝ました。", "昨晚我十一點睡。", "睡覺、上床都用寝る。"], "働く": ["動詞・自動詞", "兄は銀行で働いています。", "哥哥在銀行工作。", "工作場所用助詞「で」。"], "休む": ["動詞", "疲れたので、少し休みます。", "累了，我休息一下。", "休息；請假也說「学校を休む」。"], "勉強": ["名詞・する動詞", "日本語を勉強しています。", "我正在學日文。", "加「する」變動詞，學什麼用助詞「を」。"], "行く": ["動詞・自動詞", "明日、京都へ行きます。", "明天我要去京都。", "目的地用「へ」或「に」。"], "来る": ["動詞・自動詞", "友達が家に来ました。", "朋友來我家了。", "朝說話者方向移動。"], "帰る": ["動詞・自動詞", "六時に家へ帰ります。", "我六點回家。", "回到原本的地方。"], "食べる": ["動詞・他動詞", "朝ご飯を食べました。", "我吃了早餐。", "吃的對象用助詞「を」。"], "飲む": ["動詞・他動詞", "水を飲んでください。", "請喝水。", "喝藥也用飲む，不說食べる。"], "見る": ["動詞・他動詞", "昨夜、映画を見ました。", "昨晚我看了電影。", "看的對象用「を」。"], "聞く": ["動詞・他動詞", "音楽を聞きます。", "我聽音樂。", "聽、問都用聞く，靠上下文分。"], "読む": ["動詞・他動詞", "寝る前に本を読みます。", "睡前我會看書。", "讀的對象用「を」。"], "書く": ["動詞・他動詞", "手紙を書きました。", "我寫了信。", "寫字、寫信都用書く。"], "買う": ["動詞・他動詞", "新しい靴を買いました。", "我買了新鞋。", "買的對象用「を」。"], "大きい": ["い形容詞", "この鞄は大きいです。", "這個包包很大。", "修飾名詞直接放前面：大きい鞄。"], "小さい": ["い形容詞", "小さい犬がいます。", "有一隻小狗。", "修飾名詞直接放前面。"], "新しい": ["い形容詞", "新しいスマホを買いました。", "我買了新手機。", "新的東西。"], "古い": ["い形容詞", "この建物は古いです。", "這棟建築很舊。", "東西舊用古い，年紀大不用。"], "暑い": ["い形容詞", "今日は暑いですね。", "今天真熱。", "天氣熱；東西燙是熱い，讀音相同。"], "寒い": ["い形容詞", "冬は寒いです。", "冬天很冷。", "天氣冷；東西冰涼是冷たい。"], "冷たい": ["い形容詞", "冷たい水をください。", "請給我冰水。", "摸起來冰涼的感覺。"], "難しい": ["い形容詞", "この問題は難しいです。", "這道題很難。", "難易的難。"], "易しい": ["い形容詞", "この本は易しいです。", "這本書很簡單。", "簡單；溫柔的やさしい漢字寫優しい。"], "高い": ["い形容詞", "この店は値段が高いです。", "這家店價格很高。", "價格高、位置高都用高い。"], "安い": ["い形容詞", "この服は安いです。", "這件衣服很便宜。", "價格便宜。"], "低い": ["い形容詞", "あの山は低いです。", "那座山很低。", "高度低；聲音低也用。"], "忙しい": ["い形容詞", "今週は忙しいです。", "這週很忙。", "忙碌的狀態。"], "楽しい": ["い形容詞", "旅行は楽しかったです。", "旅行很開心。", "過程有趣、愉快。"], "嬉しい": ["い形容詞", "合格して嬉しいです。", "考上了，我很高興。", "自己內心的高興。"], "悲しい": ["い形容詞", "その映画は悲しかったです。", "那部電影很悲傷。", "難過的心情。"], "美味しい": ["い形容詞", "この料理は美味しいです。", "這道菜很好吃。", "好吃；口語常說おいしい。"], "甘い": ["い形容詞", "このケーキは甘いです。", "這塊蛋糕很甜。", "甜味；形容人太天真也說「考えが甘い」。"], "辛い": ["い形容詞", "このカレーは辛いです。", "這份咖哩很辣。", "辣味；辛苦的つらい漢字相同讀音不同。"], "塩辛い": ["い形容詞", "このスープは塩辛いです。", "這碗湯太鹹了。", "鹹味太重。"], "酸っぱい": ["い形容詞", "このレモンは酸っぱいです。", "這顆檸檬很酸。", "酸味；聞到酸味或表情痛苦也可用。"], "苦い": ["い形容詞", "この薬は苦いです。", "這藥很苦。", "苦味；痛苦的經驗說「苦い経験」。"], "静か": ["な形容詞", "この部屋は静かです。", "這個房間很安靜。", "修飾名詞加「な」：静かな部屋。"], "賑やか": ["な形容詞", "駅の前は賑やかです。", "車站前很熱鬧。", "人多熱鬧。"], "有名": ["な形容詞", "彼は有名な歌手です。", "他是有名的歌手。", "修飾名詞加「な」。"], "便利": ["な形容詞", "このアプリは便利です。", "這個 App 很方便。", "方便好用。"], "元気": ["な形容詞・名詞", "お元気ですか。", "你好嗎？", "精神好、健康；打招呼常用。"], "テレビ": ["名詞", "テレビでニュースを見ました。", "我在電視上看了新聞。", "看電視是「テレビを見る」。"], "大丈夫": ["な形容詞", "大丈夫ですか。", "你沒事嗎？", "沒問題、不要緊。"], "食べ物": ["名詞", "好きな食べ物は何ですか。", "你喜歡的食物是什麼？", "食物的通稱。"], "飲み物": ["名詞", "飲み物は何にしますか。", "飲料要喝什麼？", "點餐時常用。"], "果物": ["名詞", "果物を買いました。", "我買了水果。", "水果的通稱。"], "野菜": ["名詞", "野菜をたくさん食べます。", "我吃很多蔬菜。", "蔬菜的通稱。"], "肉": ["名詞", "肉と野菜を炒めました。", "我炒了肉和蔬菜。", "肉類通稱。"], "魚": ["名詞", "魚を焼きました。", "我烤了魚。", "魚；料理裡也指魚肉。"], "卵": ["名詞", "卵を二つ買いました。", "我買了兩顆蛋。", "數蛋用「つ」。"], "牛乳": ["名詞", "朝、牛乳を飲みます。", "早上我喝牛奶。", "牛奶；口語也說ミルク。"], "お茶": ["名詞", "お茶をどうぞ。", "請喝茶。", "茶，前面加「お」比較禮貌。"], "コーヒー": ["名詞", "コーヒーを一杯ください。", "請給我一杯咖啡。", "數杯用「杯」。"], "天気": ["名詞", "今日はいい天気です。", "今天天氣很好。", "天氣好說「いい天気」。"], "雨": ["名詞", "雨が降っています。", "正在下雨。", "下雨固定說「雨が降る」。"], "雪": ["名詞", "雪が降りました。", "下雪了。", "下雪也是「雪が降る」。"], "風": ["名詞", "風が強いです。", "風很大。", "風大說「風が強い」。"], "空": ["名詞", "空が青いです。", "天空很藍。", "常說「空が青い」「空を見る」。"], "海": ["名詞", "夏に海へ行きます。", "夏天我要去海邊。", "海；去海邊說「海へ行く」。"], "山": ["名詞", "山に登りました。", "我爬了山。", "爬山是「山に登る」。"], "川": ["名詞", "川で魚を釣りました。", "我在河邊釣魚。", "常說「川で泳ぐ」「川を渡る」。"], "花": ["名詞", "花を買いました。", "我買了花。", "花；開花是「花が咲く」。"], "犬": ["名詞", "犬と散歩します。", "我和狗散步。", "常說「犬を飼う」「犬と散歩する」。"], "猫": ["名詞", "猫が寝ています。", "貓正在睡覺。", "常說「猫を飼う」「猫が寝る」。"], "鳥": ["名詞", "鳥が空を飛んでいます。", "鳥在天上飛。", "鳥的通稱。"], "頭": ["名詞", "頭が痛いです。", "我頭痛。", "頭；頭痛固定說「頭が痛い」。"], "目": ["名詞", "目が疲れました。", "眼睛累了。", "常說「目が疲れる」「目が覚める（醒來）」。"], "耳": ["名詞", "耳が聞こえません。", "耳朵聽不見。", "耳朵；聽力用「耳が聞こえる」。"], "口": ["名詞", "口を開けてください。", "請張開嘴巴。", "嘴巴；入口也用口。"], "手": ["名詞", "手を洗ってください。", "請洗手。", "手；洗手是「手を洗う」。"], "足": ["名詞", "足が痛いです。", "我腳痛。", "腳；腿也叫足。"], "体": ["名詞", "体に気をつけてください。", "請保重身體。", "身體；注意身體是「体に気をつける」。"], "店": ["名詞", "あの店は安いです。", "那家店很便宜。", "店的通稱。"], "お金": ["名詞", "お金がありません。", "我沒有錢。", "錢，前面加「お」比較禮貌。"], "旅行": ["名詞・する動詞", "来月、北海道へ旅行します。", "下個月我要去北海道旅行。", "加「する」變動詞；目的地用「へ」。"], "出張": ["名詞・する動詞", "来週、大阪へ出張します。", "下週我要去大阪出差。", "因公出差。"], "会議": ["名詞", "会議は三時からです。", "會議三點開始。", "開會是「会議をする／開く」。"], "仕事": ["名詞", "仕事が忙しいです。", "工作很忙。", "工作；找工作是「仕事を探す」。"], "残業": ["名詞・する動詞", "今日は残業があります。", "今天要加班。", "加班；有加班說「残業がある」。"], "休日": ["名詞", "休日は家でゆっくりします。", "假日我在家放鬆。", "不用上班上學的日子。"], "予定": ["名詞", "明日の予定を教えてください。", "請告訴我明天的行程。", "預定、行程；「予定がある」是有安排。"], "約束": ["名詞・する動詞", "友達と約束があります。", "我和朋友有約。", "約定；守約是「約束を守る」。"], "用事": ["名詞", "用事があるので、先に帰ります。", "我有事，先回去了。", "常說「用事がある」「用事を済ませる」。"], "準備": ["名詞・する動詞", "旅行の準備をしました。", "我準備好旅行了。", "準備；「準備ができる」是準備好了。"], "練習": ["名詞・する動詞", "毎日ピアノを練習します。", "我每天練鋼琴。", "練習；對象用「を」。"], "復習": ["名詞・する動詞", "寝る前に単語を復習します。", "睡前我複習單字。", "學過的再看一次。"], "予習": ["名詞・する動詞", "明日の授業を予習しました。", "我預習了明天的課。", "上課前先看。"], "質問": ["名詞・する動詞", "質問があります。", "我有問題要問。", "提問；「質問に答える」是回答問題。"], "答え": ["名詞", "答えを教えてください。", "請告訴我答案。", "常說「答えを教える」「答えが合う」。"], "問題": ["名詞", "この問題は難しいです。", "這道題很難。", "題目、問題都用問題。"], "意味": ["名詞", "この言葉の意味は何ですか。", "這個詞是什麼意思？", "常說「意味が分かる」「意味を調べる」。"], "言葉": ["名詞", "新しい言葉を覚えました。", "我記住了新詞彙。", "話、詞彙。"], "発音": ["名詞・する動詞", "発音を練習しています。", "我正在練習發音。", "加「する」當動詞；常說「発音を練習する」。"], "文法": ["名詞", "文法を勉強しています。", "我正在學文法。", "常說「文法を勉強する」「文法が難しい」。"], "会話": ["名詞・する動詞", "日本人と会話しました。", "我和日本人對話了。", "對話、會話練習。"], "漢字": ["名詞", "漢字の読み方を覚えます。", "我記漢字的讀法。", "常說「漢字を覚える」「漢字の読み方」。"], "運転": ["名詞・する動詞", "車を運転できます。", "我會開車。", "開車是「車を運転する」。"], "予約": ["名詞・する動詞", "レストランを予約しました。", "我預約了餐廳。", "預約；「予約がある」是有預約。"], "注文": ["名詞・する動詞", "コーヒーを注文しました。", "我點了咖啡。", "點餐、訂購。"], "掃除": ["名詞・する動詞", "部屋を掃除しました。", "我打掃了房間。", "打掃；對象用「を」。"], "洗濯": ["名詞・する動詞", "洗濯物を干しました。", "我晾了洗好的衣服。", "洗衣服；洗好的衣物叫洗濯物。"], "料理": ["名詞・する動詞", "母の料理は美味しいです。", "媽媽做的菜很好吃。", "料理、做菜都用料理。"], "買い物": ["名詞・する動詞", "買い物に行きます。", "我去買東西。", "加「する」當動詞；「買い物に行く」。"], "散歩": ["名詞・する動詞", "犬と散歩します。", "我和狗散步。", "散步；「散歩に行く」。"], "運動": ["名詞・する動詞", "健康のために運動します。", "為了健康我運動。", "加「する」當動詞；「運動不足」是運動不足。"], "音楽": ["名詞", "音楽を聞くのが好きです。", "我喜歡聽音樂。", "常說「音楽を聞く」「音楽が好き」。"], "映画": ["名詞", "映画を見に行きました。", "我去看電影了。", "常說「映画を見る」「映画館」。"], "写真": ["名詞", "写真を撮りました。", "我拍了照片。", "拍照是「写真を撮る」。"], "手紙": ["名詞", "友達に手紙を書きました。", "我寫信給朋友。", "信；收信人用「に」。"], "電話": ["名詞・する動詞", "母に電話しました。", "我打電話給媽媽。", "電話；打給誰用「に」。"], "荷物": ["名詞", "荷物が重いです。", "行李很重。", "行李、包裹。"], "切符": ["名詞", "切符を買いました。", "我買了車票。", "車票、門票。"], "地図": ["名詞", "地図を見ながら歩きました。", "我邊看地圖邊走。", "常說「地図を見る」「地図で調べる」。"], "空港": ["名詞", "空港まで電車で行きます。", "我搭電車去機場。", "常說「空港に着く」「空港まで行く」。"], "駅": ["名詞", "駅の前で待ちます。", "我在車站前等。", "常說「駅の前」「駅で降りる」。"], "橋": ["名詞", "橋を渡りました。", "我過了橋。", "過橋是「橋を渡る」。"], "交差点": ["名詞", "交差点を右に曲がってください。", "請在十字路口右轉。", "常說「交差点を渡る」「交差点を曲がる」。"], "信号": ["名詞", "信号が青になりました。", "紅綠燈變綠燈了。", "紅綠燈；綠燈日文說青。"], "角": ["名詞", "次の角を左に曲がります。", "下一個轉角左轉。", "轉角，讀かど。"], "近く": ["名詞・副詞", "駅の近くに住んでいます。", "我住在車站附近。", "附近；「〜の近く」。"], "隣": ["名詞", "隣の部屋は静かです。", "隔壁房間很安靜。", "旁邊、隔壁。"], "向かい": ["名詞", "銀行の向かいに郵便局があります。", "銀行對面有郵局。", "常說「〜の向かいにある」表示在對面。"], "間": ["名詞", "二人の間に座りました。", "我坐在兩人之間。", "之間，讀あいだ。"], "気持ち": ["名詞", "気持ちがいいです。", "感覺很舒服。", "心情、感覺；「気持ちがいい」是舒服。"], "味": ["名詞", "この料理は味が薄いです。", "這道菜味道很淡。", "常說「味が濃い／薄い」「味を見る（嚐味道）」。"], "匂い": ["名詞", "花の匂いがします。", "聞得到花的香味。", "氣味；聞到味道是「匂いがする」。"], "音": ["名詞", "変な音が聞こえます。", "聽到奇怪的聲音。", "聲音（非人聲）。"], "声": ["名詞", "声が小さいです。", "聲音很小。", "人聲；大聲是「声が大きい」。"], "色": ["名詞", "好きな色は青です。", "我喜歡的顏色是藍色。", "常說「色が変わる」「何色ですか」。"], "形": ["名詞", "このケーキは丸い形です。", "這塊蛋糕是圓形的。", "常說「丸い形」「形が違う」。"], "大きさ": ["名詞", "鞄の大きさを比べました。", "我比較了包包的大小。", "大小程度。"], "重さ": ["名詞", "荷物の重さを量りました。", "我量了行李的重量。", "重量；量重是「重さを量る」。"], "値段": ["名詞", "値段が高いです。", "價格很高。", "常說「値段が高い／安い」「値段を比べる」。"], "割引": ["名詞", "今日は二割引です。", "今天打八折。", "折扣；二割引是打八折。"], "迎える": ["動詞・他動詞", "空港で友達を迎えました。", "我在機場迎接朋友。", "迎接人。"], "送る": ["動詞・他動詞", "荷物を実家へ送りました。", "我把行李寄回老家。", "送、寄；送人也用送る。"], "届ける": ["動詞・他動詞", "忘れ物を届けました。", "我把遺失物送回去了。", "送達、轉交。"], "預ける": ["動詞・他動詞", "荷物をホテルに預けました。", "我把行李寄放在飯店。", "寄放、託付。"], "預かる": ["動詞・他動詞", "荷物を預かります。", "我來保管行李。", "受託保管，和預ける方向相反。"], "借りる": ["動詞・他動詞", "図書館で本を借りました。", "我在圖書館借了書。", "借入；向誰借用「に／から」。"], "貸す": ["動詞・他動詞", "友達に本を貸しました。", "我把書借給朋友。", "借出；借給誰用「に」。"], "返す": ["動詞・他動詞", "借りた本を返しました。", "我歸還了借的書。", "常見搭配「本を返す」「お金を返す」。"], "払う": ["動詞・他動詞", "お金を払いました。", "我付了錢。", "常見搭配「お金を払う」「注意を払う（留意）」。"], "集める": ["動詞・他動詞", "切手を集めています。", "我正在收集郵票。", "收集（人主動）。"], "集まる": ["動詞・自動詞", "公園に人が集まりました。", "人們聚集在公園。", "聚集（自然形成）。"], "決める": ["動詞・他動詞", "旅行の日を決めました。", "我決定了旅行的日子。", "決定（人主動）。"], "決まる": ["動詞・自動詞", "日程が決まりました。", "行程定下來了。", "定下來（結果）。"], "始める": ["動詞・他動詞", "日本語の勉強を始めました。", "我開始學日文了。", "開始做某事。"], "始まる": ["動詞・自動詞", "授業が始まりました。", "課程開始了。", "事情開始。"], "終わる": ["動詞・自動詞", "会議が終わりました。", "會議結束了。", "事情結束用「〜が終わる」，如「会議が終わる」。"], "続ける": ["動詞・他動詞", "勉強を続けています。", "我持續在學習。", "繼續做。"], "止める": ["動詞・他動詞", "車を止めました。", "我把車停下來了。", "停止、制止（人主動）。"], "止まる": ["動詞・自動詞", "電車が止まりました。", "電車停下來了。", "停下來（自然）。"], "開ける": ["動詞・他動詞", "窓を開けました。", "我打開了窗戶。", "打開（人主動）。"], "開く": ["動詞・自動詞", "ドアが開きました。", "門開了。", "開啟（自然），讀あく。"], "閉める": ["動詞・他動詞", "ドアを閉めました。", "我關上了門。", "關上（人主動）。"], "閉まる": ["動詞・自動詞", "ドアが閉まりました。", "門關起來了。", "關起來（自然）。"], "入れる": ["動詞・他動詞", "鞄に本を入れました。", "我把書放進包包。", "常見搭配「鞄に入れる」「お茶を入れる（泡茶）」。"], "入る": ["動詞・自動詞", "部屋に入りました。", "我進了房間。", "進入；進的地方用「に」。"], "出す": ["動詞・他動詞", "鞄から本を出しました。", "我從包包拿出書。", "拿出；寄信、交作業也用出す。"], "出る": ["動詞・自動詞", "家を出ました。", "我出門了。", "出去；離開的地方用「を」。"], "上げる": ["動詞・他動詞", "手を上げました。", "我舉起了手。", "提高、舉起；給別人也用あげる。"], "上がる": ["動詞・自動詞", "値段が上がりました。", "價格上漲了。", "價格、氣溫上升用「〜が上がる」。"], "下げる": ["動詞・他動詞", "音を下げました。", "我把音量調低了。", "常見搭配「音を下げる」「頭を下げる（低頭）」。"], "下がる": ["動詞・自動詞", "気温が下がりました。", "氣溫下降了。", "價格、氣溫下降用「〜が下がる」。"], "増える": ["動詞・自動詞", "人口が増えました。", "人口增加了。", "數量增加。"], "減る": ["動詞・自動詞", "体重が減りました。", "體重減輕了。", "數量減少。"], "変わる": ["動詞・自動詞", "天気が変わりました。", "天氣變了。", "改變（自然）。"], "変える": ["動詞・他動詞", "予定を変えました。", "我更改了行程。", "更改（人主動）。"], "直す": ["動詞・他動詞", "自転車を直しました。", "我修好了腳踏車。", "修理、改正。"], "直る": ["動詞・自動詞", "風邪が直りました。", "感冒好了。", "修好、痊癒。"], "壊す": ["動詞・他動詞", "時計を壊しました。", "我弄壞了時鐘。", "常見搭配「時計を壊す」「体を壊す（弄壞身體）」。"], "壊れる": ["動詞・自動詞", "パソコンが壊れました。", "電腦壞了。", "東西壞掉用「〜が壊れる」，如「パソコンが壊れる」。"], "汚れる": ["動詞・自動詞", "服が汚れました。", "衣服弄髒了。", "常說「服が汚れる」「手が汚れる」。"], "濡れる": ["動詞・自動詞", "雨で服が濡れました。", "衣服被雨淋濕了。", "常說「雨に濡れる」「服が濡れる」。"], "乾く": ["動詞・自動詞", "洗濯物が乾きました。", "衣服乾了。", "常說「洗濯物が乾く」「喉が乾く（口渴）」。"], "滑る": ["動詞・自動詞", "雪で滑りました。", "我在雪地上滑倒了。", "滑倒、滑動。"], "転ぶ": ["動詞・自動詞", "自転車で転びました。", "我騎腳踏車跌倒了。", "常說「自転車で転ぶ」「道で転ぶ」。"], "落ちる": ["動詞・自動詞", "財布が落ちました。", "錢包掉下來了。", "掉落；考試落榜也用。"], "落とす": ["動詞・他動詞", "鍵を落としました。", "我把鑰匙弄掉了。", "常見搭配「鍵を落とす」「スピードを落とす」。"], "拾う": ["動詞・他動詞", "道でお金を拾いました。", "我在路上撿到錢。", "常見搭配「お金を拾う」「ごみを拾う」。"], "捨てる": ["動詞・他動詞", "古い服を捨てました。", "我丟掉了舊衣服。", "常見搭配「ごみを捨てる」「夢を捨てる」。"], "探す": ["動詞・他動詞", "鍵を探しています。", "我正在找鑰匙。", "常見搭配「鍵を探す」「仕事を探す」。"], "見つける": ["動詞・他動詞", "いい店を見つけました。", "我找到一家好店。", "找到（人主動）。"], "見つかる": ["動詞・自動詞", "鍵が見つかりました。", "鑰匙找到了。", "東西被找到用「〜が見つかる」。"], "忘れる": ["動詞・他動詞", "宿題を忘れました。", "我忘了作業。", "常見搭配「宿題を忘れる」「名前を忘れる」。"], "覚える": ["動詞・他動詞", "単語を覚えました。", "我記住了單字。", "記住、學會。"], "思い出す": ["動詞・他動詞", "名前を思い出しました。", "我想起名字了。", "常見搭配「名前を思い出す」「昔を思い出す」。"], "気づく": ["動詞・自動詞", "間違いに気づきました。", "我察覺到錯誤。", "察覺；注意到的事用「に」。"], "驚く": ["動詞・自動詞", "大きな音に驚きました。", "我被很大的聲音嚇到了。", "驚訝；驚訝的原因用「に」。"], "困る": ["動詞・自動詞", "お金がなくて困っています。", "沒錢讓我很困擾。", "困擾、為難。"], "疲れる": ["動詞・自動詞", "仕事で疲れました。", "工作讓我累了。", "常說「仕事で疲れる」「目が疲れる」。"], "慣れる": ["動詞・自動詞", "新しい仕事に慣れました。", "我習慣新工作了。", "習慣；習慣的事用「に」。"], "頑張る": ["動詞・自動詞", "試験を頑張ります。", "考試我要努力。", "努力、加油。"], "経験": ["名詞・する動詞", "留学の経験があります。", "我有留學的經驗。", "經驗；「経験がある」是有經驗。"], "機会": ["名詞", "日本へ行く機会がありました。", "我有機會去日本。", "機會、時機。"], "場合": ["名詞", "雨の場合は中止します。", "下雨的話就取消。", "情況；「〜の場合は」是「如果是…的情況」。"], "関係": ["名詞", "二人の関係はいいです。", "兩人的關係很好。", "關係；「〜に関係がある」是與…有關。"], "影響": ["名詞・する動詞", "天気は体に影響します。", "天氣會影響身體。", "影響；影響的對象用「に」。"], "原因": ["名詞", "事故の原因を調べました。", "我調查了事故的原因。", "常說「原因を調べる」「原因が分かる」。"], "結果": ["名詞", "試験の結果が出ました。", "考試結果出來了。", "結果；「結果が出る」。"], "目的": ["名詞", "旅行の目的は勉強です。", "旅行的目的是學習。", "常說「目的を達成する」「〜の目的で」。"], "方法": ["名詞", "いい方法を考えました。", "我想到了好方法。", "常說「方法を考える」「〜する方法」。"], "仕方": ["名詞", "この機械の使い方を教えてください。", "請教我這台機器的用法。", "做法；「動詞ます形＋方」表示方法。"], "理由": ["名詞", "遅れた理由を説明しました。", "我說明了遲到的理由。", "常說「理由を説明する」「理由を聞く」。"], "事情": ["名詞", "家庭の事情で休みました。", "我因家庭因素請假。", "情況、緣由，帶有不便明說的語氣。"], "状態": ["名詞", "体の状態がいいです。", "身體狀態很好。", "常說「状態がいい／悪い」「〜の状態」。"], "様子": ["名詞", "空の様子を見ました。", "我看了天空的樣子。", "樣子、情況。"], "雰囲気": ["名詞", "この店は雰囲気がいいです。", "這家店氣氛很好。", "氣氛，讀ふんいき。"], "印象": ["名詞", "彼の印象は明るいです。", "他給人的印象很開朗。", "常說「印象がいい」「印象に残る（留下印象）」。"], "表現": ["名詞・する動詞", "気持ちを言葉で表現しました。", "我用言語表達了心情。", "加「する」當動詞；「気持ちを表現する」。"], "説明": ["名詞・する動詞", "先生が文法を説明しました。", "老師說明了文法。", "加「する」當動詞；「理由を説明する」。"], "相談": ["名詞・する動詞", "進路について先生に相談しました。", "我和老師商量了升學方向。", "商量；和誰商量用「に」。"], "連絡": ["名詞・する動詞", "後で連絡します。", "我之後聯絡你。", "加「する」當動詞；「後で連絡する」「連絡が来る」。"], "報告": ["名詞・する動詞", "結果を上司に報告しました。", "我向主管報告了結果。", "加「する」當動詞；「結果を報告する」。"], "提案": ["名詞・する動詞", "新しい計画を提案しました。", "我提出了新計畫。", "提案、建議。"], "意見": ["名詞", "意見を聞かせてください。", "請讓我聽聽你的意見。", "常說「意見を言う」「意見が合う」。"], "反対": ["名詞・する動詞", "その意見に反対です。", "我反對那個意見。", "反對；反對的對象用「に」。"], "賛成": ["名詞・する動詞", "あなたの意見に賛成です。", "我贊成你的意見。", "贊成；對象用「に」。"], "比較": ["名詞・する動詞", "値段を比較しました。", "我比較了價格。", "加「する」當動詞；「値段を比較する」。"], "違い": ["名詞", "二つの違いが分かりません。", "我分不出兩者的差異。", "常說「違いが分かる」「〜との違い」。"], "共通": ["名詞・する動詞", "二人は共通の趣味があります。", "兩人有共同的興趣。", "共同；「共通の」修飾名詞。"], "特別": ["な形容詞・名詞", "今日は特別な日です。", "今天是特別的日子。", "特別；修飾名詞加「な」。"], "普通": ["な形容詞・名詞", "普通の生活を送っています。", "我過著普通的生活。", "普通；也當副詞用「普通は」。"], "自然": ["な形容詞・名詞", "自然を守ることが大切です。", "保護自然很重要。", "自然；也指不做作。"], "環境": ["名詞", "環境を守りましょう。", "讓我們保護環境。", "常說「環境を守る」「環境にいい」。"], "社会": ["名詞", "社会に出て働きます。", "我進入社會工作。", "社會；「社会に出る」是出社會。"], "文化": ["名詞", "日本の文化に興味があります。", "我對日本文化有興趣。", "常說「文化に興味がある」「文化が違う」。"], "歴史": ["名詞", "歴史を勉強しています。", "我正在學歷史。", "常說「歴史を勉強する」「歴史がある」。"], "経済": ["名詞", "経済のニュースを見ました。", "我看了經濟新聞。", "常說「経済が発展する」「経済のニュース」。"], "政治": ["名詞", "政治について話しました。", "我們談了政治。", "常說「政治について話す」「政治家」。"], "教育": ["名詞", "教育は大切です。", "教育很重要。", "常說「教育を受ける」「教育が大切」。"], "健康": ["な形容詞・名詞", "健康のために運動します。", "為了健康我運動。", "健康；「健康のために」。"], "事故": ["名詞", "事故で電車が止まりました。", "因為事故電車停了。", "常說「事故が起きる」「事故に遭う（遇到事故）」。"], "事件": ["名詞", "大きな事件がありました。", "發生了大事件。", "事件，多指案件或大事。"], "災害": ["名詞", "災害に備えましょう。", "讓我們為災害做準備。", "災害；「災害に備える」。"], "地震": ["名詞", "地震で建物が揺れました。", "地震讓建築搖晃。", "常說「地震が起きる」「地震で揺れる」。"], "台風": ["名詞", "台風が近づいています。", "颱風正在接近。", "常說「台風が来る」「台風が近づく」。"], "気温": ["名詞", "今日は気温が高いです。", "今天氣溫很高。", "氣溫；高低用高い／低い。"], "季節": ["名詞", "好きな季節は秋です。", "我喜歡的季節是秋天。", "常說「季節が変わる」「好きな季節」。"], "景色": ["名詞", "山の景色が美しいです。", "山上的景色很美。", "常說「景色が美しい」「景色を見る」。"], "観光": ["名詞・する動詞", "京都を観光しました。", "我在京都觀光。", "觀光；地點用「を」。"], "伝統": ["名詞", "日本の伝統を守ります。", "我守護日本的傳統。", "常說「伝統を守る」「伝統的な」。"], "習慣": ["名詞", "早起きの習慣があります。", "我有早起的習慣。", "常說「習慣がある」「習慣になる」。"], "対象": ["名詞", "この調査の対象は学生です。", "這次調查的對象是學生。", "對象；「〜を対象に」。"], "基準": ["名詞", "基準を満たしています。", "符合基準。", "基準；「基準を満たす」是符合標準。"], "条件": ["名詞", "条件を確認してください。", "請確認條件。", "常說「条件を満たす」「条件を確認する」。"], "制限": ["名詞・する動詞", "時間に制限があります。", "時間有限制。", "加「する」當動詞；「制限がある」。"], "範囲": ["名詞", "試験の範囲を教えてください。", "請告訴我考試範圍。", "常說「範囲を決める」「試験の範囲」。"], "程度": ["名詞", "ある程度分かります。", "我懂到某種程度。", "程度；「ある程度」是某種程度。"], "割合": ["名詞", "女性の割合が高いです。", "女性的比例很高。", "常說「割合が高い／低い」。"], "平均": ["名詞・する動詞", "平均気温は二十度です。", "平均氣溫是二十度。", "常說「平均気温」「平均で」。"], "合計": ["名詞・する動詞", "合計で三千円です。", "總共三千日圓。", "合計；「合計で」。"], "増加": ["名詞・する動詞", "人口が増加しています。", "人口正在增加。", "增加，書面語。"], "減少": ["名詞・する動詞", "売上が減少しました。", "營業額減少了。", "減少，書面語。"], "変化": ["名詞・する動詞", "時代とともに変化します。", "隨著時代變化。", "加「する」當動詞；「変化が起きる」。"], "発展": ["名詞・する動詞", "技術が発展しました。", "技術發展了。", "加「する」當動詞；「経済が発展する」。"], "進歩": ["名詞・する動詞", "日本語が進歩しました。", "日文進步了。", "加「する」當動詞；「技術が進歩する」。"], "改善": ["名詞・する動詞", "生活を改善したいです。", "我想改善生活。", "加「する」當動詞；「生活を改善する」。"], "解決": ["名詞・する動詞", "問題を解決しました。", "我解決了問題。", "加「する」當動詞；「問題を解決する」。"], "対応": ["名詞・する動詞", "お客様に対応しました。", "我接待了客人。", "對應、處理；對象用「に」。"], "対策": ["名詞", "地震の対策を考えました。", "我想了地震的對策。", "常說「対策を考える」「対策を取る」。"], "予防": ["名詞・する動詞", "風邪を予防しましょう。", "讓我們預防感冒。", "加「する」當動詞；「病気を予防する」。"], "防止": ["名詞・する動詞", "事故を防止します。", "防止事故。", "防止，書面語。"], "確認": ["名詞・する動詞", "予約を確認しました。", "我確認了預約。", "加「する」當動詞；「予約を確認する」。"], "判断": ["名詞・する動詞", "正しく判断してください。", "請正確判斷。", "加「する」當動詞；「正しく判断する」。"], "評価": ["名詞・する動詞", "彼の仕事を評価します。", "我評價他的工作。", "加「する」當動詞；「仕事を評価する」。"], "価値": ["名詞", "この本は読む価値があります。", "這本書值得一讀。", "價值；「〜する価値がある」。"], "効果": ["名詞", "薬の効果がありました。", "藥有效果了。", "效果；「効果がある」。"], "効率": ["名詞", "仕事の効率を上げます。", "我提高工作效率。", "常說「効率がいい／悪い」「効率を上げる」。"], "機能": ["名詞", "新しい機能が追加されました。", "新增了新功能。", "常說「機能が追加される」「新しい機能」。"], "構造": ["名詞", "建物の構造を調べました。", "我調查了建築的結構。", "常說「構造を調べる」「建物の構造」。"], "制度": ["名詞", "新しい制度が始まりました。", "新制度開始了。", "常說「制度が始まる」「制度を変える」。"], "組織": ["名詞・する動詞", "大きな組織で働いています。", "我在大組織工作。", "加「する」當動詞；「組織で働く」。"], "企業": ["名詞", "大企業に就職しました。", "我進了大企業工作。", "常說「企業に就職する」「大企業」。"], "産業": ["名詞", "観光は大切な産業です。", "觀光是重要的產業。", "常說「産業が発展する」「観光産業」。"], "農業": ["名詞", "農業を営んでいます。", "我從事農業。", "常說「農業を営む」「農業が盛ん」。"], "工業": ["名詞", "工業が発展しています。", "工業正在發展。", "常說「工業が発展する」「工業製品」。"], "商業": ["名詞", "商業の中心地です。", "這裡是商業中心。", "常說「商業の中心」「商業施設」。"], "貿易": ["名詞・する動詞", "日本と貿易をしています。", "我們和日本做貿易。", "加「する」當動詞；「〜と貿易する」。"], "輸出": ["名詞・する動詞", "車を輸出しています。", "我們出口汽車。", "加「する」當動詞；「車を輸出する」。"], "輸入": ["名詞・する動詞", "石油を輸入しています。", "我們進口石油。", "加「する」當動詞；「石油を輸入する」。"], "消費": ["名詞・する動詞", "電気を多く消費します。", "消耗很多電力。", "消費、消耗。"], "生産": ["名詞・する動詞", "工場で車を生産しています。", "工廠生產汽車。", "加「する」當動詞；「工場で生産する」。"], "資源": ["名詞", "資源を大切にしましょう。", "讓我們珍惜資源。", "常說「資源を大切にする」「資源が不足する」。"], "エネルギー": ["名詞", "エネルギーを節約します。", "我節約能源。", "常說「エネルギーを節約する」。"], "情報": ["名詞", "情報を集めました。", "我收集了資訊。", "常說「情報を集める」「情報が入る」。"], "技術": ["名詞", "技術が進歩しました。", "技術進步了。", "常說「技術が進歩する」「技術を身につける」。"], "科学": ["名詞", "科学の発展は速いです。", "科學的發展很快。", "常說「科学が発展する」「科学者」。"], "研究": ["名詞・する動詞", "日本の歴史を研究しています。", "我正在研究日本歷史。", "加「する」當動詞；「歴史を研究する」。"], "調査": ["名詞・する動詞", "原因を調査しました。", "我調查了原因。", "加「する」當動詞；「原因を調査する」。"], "分析": ["名詞・する動詞", "データを分析しました。", "我分析了數據。", "加「する」當動詞；「データを分析する」。"], "資料": ["名詞", "資料を集めました。", "我收集了資料。", "常說「資料を集める」「資料を見る」。"], "記録": ["名詞・する動詞", "記録を更新しました。", "我刷新了紀錄。", "記錄、紀錄。"], "概念": ["名詞", "自由の概念について考えました。", "我思考了自由的概念。", "概念，抽象的想法。"], "抽象": ["名詞・な形容詞", "抽象的な話は分かりにくいです。", "抽象的話很難懂。", "抽象；修飾名詞說「抽象的な」。"], "具体": ["名詞・な形容詞", "具体的な例を挙げてください。", "請舉具體的例子。", "具體；「具体的な例」是常見搭配。"], "本質": ["名詞", "問題の本質を見抜きました。", "我看穿了問題的本質。", "常說「本質を見抜く」「問題の本質」。"], "現象": ["名詞", "不思議な現象が起きました。", "發生了不可思議的現象。", "常說「現象が起きる」「不思議な現象」。"], "傾向": ["名詞", "物価が上がる傾向があります。", "物價有上漲的傾向。", "傾向；「〜する傾向がある」。"], "動向": ["名詞", "市場の動向を注視しています。", "我關注市場的動向。", "常說「動向を注視する」「市場の動向」。"], "推移": ["名詞・する動詞", "人口の推移を調べました。", "我調查了人口的推移。", "推移，隨時間的變化。"], "変動": ["名詞・する動詞", "価格が大きく変動しました。", "價格大幅變動。", "加「する」當動詞；「価格が変動する」。"], "比率": ["名詞", "男女の比率はほぼ同じです。", "男女比率幾乎相同。", "常說「比率が高い」「男女の比率」。"], "均衡": ["名詞・する動詞", "需要と供給の均衡が崩れました。", "供需的均衡被打破了。", "均衡；「均衡が崩れる」。"], "矛盾": ["名詞・する動詞", "彼の話には矛盾があります。", "他的話有矛盾。", "加「する」當動詞；「矛盾がある」。"], "葛藤": ["名詞・する動詞", "心の中で葛藤がありました。", "我內心有掙扎。", "內心的衝突、掙扎。"], "妥協": ["名詞・する動詞", "双方が妥協しました。", "雙方妥協了。", "加「する」當動詞；「双方が妥協する」。"], "交渉": ["名詞・する動詞", "価格について交渉しました。", "我們就價格進行了交涉。", "加「する」當動詞；「価格を交渉する」。"], "契約": ["名詞・する動詞", "契約を結びました。", "我們簽了契約。", "契約；簽約是「契約を結ぶ」。"], "条項": ["名詞", "契約の条項を確認しました。", "我確認了契約條款。", "常說「条項を確認する」「契約の条項」。"], "規制": ["名詞・する動詞", "新しい規制が導入されました。", "導入了新規定。", "規制、管制。"], "緩和": ["名詞・する動詞", "規制が緩和されました。", "管制放寬了。", "緩和、放寬。"], "強化": ["名詞・する動詞", "安全対策を強化しました。", "我們加強了安全對策。", "加「する」當動詞；「対策を強化する」。"], "推進": ["名詞・する動詞", "改革を推進しています。", "正在推動改革。", "推動，書面語。"], "促進": ["名詞・する動詞", "経済の発展を促進します。", "促進經濟發展。", "加「する」當動詞；「発展を促進する」。"], "抑制": ["名詞・する動詞", "物価の上昇を抑制します。", "抑制物價上漲。", "加「する」當動詞；「上昇を抑制する」。"], "排除": ["名詞・する動詞", "危険な要素を排除しました。", "排除了危險因素。", "加「する」當動詞；「危険を排除する」。"], "克服": ["名詞・する動詞", "困難を克服しました。", "我克服了困難。", "加「する」當動詞；「困難を克服する」。"], "維持": ["名詞・する動詞", "健康を維持しています。", "我維持著健康。", "加「する」當動詞；「健康を維持する」。"], "確保": ["名詞・する動詞", "安全を確保しました。", "確保了安全。", "加「する」當動詞；「安全を確保する」。"], "保障": ["名詞・する動詞", "権利が保障されています。", "權利受到保障。", "加「する」當動詞；「権利を保障する」。"], "支援": ["名詞・する動詞", "被災地を支援しました。", "我們支援了災區。", "加「する」當動詞；「被災地を支援する」。"], "援助": ["名詞・する動詞", "外国から援助を受けました。", "我們接受了外國的援助。", "加「する」當動詞；「援助を受ける」。"], "貢献": ["名詞・する動詞", "社会に貢献したいです。", "我想為社會做貢獻。", "貢獻；對象用「に」。"], "役割": ["名詞", "彼は重要な役割を果たしました。", "他扮演了重要角色。", "角色、作用；「役割を果たす」。"], "責任": ["名詞", "責任を持って行動します。", "我負責任地行動。", "責任；「責任を持つ」。"], "義務": ["名詞", "税金を払う義務があります。", "有繳稅的義務。", "常說「義務がある」「義務を果たす」。"], "権利": ["名詞", "投票する権利があります。", "有投票的權利。", "常說「権利がある」「権利を守る」。"], "自由": ["な形容詞・名詞", "自由に話してください。", "請自由地說。", "自由；當副詞用「自由に」。"], "平等": ["な形容詞・名詞", "みんな平等です。", "大家都是平等的。", "な形容詞；修飾名詞說「平等な社会」。"], "公平": ["な形容詞・名詞", "公平な判断をしました。", "我做了公平的判斷。", "公平；修飾名詞加「な」。"], "差別": ["名詞・する動詞", "差別をなくしましょう。", "讓我們消除歧視。", "差別、歧視。"], "偏見": ["名詞", "偏見を持たないでください。", "請不要抱有偏見。", "偏見；「偏見を持つ」。"], "認識": ["名詞・する動詞", "現状を正しく認識しています。", "我正確認識現況。", "認識、認知。"], "意識": ["名詞・する動詞", "安全を意識しています。", "我有安全意識。", "意識；「〜を意識する」。"], "無意識": ["名詞・な形容詞", "無意識にスマホを見ていました。", "我無意識地看著手機。", "無意識；當副詞用「無意識に」。"], "心理": ["名詞", "人間の心理は複雑です。", "人類的心理很複雜。", "常說「人間の心理」「心理が分かる」。"], "感情": ["名詞", "感情を表に出しました。", "我把感情表現出來了。", "常說「感情を表に出す」「感情が動く」。"], "理性": ["名詞", "理性で判断しました。", "我用理性判斷了。", "常說「理性で判断する」「理性を失う」。"], "倫理": ["名詞", "倫理に反する行為です。", "這是違反倫理的行為。", "常說「倫理に反する」「倫理を守る」。"], "道徳": ["名詞", "道徳を守りましょう。", "讓我們遵守道德。", "常說「道徳を守る」「道徳的な」。"], "価値観": ["名詞", "価値観は人それぞれです。", "價值觀因人而異。", "常說「価値観が違う」「価値観は人それぞれ」。"], "世界観": ["名詞", "彼の世界観は独特です。", "他的世界觀很獨特。", "常說「世界観が独特」「彼の世界観」。"]};
+  var GRAMMAR = [{"id": "g1", "form": "〜は〜です", "level": "n5", "meaning": "…是…", "connections": ["名詞＋は＋名詞＋です：学生は田中さんです", "否定：学生ではありません", "疑問：学生ですか"], "explanation": "最基本的判斷句。「は」提示主題，句尾「です」是禮貌形；否定是「ではありません」。", "example": "私は学生です。", "exampleTr": "我是學生。"}, {"id": "g2", "form": "〜があります・います", "level": "n5", "meaning": "有…（存在）", "connections": ["物・植物＋があります：本があります", "人・動物＋がいます：猫がいます", "場所＋に＋物＋があります：部屋に机があります"], "explanation": "表示存在。無生命用「あります」，有生命用「います」，不要混用。", "example": "部屋に猫がいます。", "exampleTr": "房間裡有貓。"}, {"id": "g3", "form": "〜をください", "level": "n5", "meaning": "請給我…", "connections": ["名詞＋をください：水をください", "數量＋ください：二つください"], "explanation": "買東西、點餐時用。更禮貌可說「〜をお願いします」。", "example": "コーヒーをください。", "exampleTr": "請給我咖啡。"}, {"id": "g4", "form": "〜へ／に／で", "level": "n5", "meaning": "去…／在…（助詞分工）", "connections": ["目的地＋へ・に：学校へ行きます", "交通工具＋で：電車で行きます", "動作場所＋で：食堂で食べます", "存在場所＋に：部屋にいます"], "explanation": "「へ」重方向，「に」重到達點；動作發生的場所用「で」，存在的位置用「に」。", "example": "電車で学校へ行きます。", "exampleTr": "我搭電車去學校。"}, {"id": "g5", "form": "〜たいです", "level": "n5", "meaning": "想做…", "connections": ["動詞ます形去ます＋たい：食べます→食べたい", "飲みます→飲みたい", "行きます→行きたい"], "explanation": "表示自己的願望。對象常用「が」：水が飲みたい。問別人願望較少直接用。", "example": "日本へ行きたいです。", "exampleTr": "我想去日本。"}, {"id": "g6", "form": "〜てください", "level": "n5", "meaning": "請做…", "connections": ["動詞て形＋ください：書きます→書いてください", "読みます→読んでください", "します→してください", "来ます→来てください"], "explanation": "拜託或指示對方。て形變化要先背熟，這是後面很多文法的基礎。", "example": "ここに名前を書いてください。", "exampleTr": "請在這裡寫名字。"}, {"id": "g7", "form": "〜てもいいです", "level": "n5", "meaning": "可以做…（許可）", "connections": ["動詞て形＋もいいです：帰ります→帰ってもいいです", "写真を撮ります→撮ってもいいです"], "explanation": "請求或給予許可。問句是「〜てもいいですか」。", "example": "写真を撮ってもいいですか。", "exampleTr": "可以拍照嗎？"}, {"id": "g8", "form": "〜てはいけません", "level": "n5", "meaning": "不可以做…（禁止）", "connections": ["動詞て形＋はいけません：入ります→入ってはいけません", "吸います→吸ってはいけません"], "explanation": "禁止。口語常說「〜ちゃだめ」，正式場合用完整形。", "example": "ここでタバコを吸ってはいけません。", "exampleTr": "這裡不可以抽菸。"}, {"id": "g9", "form": "〜ています", "level": "n5", "meaning": "正在做…／持續狀態", "connections": ["動詞て形＋います：食べます→食べています", "結婚します→結婚しています（已婚狀態）", "知ります→知っています（知道）"], "explanation": "除了進行中，也表示結果持續的狀態，如結婚しています不是正在結婚。", "example": "今、ご飯を食べています。", "exampleTr": "我正在吃飯。"}, {"id": "g10", "form": "〜から〜まで", "level": "n5", "meaning": "從…到…", "connections": ["時間・場所＋から＋時間・場所＋まで：九時から五時まで", "東京から大阪まで"], "explanation": "表示起點和終點，可以只用其中一個。", "example": "授業は九時から三時までです。", "exampleTr": "課程從九點到三點。"}, {"id": "g11", "form": "〜より〜のほうが", "level": "n5", "meaning": "比起…，…更…", "connections": ["A＋より＋B＋のほうが＋形容詞：夏より冬のほうが好きです", "バスより電車のほうが速いです"], "explanation": "比較兩者。回答「どちらが」時用這個句型。", "example": "バスより電車のほうが速いです。", "exampleTr": "電車比公車快。"}, {"id": "g12", "form": "〜で一番", "level": "n5", "meaning": "在…之中最…", "connections": ["範圍＋で一番＋形容詞：クラスで一番背が高いです", "一年で一番寒い月"], "explanation": "最高級。範圍用「で」。", "example": "クラスで一番背が高いです。", "exampleTr": "他在班上最高。"}, {"id": "g13", "form": "〜ましょう・ませんか", "level": "n5", "meaning": "一起做…吧／要不要…？", "connections": ["動詞ます形去ます＋ましょう：行きます→行きましょう", "＋ませんか：食べます→食べませんか"], "explanation": "「ましょう」是提議一起做，「ませんか」是邀請對方，語氣較客氣。", "example": "一緒に昼ご飯を食べませんか。", "exampleTr": "要不要一起吃午餐？"}, {"id": "g14", "form": "〜ないでください", "level": "n5", "meaning": "請不要做…", "connections": ["動詞ない形＋でください：入ります→入らないでください", "話します→話さないでください", "します→しないでください", "来ます→来ないでください"], "explanation": "拜託對方不要做。ない形變化：う段動詞把う換あ加ない。", "example": "ここに入らないでください。", "exampleTr": "請不要進入這裡。"}, {"id": "g15", "form": "〜そう（様態）", "level": "n4", "meaning": "看起來好像…", "connections": ["い形容詞去い＋そう：おいしい→おいしそう", "な形容詞去な＋そう：きれい（な）→きれいそう", "動詞ます形去ます＋そう：降ります→降りそう", "例外：いい→よさそう、ない→なさそう"], "explanation": "看外觀推測，馬上要發生也用，如雨が降りそう。注意和傳聞的「〜そうだ（聽說）」接續不同。", "example": "このケーキはおいしそうです。", "exampleTr": "這塊蛋糕看起來很好吃。"}, {"id": "g16", "form": "〜みたいだ・ようだ", "level": "n4", "meaning": "好像…（推測／比喻）", "connections": ["名詞＋のようだ：夢のようだ", "名詞＋みたいだ：夢みたいだ", "動詞普通形＋ようだ：降るようだ", "い形容詞＋ようだ：寒いようだ", "な形容詞＋なようだ：静かなようだ"], "explanation": "根據情況推測，或比喻。「みたい」較口語。", "example": "雨が降るみたいです。", "exampleTr": "好像要下雨了。"}, {"id": "g17", "form": "〜らしい", "level": "n4", "meaning": "聽說…／像…的樣子", "connections": ["名詞・普通形＋らしい：雨らしい", "学生らしい（像學生的樣子）", "寒いらしい"], "explanation": "傳聞或典型特徵。「学生らしい」是像學生該有的樣子。", "example": "明日は雨らしいです。", "exampleTr": "聽說明天會下雨。"}, {"id": "g18", "form": "〜かもしれない", "level": "n4", "meaning": "可能…（不確定）", "connections": ["普通形＋かもしれない：行くかもしれない", "名詞・な形容詞＋かもしれない：雨かもしれない、静かかもしれない"], "explanation": "可能性不高或不確定時用。名詞後面不加だ。", "example": "明日は雨かもしれません。", "exampleTr": "明天可能會下雨。"}, {"id": "g19", "form": "〜はずだ", "level": "n4", "meaning": "應該…（有根據的推測）", "connections": ["普通形＋はずだ：届くはずだ", "名詞＋のはずだ：休みのはずだ", "な形容詞＋なはずだ：便利なはずだ"], "explanation": "根據理由推斷理應如此。", "example": "荷物は今日届くはずです。", "exampleTr": "包裹應該今天會到。"}, {"id": "g20", "form": "〜つもりだ", "level": "n4", "meaning": "打算…", "connections": ["動詞辞書形＋つもりだ：行くつもりだ", "動詞ない形＋つもりだ：行かないつもりだ"], "explanation": "自己的打算、計畫。", "example": "来年、日本へ行くつもりです。", "exampleTr": "我打算明年去日本。"}, {"id": "g21", "form": "〜ために", "level": "n4", "meaning": "為了…／因為…", "connections": ["動詞辞書形＋ために：買うために貯金します", "名詞＋のために：健康のために運動します"], "explanation": "目的時前後主語通常相同。也可表原因，多用於不好的結果。", "example": "健康のために毎日歩きます。", "exampleTr": "為了健康我每天走路。"}, {"id": "g22", "form": "〜ように", "level": "n4", "meaning": "為了能…／像…那樣", "connections": ["動詞辞書形・ない形＋ように：忘れないようにメモします", "分かるように説明します"], "explanation": "目的多是非意志動詞或狀態變化，和「ために」的意志動詞分工。", "example": "忘れないようにメモしました。", "exampleTr": "我做了筆記以免忘記。"}, {"id": "g23", "form": "〜たら", "level": "n4", "meaning": "如果…／…之後", "connections": ["動詞た形＋ら：帰ります→帰ったら", "い形容詞＋かったら：寒かったら", "な形容詞・名詞＋だったら：暇だったら、雨だったら"], "explanation": "假設，或事情發生之後。た形加ら就是たら。", "example": "家に帰ったら、電話してください。", "exampleTr": "到家後請打電話給我。"}, {"id": "g24", "form": "〜ば", "level": "n4", "meaning": "如果…就…", "connections": ["動詞ば形：行きます→行けば、食べます→食べれば、します→すれば、来ます→来れば", "い形容詞：安ければ", "な形容詞・名詞：静かなら、雨なら"], "explanation": "假設條件。ば形：う段動詞把う換え加ば，一段動詞去る加れば。", "example": "安ければ買います。", "exampleTr": "便宜的話我就買。"}, {"id": "g25", "form": "〜ても", "level": "n4", "meaning": "即使…也…", "connections": ["動詞て形＋も：降ります→降っても", "い形容詞：寒くても", "な形容詞・名詞：静かでも、雨でも"], "explanation": "逆接假設，就算前項成立後項也不變。", "example": "雨が降っても行きます。", "exampleTr": "即使下雨我也會去。"}, {"id": "g26", "form": "〜のに", "level": "n4", "meaning": "明明…卻…", "connections": ["普通形＋のに：勉強したのに", "な形容詞・名詞＋なのに：便利なのに、休みなのに"], "explanation": "和預期相反，帶不滿或驚訝語氣。名詞、な形容詞要加な。", "example": "勉強したのに、試験に落ちました。", "exampleTr": "明明讀了書，考試卻沒過。"}, {"id": "g27", "form": "〜ながら", "level": "n4", "meaning": "一邊…一邊…", "connections": ["動詞ます形去ます＋ながら：聞きます→聞きながら", "歩きます→歩きながら"], "explanation": "同時做兩件事，重點在後項。", "example": "音楽を聞きながら勉強します。", "exampleTr": "我邊聽音樂邊讀書。"}, {"id": "g28", "form": "〜てしまう", "level": "n4", "meaning": "做完了／不小心做了", "connections": ["動詞て形＋しまう：食べます→食べてしまいました", "忘れます→忘れてしまいました", "口語縮約：〜ちゃう、〜じゃう"], "explanation": "表示完成，或後悔、不小心。", "example": "宿題を忘れてしまいました。", "exampleTr": "我不小心忘了作業。"}, {"id": "g29", "form": "〜ておく", "level": "n4", "meaning": "事先做好…", "connections": ["動詞て形＋おく：買います→買っておきます", "予約します→予約しておきます", "口語縮約：〜とく"], "explanation": "為之後做準備。", "example": "切符を買っておきました。", "exampleTr": "我事先買好票了。"}, {"id": "g30", "form": "〜てみる", "level": "n4", "meaning": "試著做…", "connections": ["動詞て形＋みる：食べます→食べてみます", "着ます→着てみます"], "explanation": "嘗試做看看。", "example": "この服を着てみてもいいですか。", "exampleTr": "我可以試穿這件衣服嗎？"}, {"id": "g31", "form": "〜てあげる・もらう・くれる", "level": "n4", "meaning": "授受（為別人做／請別人做／別人為我做）", "connections": ["て形＋あげる：教えてあげます（我教別人）", "て形＋もらう：教えてもらいます（請別人教我）", "て形＋くれる：教えてくれます（別人教我）"], "explanation": "方向要分清：あげる往外、もらう向內請求、くれる別人給我。", "example": "友達が日本語を教えてくれました。", "exampleTr": "朋友教了我日文。"}, {"id": "g32", "form": "〜やすい・にくい", "level": "n4", "meaning": "容易…／難以…", "connections": ["動詞ます形去ます＋やすい：読みます→読みやすい", "＋にくい：読みにくい", "例外：〜しやすい、〜しにくい"], "explanation": "表示容易或困難，本身是い形容詞變化。", "example": "この本は読みやすいです。", "exampleTr": "這本書很好讀。"}, {"id": "g33", "form": "〜すぎる", "level": "n4", "meaning": "太…／過於…", "connections": ["動詞ます形去ます＋すぎる：食べます→食べすぎる", "い形容詞去い＋すぎる：高い→高すぎる", "な形容詞去な＋すぎる：静か→静かすぎる"], "explanation": "程度過頭，多帶負面。", "example": "昨日、食べすぎました。", "exampleTr": "昨天我吃太多了。"}, {"id": "g34", "form": "〜によって", "level": "n3", "meaning": "根據…而不同／藉由…／被…（行為者）", "connections": ["名詞＋によって：場所によって違う", "動詞辞書形＋ことによって：練習することによって上手になる", "受身文行為者：先生によって書かれた"], "explanation": "三種用法靠上下文分：依…而異、藉由手段、被動句的行為者。", "example": "旅行の楽しさは、行く場所によって変わります。", "exampleTr": "旅行的樂趣會因前往的地點而有所不同。"}, {"id": "g35", "form": "〜について", "level": "n3", "meaning": "關於…", "connections": ["名詞＋について：日本の文化について話す", "動詞こと＋について：留学することについて相談する"], "explanation": "談論、調查的主題。", "example": "日本の文化について調べました。", "exampleTr": "我調查了日本文化。"}, {"id": "g36", "form": "〜に対して", "level": "n3", "meaning": "對於…／與…相對", "connections": ["名詞＋に対して：お客様に対して丁寧に話す", "対比：兄は活発なのに対して、弟は静かだ"], "explanation": "對象或對比。對比時前項用普通形＋のに対して。", "example": "お客様に対して丁寧に対応します。", "exampleTr": "我禮貌地應對客人。"}, {"id": "g37", "form": "〜にとって", "level": "n3", "meaning": "對…而言", "connections": ["名詞＋にとって：私にとって大切だ", "学生にとって難しい"], "explanation": "站在某人立場評價。", "example": "私にとって家族が一番大切です。", "exampleTr": "對我而言家人最重要。"}, {"id": "g38", "form": "〜として", "level": "n3", "meaning": "作為…（身分／資格）", "connections": ["名詞＋として：教師として働く", "留学生として来日する"], "explanation": "以某種身分、資格。", "example": "教師として学校で働いています。", "exampleTr": "我以教師身分在學校工作。"}, {"id": "g39", "form": "〜に関して", "level": "n3", "meaning": "關於…（正式）", "connections": ["名詞＋に関して：この件に関して説明する", "名詞＋に関する＋名詞：環境に関する問題"], "explanation": "比「について」正式，書面常用。", "example": "この件に関して、後で説明します。", "exampleTr": "關於這件事，之後我會說明。"}, {"id": "g40", "form": "〜代わりに", "level": "n3", "meaning": "代替…／作為交換", "connections": ["名詞＋の代わりに：肉の代わりに魚を食べる", "動詞辞書形＋代わりに：手伝う代わりに教えてもらう"], "explanation": "代替或交換條件。", "example": "肉の代わりに魚を食べました。", "exampleTr": "我用魚代替肉吃了。"}, {"id": "g41", "form": "〜おかげで", "level": "n3", "meaning": "多虧…（好結果）", "connections": ["名詞＋のおかげで：先生のおかげで合格した", "普通形＋おかげで：晴れたおかげで出かけられた"], "explanation": "感謝帶來好結果的原因。", "example": "先生のおかげで合格しました。", "exampleTr": "多虧老師，我考上了。"}, {"id": "g42", "form": "〜せいで", "level": "n3", "meaning": "都怪…（壞結果）", "connections": ["名詞＋のせいで：雨のせいで遅れた", "普通形＋せいで：寝坊したせいで遅刻した"], "explanation": "責怪帶來壞結果的原因，和「おかげで」相對。", "example": "雨のせいで電車が遅れました。", "exampleTr": "因為下雨，電車誤點了。"}, {"id": "g43", "form": "〜わけだ", "level": "n3", "meaning": "難怪…／也就是說…", "connections": ["普通形＋わけだ：寒いわけだ", "な形容詞・名詞＋なわけだ：便利なわけだ、休みなわけだ"], "explanation": "從情況推導出理所當然的結論。", "example": "雪が降っている。寒いわけだ。", "exampleTr": "在下雪，難怪這麼冷。"}, {"id": "g44", "form": "〜に違いない", "level": "n3", "meaning": "一定…（強烈推測）", "connections": ["普通形＋に違いない：来るに違いない", "名詞・な形容詞＋に違いない：本物に違いない、便利に違いない"], "explanation": "很有把握的推測。名詞、な形容詞後不加だ。", "example": "彼は来るに違いありません。", "exampleTr": "他一定會來。"}, {"id": "g45", "form": "〜とは限らない", "level": "n3", "meaning": "不一定…", "connections": ["普通形＋とは限らない：高いとは限らない", "名詞・な形容詞＋とは限らない：便利とは限らない"], "explanation": "否定一般常識，未必如此。", "example": "高い物がいいとは限りません。", "exampleTr": "貴的東西不一定好。"}, {"id": "g46", "form": "〜たびに", "level": "n3", "meaning": "每當…就…", "connections": ["動詞辞書形＋たびに：会うたびに", "名詞＋のたびに：旅行のたびに"], "explanation": "每次發生前項，後項都跟著發生。", "example": "会うたびに、彼は大きくなっています。", "exampleTr": "每次見面，他都長大了。"}, {"id": "g47", "form": "〜うちに", "level": "n3", "meaning": "趁…的時候", "connections": ["動詞辞書形・ている＋うちに：明るいうちに帰る、忘れないうちにメモする", "い形容詞＋うちに：熱いうちに食べる", "な形容詞＋なうちに：元気なうちに"], "explanation": "趁狀態還沒變之前做。", "example": "熱いうちに食べてください。", "exampleTr": "請趁熱吃。"}, {"id": "g48", "form": "〜に伴って", "level": "n2", "meaning": "隨著…", "connections": ["名詞＋に伴って：人口の増加に伴って", "動詞辞書形＋に伴って：発展するに伴って"], "explanation": "一件事變化，另一件跟著變化，書面語。", "example": "人口の増加に伴って、住宅が不足しています。", "exampleTr": "隨著人口增加，住宅不足。"}, {"id": "g49", "form": "〜に応じて", "level": "n2", "meaning": "根據…（相應調整）", "connections": ["名詞＋に応じて：収入に応じて税金が決まる", "状況に応じて変える"], "explanation": "依情況做相應的調整。", "example": "状況に応じて計画を変えます。", "exampleTr": "我會依情況調整計畫。"}, {"id": "g50", "form": "〜に限らず", "level": "n2", "meaning": "不限於…", "connections": ["名詞＋に限らず：日本に限らず世界中で人気だ", "名詞＋に限らず＋名詞＋も：大人に限らず子供も楽しめる"], "explanation": "範圍更廣，不只前項。", "example": "この歌は日本に限らず、世界中で人気です。", "exampleTr": "這首歌不限於日本，在全世界都受歡迎。"}, {"id": "g51", "form": "〜をはじめ", "level": "n2", "meaning": "以…為首／包括…在內", "connections": ["名詞＋をはじめ：東京をはじめ、大都市で開催される", "名詞＋をはじめとする＋名詞：校長をはじめとする先生方"], "explanation": "舉代表例子，暗示還有其他。", "example": "東京をはじめ、大都市で開かれます。", "exampleTr": "在以東京為首的大都市舉辦。"}, {"id": "g52", "form": "〜にわたって", "level": "n2", "meaning": "歷經…／遍及…（期間・範圍）", "connections": ["期間＋にわたって：三日にわたって行われた", "範囲＋にわたって：全国にわたって雨が降った"], "explanation": "期間長或範圍廣。", "example": "会議は三日にわたって行われました。", "exampleTr": "會議歷時三天舉行。"}, {"id": "g53", "form": "〜を通じて・を通して", "level": "n2", "meaning": "透過…／整段期間都…", "connections": ["名詞＋を通じて：インターネットを通じて知った", "期間＋を通じて：一年を通じて暖かい"], "explanation": "手段，或整段期間持續。", "example": "友達を通じて彼を知りました。", "exampleTr": "我透過朋友認識了他。"}, {"id": "g54", "form": "〜に基づいて", "level": "n2", "meaning": "根據…（依據）", "connections": ["名詞＋に基づいて：データに基づいて判断する", "名詞＋に基づく＋名詞：法律に基づく決定"], "explanation": "以某事為根據，書面語。", "example": "データに基づいて判断しました。", "exampleTr": "我根據數據做了判斷。"}, {"id": "g55", "form": "〜に先立って", "level": "n2", "meaning": "在…之前（先行）", "connections": ["名詞＋に先立って：出発に先立って挨拶する", "動詞辞書形＋に先立って：始めるに先立って説明する"], "explanation": "正式場合，先做某事。", "example": "出発に先立って、挨拶をしました。", "exampleTr": "出發前，我先打了招呼。"}, {"id": "g56", "form": "〜に際して", "level": "n2", "meaning": "在…之際", "connections": ["名詞＋に際して：入学に際して", "動詞辞書形＋に際して：利用するに際して注意する"], "explanation": "正式場合，某事發生的時候。", "example": "ご利用に際して、注意点をご確認ください。", "exampleTr": "使用之際，請確認注意事項。"}, {"id": "g57", "form": "〜ざるを得ない", "level": "n2", "meaning": "不得不…", "connections": ["動詞ない形去ない＋ざるを得ない：行きます→行かざるを得ない", "食べます→食べざるを得ない", "例外：します→せざるを得ない"], "explanation": "沒辦法，只能做。書面、正式語氣。", "example": "仕事なので、行かざるを得ません。", "exampleTr": "因為是工作，不得不去。"}, {"id": "g58", "form": "〜かねない", "level": "n2", "meaning": "有可能…（壞結果）", "connections": ["動詞ます形去ます＋かねない：起こります→起こりかねない", "なります→なりかねない"], "explanation": "擔心會發生不好的事。", "example": "このままでは事故が起こりかねません。", "exampleTr": "這樣下去有可能發生事故。"}, {"id": "g59", "form": "〜にすぎない", "level": "n2", "meaning": "只不過是…", "connections": ["普通形＋にすぎない：知っているにすぎない", "名詞・な形容詞＋にすぎない：趣味にすぎない、便利にすぎない"], "explanation": "強調程度僅此而已。", "example": "これは趣味にすぎません。", "exampleTr": "這只不過是興趣而已。"}, {"id": "g60", "form": "〜からこそ", "level": "n2", "meaning": "正因為…才…", "connections": ["普通形＋からこそ：好きだからこそ厳しく言う", "な形容詞・名詞＋だからこそ：大切だからこそ守る"], "explanation": "強調理由正是如此。", "example": "大切だからこそ、守りたいのです。", "exampleTr": "正因為重要，才想守護。"}, {"id": "g61", "form": "〜ないことには", "level": "n2", "meaning": "如果不…就無法…", "connections": ["動詞ない形＋ことには：見ないことには分からない", "名詞・な形容詞＋でないことには：本物でないことには"], "explanation": "前項不成立，後項就無法成立，後面常接否定。", "example": "実際に見ないことには分かりません。", "exampleTr": "不實際看的話無法知道。"}, {"id": "g62", "form": "〜を余儀なくされる", "level": "n1", "meaning": "被迫…", "connections": ["名詞＋を余儀なくされる：中止を余儀なくされた", "変更を余儀なくされる"], "explanation": "因外在因素不得不做，正式書面語。", "example": "台風で試合の中止を余儀なくされました。", "exampleTr": "因颱風被迫取消比賽。"}, {"id": "g63", "form": "〜に堪えない", "level": "n1", "meaning": "不堪…／非常…", "connections": ["動詞辞書形＋に堪えない：見るに堪えない", "名詞＋に堪えない：感謝に堪えない（非常感謝）"], "explanation": "程度深到受不了，或感情強烈，靠上下文分。", "example": "皆様のご支援に感謝に堪えません。", "exampleTr": "對各位的支持，我感激不盡。"}, {"id": "g64", "form": "〜を禁じ得ない", "level": "n1", "meaning": "不禁…（忍不住）", "connections": ["名詞＋を禁じ得ない：涙を禁じ得ない", "怒りを禁じ得ない"], "explanation": "感情強烈，忍不住表現出來，書面語。", "example": "その話を聞いて、涙を禁じ得ませんでした。", "exampleTr": "聽了那番話，我不禁落淚。"}, {"id": "g65", "form": "〜てやまない", "level": "n1", "meaning": "…不已（強烈持續）", "connections": ["動詞て形＋やまない：願います→願ってやまない", "愛します→愛してやまない"], "explanation": "感情強烈且持續，多用於願望、愛、尊敬。", "example": "皆様のご成功を願ってやみません。", "exampleTr": "我衷心祝願各位成功。"}, {"id": "g66", "form": "〜に至っては", "level": "n1", "meaning": "至於…（極端例子）", "connections": ["名詞＋に至っては：彼に至っては、毎日遅刻する", "動詞こと＋に至っては"], "explanation": "舉出最極端的例子，帶驚訝或批評。", "example": "彼に至っては、毎日遅刻しています。", "exampleTr": "至於他，每天都遲到。"}, {"id": "g67", "form": "〜を皮切りに", "level": "n1", "meaning": "以…為開端", "connections": ["名詞＋を皮切りに：東京公演を皮切りに全国を回る", "名詞＋を皮切りとして：新店舗の開店を皮切りとして事業を広げる"], "explanation": "從某事開始，接連展開。", "example": "東京公演を皮切りに、全国を回ります。", "exampleTr": "以東京演出為開端，巡迴全國。"}, {"id": "g68", "form": "〜ならでは", "level": "n1", "meaning": "只有…才有的", "connections": ["名詞＋ならでは：日本ならではの文化", "名詞＋ならではの＋名詞"], "explanation": "某地、某人獨有的特色。", "example": "これは日本ならではの文化です。", "exampleTr": "這是日本獨有的文化。"}, {"id": "g69", "form": "〜あっての", "level": "n1", "meaning": "有了…才有…", "connections": ["名詞＋あっての＋名詞：健康あっての仕事", "お客様あっての店"], "explanation": "前項是後項成立的前提，強調不可或缺。", "example": "健康あっての仕事です。", "exampleTr": "有了健康才有工作。"}, {"id": "g70", "form": "〜ずにはおかない", "level": "n1", "meaning": "一定會使…／非…不可", "connections": ["動詞ない形去ない＋ずにはおかない：泣きます→泣かずにはおかない", "感動させます→感動させずにはおかない", "例外：します→せずにはおかない"], "explanation": "必然引起某結果，或決心非做不可。", "example": "この映画は見る人を感動させずにはおきません。", "exampleTr": "這部電影一定會感動觀眾。"}, {"id": "g71", "form": "〜極まりない", "level": "n1", "meaning": "極其…", "connections": ["な形容詞語幹＋極まりない：失礼極まりない", "危険極まりない"], "explanation": "程度到極點，多用於負面評價。", "example": "それは失礼極まりない態度です。", "exampleTr": "那是極其失禮的態度。"}, {"id": "g72", "form": "〜んがため", "level": "n1", "meaning": "為了…（決心）", "connections": ["動詞ない形去ない＋んがため：勝ちます→勝たんがため", "守ります→守らんがため", "例外：します→せんがため"], "explanation": "帶強烈決心的目的，書面語。", "example": "勝たんがため、日々練習しています。", "exampleTr": "為了獲勝，我每天練習。"}, {"id": "g73", "form": "〜べく", "level": "n1", "meaning": "為了…（目的）", "connections": ["動詞辞書形＋べく：実現するべく努力する", "例外：します→すべく"], "explanation": "目的，正式書面語，主語一致。", "example": "目標を実現するべく、努力しています。", "exampleTr": "為了實現目標，我努力著。"}, {"id": "g74", "form": "〜が早いか", "level": "n1", "meaning": "一…就…（立刻）", "connections": ["動詞辞書形＋が早いか：着くが早いか", "座るが早いか寝てしまった"], "explanation": "前項一發生，後項立刻接著發生。", "example": "家に着くが早いか、寝てしまいました。", "exampleTr": "一到家就睡著了。"}, {"id": "g75", "form": "〜をよそに", "level": "n1", "meaning": "不顧…", "connections": ["名詞＋をよそに：親の心配をよそに遊び回る", "周囲の反対をよそに"], "explanation": "無視周圍的擔心、反對等。", "example": "親の心配をよそに、彼は旅に出ました。", "exampleTr": "不顧父母的擔心，他出門旅行了。"}];
+
   var LS_WORDS = "jp-shooter-my-words-v1";
   var LS_SETTINGS = "jp-shooter-settings-v2";
 
@@ -1473,6 +1775,7 @@
     }
     e.last = Date.now();
     saveJSON(LS_STATS, stats);
+    if (!correct && typeof studyOnGameWrong === "function") studyOnGameWrong(w);
     if (typeof profSummary !== "undefined" && profSummary) renderProficiency();
     else updateMistakeCounts();
     return { entry:e, graduated: correct && wasWeak && !isWeakEntry(e) };
@@ -2461,6 +2764,7 @@
   });
 
   function startGame(mode){
+    if (typeof setView === "function") setView("quiz");
     ensureAudio();
     mode = mode || selectedMode;
     selectedMode = mode;
@@ -3350,6 +3654,7 @@
       builtinList.appendChild(det);
     });
     renderProficiency();
+    if (typeof studyReady !== "undefined" && studyReady) refreshStudy();
   }
   renderWordLists();
 
@@ -3367,15 +3672,20 @@
       clearTimeout(clearArmTimer);
       clearArmTimer = setTimeout(function(){
         clearStatsBtn.classList.remove("armed");
-        clearStatsBtn.textContent = "清除熟練度記錄";
+        clearStatsBtn.textContent = "清除學習與熟練度記錄";
       }, 3500);
       return;
     }
     clearTimeout(clearArmTimer);
     clearStatsBtn.classList.remove("armed");
-    clearStatsBtn.textContent = "清除熟練度記錄";
+    clearStatsBtn.textContent = "清除學習與熟練度記錄";
     stats = {};
     saveJSON(LS_STATS, stats);
+    if (typeof studyData !== "undefined"){
+      studyData.cards = {};
+      studyData.grammar = {};
+      saveStudy();
+    }
     renderWordLists();
     setMsg("記錄清掉了，熟練度和錯字本從頭來。");
   });
@@ -3464,6 +3774,911 @@
     };
     reader.readAsText(file);
   });
+
+  /* ---------------- 學習區 ----------------
+     Pure study next to the games: daily queue with spaced review,
+     a word ledger and grammar notes, all graded by JLPT level.
+     Records share the games' stats: marking 需複習 puts the word
+     in the mistake book, a game miss schedules it for tomorrow. */
+  var studyReady = false;
+  var LS_STUDY = "jp-kingyo-study-v1";
+  var STUDY_INTERVALS = [1, 3, 7, 14, 30, 60];
+  var studyData = loadJSON(LS_STUDY, null);
+  if (!studyData || typeof studyData !== "object" || Array.isArray(studyData)) studyData = {};
+  if (!studyData.cards || typeof studyData.cards !== "object") studyData.cards = {};
+  if (!studyData.grammar || typeof studyData.grammar !== "object") studyData.grammar = {};
+  if ([10, 20, 30].indexOf(studyData.dailyNew) < 0) studyData.dailyNew = 20;
+  if (typeof studyData.goalDate !== "string") studyData.goalDate = "";
+  if (typeof studyData.planStart !== "string") studyData.planStart = "";
+  function saveStudy(){ saveJSON(LS_STUDY, studyData); }
+
+  var STUDY_LEVELS = PACKS.map(function(p){ return {id:p.id, label:p.label}; })
+    .concat([{id:"all", label:"全部"}]);
+  var studyLevel = settings.studyLevel;
+  if (!STUDY_LEVELS.some(function(l){ return l.id === studyLevel; })) studyLevel = "n5";
+  var studyTab = "today";
+  var studyQueue = null;
+  var libQuery = "", libFilter = "all", libShellBuilt = false;
+  var grammarOpen = {};
+  var detailWord = null, detailOpener = null;
+  var studyRefreshing = false;
+
+  var studyViewEl = $("studyView"), quizViewEl = $("quizView"),
+      viewStudyBtn = $("viewStudyBtn"), viewQuizBtn = $("viewQuizBtn"),
+      studyLevelsEl = $("studyLevels"),
+      subTodayBtn = $("subTodayBtn"), subLibraryBtn = $("subLibraryBtn"),
+      subGrammarBtn = $("subGrammarBtn"),
+      studyTodayEl = $("studyToday"), studyQueueEl = $("studyQueue"),
+      studyLibraryEl = $("studyLibrary"), studyGrammarEl = $("studyGrammar"),
+      detailModal = $("detailModal"), detailCard = $("detailCard");
+
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function dateStr(d){
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function todayStr(){ return dateStr(new Date()); }
+  function addDaysStr(str, n){
+    var p = str.split("-");
+    var d = new Date(+p[0], +p[1] - 1, +p[2] + n);
+    return dateStr(d);
+  }
+  function diffDaysStr(a, b){
+    var pa = a.split("-"), pb = b.split("-");
+    var da = new Date(+pa[0], +pa[1] - 1, +pa[2]);
+    var db = new Date(+pb[0], +pb[1] - 1, +pb[2]);
+    return Math.round((db - da) / 86400000);
+  }
+  function fmtDateStr(str){
+    if (!str) return "";
+    var p = str.split("-");
+    return (+p[1]) + "/" + (+p[2]);
+  }
+  function weekdayLabel(str){
+    var p = str.split("-");
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return ["週日","週一","週二","週三","週四","週五","週六"][d.getDay()];
+  }
+
+  function allStudyWords(){
+    var seen = {}, out = [];
+    BUILTIN.concat(myWords).forEach(function(w){
+      var key = wordKey(w);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(w);
+    });
+    return out;
+  }
+  function scopedWords(){
+    if (studyLevel === "all") return allStudyWords();
+    for (var i = 0; i < PACKS.length; i++){
+      if (PACKS[i].id === studyLevel) return PACKS[i].words.slice();
+    }
+    return [];
+  }
+  function levelLabel(id){
+    if (id === "all") return "全部等級";
+    return sourceLabel(id);
+  }
+  function cardOf(w){ return studyData.cards[wordKey(w)] || null; }
+  function statusOf(w){
+    var c = cardOf(w);
+    return c && c.status ? c.status : "none";
+  }
+  function wordInfo(w){
+    var info = WORD_INFO[w.word];
+    if (info) return {pos:info[0], example:info[1], exampleTr:info[2], note:info[3]};
+    return {pos:"單字", example:"", exampleTr:"", note:""};
+  }
+  function studyCounts(words){
+    var known = 0, review = 0;
+    words.forEach(function(w){
+      var s = statusOf(w);
+      if (s === "known") known++;
+      else if (s === "review") review++;
+    });
+    return {total:words.length, known:known, review:review,
+      learned:known + review, none:words.length - known - review};
+  }
+  function dueWords(words){
+    var today = todayStr();
+    return words.filter(function(w){
+      var c = cardOf(w);
+      return c && c.status && c.due && c.due <= today;
+    }).sort(function(a, b){
+      return cardOf(a).due < cardOf(b).due ? -1 : 1;
+    });
+  }
+  function newIntroducedToday(){
+    var today = todayStr(), n = 0;
+    Object.keys(studyData.cards).forEach(function(key){
+      if (studyData.cards[key].firstSeen === today) n++;
+    });
+    return n;
+  }
+  function remainingNewToday(){
+    return Math.max(0, studyData.dailyNew - newIntroducedToday());
+  }
+  function unstartedWords(words){
+    return words.filter(function(w){ return statusOf(w) === "none"; });
+  }
+
+  /* Browser speech, Japanese voice when available. No microphone. */
+  function speakJa(text, slow){
+    if (!text || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = slow ? 0.6 : 0.95;
+      var voices = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < voices.length; i++){
+        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("ja") === 0){
+          u.voice = voices[i];
+          break;
+        }
+      }
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined){
+    window.speechSynthesis.onvoiceschanged = function(){};
+  }
+  var SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/>' +
+    '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>';
+  function speakRowHtml(text, label, visible){
+    var prefix = visible ? label : "";
+    return '<div class="speak-row">' +
+      '<button type="button" class="speak-btn" data-speak="' + escapeHtml(text) +
+        '" aria-label="' + label + '發音">' + SPEAKER_SVG + prefix + '發音</button>' +
+      '<button type="button" class="speak-btn" data-speak-slow="' + escapeHtml(text) +
+        '" aria-label="' + label + '慢速發音">' + SPEAKER_SVG + prefix + '慢速</button></div>';
+  }
+  function bindSpeakButtons(root){
+    root.querySelectorAll("[data-speak]").forEach(function(btn){
+      btn.addEventListener("click", function(){ speakJa(btn.getAttribute("data-speak"), false); });
+    });
+    root.querySelectorAll("[data-speak-slow]").forEach(function(btn){
+      btn.addEventListener("click", function(){ speakJa(btn.getAttribute("data-speak-slow"), true); });
+    });
+  }
+
+  /* Conjugation hint shown under the usage note. */
+  var ICHIDAN = {"起きる":1,"寝る":1,"食べる":1,"見る":1,"迎える":1,"届ける":1,
+    "預ける":1,"借りる":1,"決める":1,"始める":1,"止める":1,"開ける":1,"閉める":1,
+    "入れる":1,"上げる":1,"下げる":1,"変える":1,"忘れる":1,"覚える":1,"見つける":1,
+    "捨てる":1,"増える":1,"壊れる":1,"汚れる":1,"濡れる":1,"落ちる":1,"疲れる":1,
+    "慣れる":1,"出る":1,"集める":1};
+  function verbMasuKana(w){
+    var kana = w.kana;
+    if (w.word === "来る") return "きます";
+    if (ICHIDAN[w.word]) return kana.slice(0, -1) + "ます";
+    var map = {"う":"い","く":"き","ぐ":"ぎ","す":"し","つ":"ち","ぬ":"に",
+      "ぶ":"び","む":"み","る":"り"};
+    var last = kana.charAt(kana.length - 1);
+    if (map[last]) return kana.slice(0, -1) + map[last] + "ます";
+    return "";
+  }
+  function conjugationHint(w, info){
+    if (info.pos.indexOf("い形容詞") === 0){
+      var stem = w.word.slice(0, -1);
+      return "變化：" + w.word + " → " + stem + "くない（否定）、" +
+        stem + "かった（過去）。";
+    }
+    if (info.pos.indexOf("な形容詞") === 0){
+      return "變化：修飾名詞加「な」（" + w.word + "な＋名詞），過去是「" +
+        w.word + "だった」。";
+    }
+    if (info.pos.indexOf("動詞") === 0){
+      var masu = verbMasuKana(w);
+      if (masu) return "ます形：" + w.kana + " → " + masu + "。";
+    }
+    return "";
+  }
+
+  /* Marking a word: schedule the next review and keep the games'
+     mistake book in sync. Returns the next due date string. */
+  function markWord(w, known){
+    var key = wordKey(w);
+    var c = studyData.cards[key];
+    if (!c) c = studyData.cards[key] = {status:"", stage:-1, due:"", firstSeen:"", last:""};
+    var today = todayStr();
+    if (!c.firstSeen) c.firstSeen = today;
+    c.last = today;
+    if (known){
+      c.stage = Math.min((typeof c.stage === "number" ? c.stage : -1) + 1,
+        STUDY_INTERVALS.length - 1);
+      c.status = "known";
+      c.due = addDaysStr(today, STUDY_INTERVALS[c.stage]);
+    } else {
+      c.stage = -1;
+      c.status = "review";
+      c.due = addDaysStr(today, 1);
+    }
+    saveStudy();
+    var e = stats[key];
+    if (!e){
+      e = stats[key] = {word:w.word, kana:w.kana, meaning:w.meaning || "",
+        pack:w.pack || "", c:0, m:0, streak:0, slow:0, last:0, ok:false};
+    }
+    if (known){
+      if (isWeakEntry(e)){ e.ok = true; e.streak = Math.max(e.streak, 2); }
+    } else {
+      e.m = Math.max(e.m, 1);
+      e.streak = 0;
+      e.ok = false;
+    }
+    e.word = w.word; e.kana = w.kana;
+    if (w.meaning) e.meaning = w.meaning;
+    if (w.pack) e.pack = w.pack;
+    saveJSON(LS_STATS, stats);
+    if (typeof profSummary !== "undefined" && profSummary) renderProficiency();
+    else updateMistakeCounts();
+    return c.due;
+  }
+  /* A miss in either game queues the word for tomorrow's study. */
+  function studyOnGameWrong(w){
+    var key = wordKey(w);
+    var c = studyData.cards[key];
+    if (!c) c = studyData.cards[key] = {status:"", stage:-1, due:"", firstSeen:"", last:""};
+    c.status = "review";
+    c.stage = -1;
+    c.due = addDaysStr(todayStr(), 1);
+    saveStudy();
+    if (studyReady && document.body.getAttribute("data-view") === "study") refreshStudy();
+  }
+  function markGrammar(g, known){
+    var c = studyData.grammar[g.id];
+    if (!c) c = studyData.grammar[g.id] = {status:"", stage:-1, due:"", last:""};
+    var today = todayStr();
+    c.last = today;
+    if (known){
+      c.stage = Math.min((typeof c.stage === "number" ? c.stage : -1) + 1,
+        STUDY_INTERVALS.length - 1);
+      c.status = "known";
+      c.due = addDaysStr(today, STUDY_INTERVALS[c.stage]);
+    } else {
+      c.stage = -1;
+      c.status = "review";
+      c.due = addDaysStr(today, 1);
+    }
+    saveStudy();
+    return c.due;
+  }
+  function grammarStatus(g){
+    var c = studyData.grammar[g.id];
+    return c && c.status ? c.status : "none";
+  }
+
+  function renderStudyLevels(){
+    studyLevelsEl.innerHTML = "";
+    STUDY_LEVELS.forEach(function(lv){
+      var words = lv.id === "all" ? allStudyWords()
+        : PACKS.filter(function(p){ return p.id === lv.id; })[0].words;
+      var counts = studyCounts(words);
+      var pct = counts.total ? Math.round(counts.learned / counts.total * 100) : 0;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "study-level";
+      btn.setAttribute("aria-pressed", studyLevel === lv.id ? "true" : "false");
+      btn.setAttribute("aria-label", lv.label + "，共 " + counts.total +
+        " 個，已學 " + counts.learned + " 個");
+      btn.innerHTML = '<span class="lv-name"></span>' +
+        '<span class="lv-count">' + counts.learned + " / " + counts.total + " 個</span>" +
+        '<span class="lv-bar"><i style="width:' + pct + '%"></i></span>';
+      btn.querySelector(".lv-name").textContent = lv.label;
+      btn.addEventListener("click", function(){
+        if (studyLevel === lv.id) return;
+        studyLevel = lv.id;
+        settings.studyLevel = lv.id;
+        saveJSON(LS_SETTINGS, settings);
+        studyQueue = null;
+        refreshStudy();
+      });
+      studyLevelsEl.appendChild(btn);
+    });
+  }
+
+  function renderStudyHome(){
+    var today = todayStr();
+    var all = allStudyWords();
+    var total = studyCounts(all);
+    var scoped = scopedWords();
+    var due = dueWords(scoped);
+    var unstarted = unstartedWords(scoped);
+    var newToday = Math.min(remainingNewToday(), unstarted.length);
+    var introduced = newIntroducedToday();
+    var queueSize = due.length + newToday;
+    var pct = total.total ? Math.round(total.learned / total.total * 100) : 0;
+
+    var goalHtml;
+    if (studyData.goalDate){
+      var left = diffDaysStr(today, studyData.goalDate);
+      var dayNo = studyData.planStart
+        ? Math.max(1, diffDaysStr(studyData.planStart, today) + 1) : 1;
+      goalHtml = '<span class="plan-text">距離目標日 ' +
+        (left > 0 ? "還有 <b>" + left + "</b> 天" :
+         left === 0 ? "就是<b>今天</b>" : "已經過了 <b>" + (-left) + "</b> 天") +
+        "，計畫第 <b>" + dayNo + "</b> 天</span>" +
+        '<button type="button" class="text-btn" id="goalClearBtn">清除</button>';
+    } else {
+      goalHtml = '<span class="plan-text">還沒設定目標日</span>';
+    }
+
+    var levelRows = PACKS.map(function(p){
+      var c = studyCounts(p.words);
+      var p2 = c.total ? Math.round(c.learned / c.total * 100) : 0;
+      return '<div class="ledger-level"><span class="ll-name">' + p.label + "</span>" +
+        '<span class="ll-bar"><i style="width:' + p2 + '%"></i></span>' +
+        '<span class="ll-meta">' + c.learned + " / " + c.total + "</span></div>";
+    }).join("");
+    if (myWords.length){
+      var mine = studyCounts(myWords.filter(function(w){
+        return !BUILTIN.some(function(b){ return wordKey(b) === wordKey(w); });
+      }));
+      if (mine.total){
+        var mp = Math.round(mine.learned / mine.total * 100);
+        levelRows += '<div class="ledger-level"><span class="ll-name">我的</span>' +
+          '<span class="ll-bar"><i style="width:' + mp + '%"></i></span>' +
+          '<span class="ll-meta">' + mine.learned + " / " + mine.total + "</span></div>";
+      }
+    }
+
+    var startHtml;
+    if (queueSize > 0){
+      startHtml = '<button type="button" class="btn btn-red" id="queueStartBtn">開始看 ' +
+        queueSize + " 張</button>";
+    } else if (unstarted.length > 0){
+      startHtml = '<button type="button" class="btn btn-red" id="queueExtraBtn">再多學一組</button>';
+    } else {
+      startHtml = '<button type="button" class="btn btn-primary" id="queueQuizBtn">去測驗玩一局</button>';
+    }
+
+    studyTodayEl.innerHTML =
+      '<div class="study-home">' +
+        '<div class="today-sheet">' +
+          '<div class="today-date">' + fmtDateStr(today) + "（" + weekdayLabel(today) +
+            "）・" + escapeHtml(levelLabel(studyLevel)) + "</div>" +
+          "<h3>今天這一份</h3>" +
+          '<div class="today-rows">' +
+            '<div class="today-row"><span class="t-label">到期複習</span>' +
+              '<span class="t-num">' + due.length + '</span><span class="t-unit">個</span></div>' +
+            '<div class="today-row"><span class="t-label">今天的新字</span>' +
+              '<span class="t-num">' + newToday + '</span><span class="t-unit">個</span></div>' +
+          "</div>" +
+          '<p class="today-note">' +
+            (queueSize > 0
+              ? "先複習到期的，再看新字。一張一張來，標「需複習」的明天還會再出現。"
+              : unstarted.length > 0
+                ? "今天的新字份量看完了（已學 " + introduced + " 個）。想繼續的話，可以再多學一組。"
+                : "這個等級的單字都學過了。到期複習會自己排進來，先去測驗玩一局吧。") +
+          "</p>" +
+          '<div class="today-actions">' + startHtml + "</div>" +
+        "</div>" +
+        '<div class="ledger">' +
+          "<h3>學到哪裡了</h3>" +
+          '<div class="ledger-total"><strong>' + total.learned + "</strong>" +
+            "<span>/ " + total.total + " 個單字</span></div>" +
+          '<div class="big-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="ledger-counts">' +
+            '<span class="c-known">已學會 <b>' + total.known + "</b></span>" +
+            '<span class="c-review">需複習 <b>' + total.review + "</b></span>" +
+            "<span>未開始 <b>" + total.none + "</b></span>" +
+          "</div>" +
+          '<div class="ledger-levels">' + levelRows + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="plan-strip">' +
+        '<div class="plan-item"><span class="p-label">目標日</span>' +
+          '<input type="date" id="goalDateInput" aria-label="目標日" value="' +
+            escapeHtml(studyData.goalDate) + '">' + goalHtml + "</div>" +
+        '<div class="plan-item"><span class="p-label">每天新字</span>' +
+          '<span class="seg" role="group" aria-label="每天新字數量">' +
+            [10, 20, 30].map(function(n){
+              return '<button type="button" data-daily="' + n + '" aria-pressed="' +
+                (studyData.dailyNew === n ? "true" : "false") + '">' + n + " 個</button>";
+            }).join("") +
+          "</span></div>" +
+      "</div>";
+
+    var startBtn2 = $("queueStartBtn");
+    if (startBtn2) startBtn2.addEventListener("click", function(){ startQueue(false); });
+    var extraBtn = $("queueExtraBtn");
+    if (extraBtn) extraBtn.addEventListener("click", function(){ startQueue(true); });
+    var quizBtn = $("queueQuizBtn");
+    if (quizBtn) quizBtn.addEventListener("click", function(){ setView("quiz"); });
+    var goalInput = $("goalDateInput");
+    goalInput.addEventListener("change", function(){
+      studyData.goalDate = goalInput.value || "";
+      if (studyData.goalDate && !studyData.planStart) studyData.planStart = todayStr();
+      if (!studyData.goalDate) studyData.planStart = "";
+      saveStudy();
+      renderStudyHome();
+    });
+    var goalClear = $("goalClearBtn");
+    if (goalClear) goalClear.addEventListener("click", function(){
+      studyData.goalDate = "";
+      studyData.planStart = "";
+      saveStudy();
+      renderStudyHome();
+    });
+    studyTodayEl.querySelectorAll("[data-daily]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        studyData.dailyNew = +btn.getAttribute("data-daily");
+        saveStudy();
+        renderStudyHome();
+      });
+    });
+  }
+
+  function showStudyTab(tab){
+    studyTab = tab;
+    subTodayBtn.setAttribute("aria-pressed", tab === "today" ? "true" : "false");
+    subLibraryBtn.setAttribute("aria-pressed", tab === "library" ? "true" : "false");
+    subGrammarBtn.setAttribute("aria-pressed", tab === "grammar" ? "true" : "false");
+    var inQueue = tab === "today" && !!studyQueue;
+    studyTodayEl.hidden = tab !== "today" || inQueue;
+    studyQueueEl.hidden = !inQueue;
+    studyLibraryEl.hidden = tab !== "library";
+    studyGrammarEl.hidden = tab !== "grammar";
+    if (tab === "today" && !studyQueue) renderStudyHome();
+    if (tab === "library") renderLibrary();
+    if (tab === "grammar") renderGrammar();
+  }
+  subTodayBtn.addEventListener("click", function(){ showStudyTab("today"); });
+  subLibraryBtn.addEventListener("click", function(){ showStudyTab("library"); });
+  subGrammarBtn.addEventListener("click", function(){ showStudyTab("grammar"); });
+
+  function refreshStudy(){
+    if (studyRefreshing) return;
+    studyRefreshing = true;
+    try {
+      renderStudyLevels();
+      if (studyTab === "today" && !studyQueue) renderStudyHome();
+      if (studyTab === "library" && libShellBuilt) renderLibraryResults();
+      if (studyTab === "grammar") renderGrammar();
+    } finally {
+      studyRefreshing = false;
+    }
+  }
+
+  /* ---- daily queue ---- */
+  function startQueue(extra){
+    var scoped = scopedWords();
+    var items = dueWords(scoped).map(function(w){
+      return {w:w, kind:"due", requeued:false, result:""};
+    });
+    var newCount = extra ? studyData.dailyNew : remainingNewToday();
+    unstartedWords(scoped).slice(0, newCount).forEach(function(w){
+      items.push({w:w, kind:"new", requeued:false, result:""});
+    });
+    if (!items.length){
+      renderStudyHome();
+      return;
+    }
+    studyQueue = {items:items, idx:0, revealed:false};
+    showStudyTab("today");
+    renderQueueCard();
+  }
+  function exitQueue(){
+    studyQueue = null;
+    showStudyTab("today");
+    renderStudyLevels();
+  }
+  function renderQueueCard(){
+    var q = studyQueue;
+    if (!q) return;
+    if (q.idx >= q.items.length){ renderQueueDone(); return; }
+    var item = q.items[q.idx];
+    var w = item.w;
+    var info = wordInfo(w);
+    var c = cardOf(w);
+    var pct = Math.round(q.idx / q.items.length * 100);
+    var hint = conjugationHint(w, info);
+    var backHtml = "";
+    if (q.revealed){
+      backHtml = '<div class="fc-back">' +
+        '<div class="fc-meaning">' + escapeHtml(w.meaning || "（還沒寫中文意思）") + "</div>" +
+        (info.note || hint
+          ? '<div class="fc-section"><h4>用法</h4><p>' + escapeHtml(info.note) +
+            (hint ? (info.note ? " " : "") + escapeHtml(hint) : "") + "</p></div>"
+          : "") +
+        (info.example
+          ? '<div class="fc-section"><h4>例句</h4>' +
+            '<p class="fc-example">' + escapeHtml(info.example) + "</p>" +
+            '<p class="fc-example-tr">' + escapeHtml(info.exampleTr) + "</p>" +
+            speakRowHtml(info.example, "例句") + "</div>"
+          : "") +
+        "</div>";
+    }
+    studyQueueEl.innerHTML =
+      '<div class="queue">' +
+        '<div class="queue-top">' +
+          '<div class="queue-progress"><i style="width:' + pct + '%"></i></div>' +
+          '<span class="queue-count">第 ' + (q.idx + 1) + " / " + q.items.length + " 張</span>" +
+        "</div>" +
+        '<div class="flashcard">' +
+          '<div class="fc-tags">' +
+            '<span class="fc-tag ' + (item.kind === "new" ? "kind-new" : "kind-review") + '">' +
+              (item.kind === "new" ? "新字" : "到期複習") + "</span>" +
+            '<span class="fc-tag">' + escapeHtml(w.pack ? sourceLabel(w.pack) : "我的單字") + "</span>" +
+            '<span class="fc-tag">' + escapeHtml(info.pos) + "</span>" +
+          "</div>" +
+          '<div class="fc-word">' + escapeHtml(w.word) + "</div>" +
+          '<div class="fc-kana">' + escapeHtml(w.kana) + "</div>" +
+          (c && c.due && item.kind === "due"
+            ? '<div class="fc-next">原本排在 ' + fmtDateStr(c.due) + " 複習</div>" : "") +
+          speakRowHtml(w.word, "單字") +
+          (q.revealed ? backHtml
+            : '<button type="button" class="btn btn-primary fc-reveal-btn" id="fcRevealBtn">看意思</button>') +
+          '<div class="mark-row">' +
+            '<button type="button" class="mark-btn mark-known" id="fcKnownBtn">✓ 已學會</button>' +
+            '<button type="button" class="mark-btn mark-review" id="fcReviewBtn">↻ 需複習</button>' +
+          "</div>" +
+        "</div>" +
+        '<div class="queue-exit"><button type="button" class="text-btn" id="queueExitBtn">先停在這裡</button></div>' +
+      "</div>";
+    bindSpeakButtons(studyQueueEl);
+    var revealBtn = $("fcRevealBtn");
+    if (revealBtn) revealBtn.addEventListener("click", function(){
+      q.revealed = true;
+      renderQueueCard();
+    });
+    $("fcKnownBtn").addEventListener("click", function(){ markCurrent(true); });
+    $("fcReviewBtn").addEventListener("click", function(){ markCurrent(false); });
+    $("queueExitBtn").addEventListener("click", exitQueue);
+  }
+  function markCurrent(known){
+    var q = studyQueue;
+    if (!q || q.idx >= q.items.length) return;
+    var item = q.items[q.idx];
+    markWord(item.w, known);
+    item.result = known ? "known" : "review";
+    if (!known && !item.requeued){
+      q.items.push({w:item.w, kind:item.kind, requeued:true, result:""});
+    }
+    q.idx += 1;
+    q.revealed = false;
+    renderStudyLevels();
+    renderQueueCard();
+  }
+  function renderQueueDone(){
+    var q = studyQueue;
+    var byKey = {};
+    q.items.forEach(function(item){ byKey[wordKey(item.w)] = item; });
+    var newDone = 0, dueDone = 0, known = 0, review = 0;
+    Object.keys(byKey).forEach(function(key){
+      var item = byKey[key];
+      if (item.kind === "new") newDone++; else dueDone++;
+      if (item.result === "known") known++; else review++;
+    });
+    var tomorrow = addDaysStr(todayStr(), 1);
+    var tomorrowDue = allStudyWords().filter(function(w){
+      var c = cardOf(w);
+      return c && c.due === tomorrow;
+    }).length;
+    studyQueueEl.innerHTML =
+      '<div class="queue"><div class="flashcard"><div class="queue-done">' +
+        "<h3>今天這一份看完了</h3>" +
+        "<p>新字 " + newDone + " 個・複習 " + dueDone + " 個<br>" +
+        "已學會 " + known + " 個・需複習 " + review + " 個<br>" +
+        "明天到期 " + tomorrowDue + " 個</p>" +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-red" id="doneQuizBtn">去測驗玩一局</button>' +
+          '<button type="button" class="btn" id="doneHomeBtn">回今日份量</button>' +
+        "</div>" +
+      "</div></div></div>";
+    $("doneQuizBtn").addEventListener("click", function(){
+      studyQueue = null;
+      setView("quiz");
+    });
+    $("doneHomeBtn").addEventListener("click", exitQueue);
+    renderStudyLevels();
+  }
+
+  /* ---- word ledger ---- */
+  function statusPillHtml(status){
+    if (status === "known") return '<span class="status-pill known">已學會</span>';
+    if (status === "review") return '<span class="status-pill review">需複習</span>';
+    return '<span class="status-pill none">未開始</span>';
+  }
+  function renderLibrary(){
+    if (!libShellBuilt){
+      studyLibraryEl.innerHTML =
+        '<div class="lib-tools">' +
+          '<input type="search" class="lib-search" id="libSearch" ' +
+            'placeholder="搜尋日文、讀音或中文" aria-label="搜尋單字">' +
+          '<div class="filter-chips" role="group" aria-label="依狀態篩選">' +
+            [["all","全部"],["known","已學會"],["review","需複習"],["none","未開始"]]
+              .map(function(f){
+                return '<button type="button" class="filter-chip" data-filter="' + f[0] +
+                  '" aria-pressed="' + (libFilter === f[0] ? "true" : "false") + '">' +
+                  f[1] + "</button>";
+              }).join("") +
+          "</div>" +
+        "</div>" +
+        '<div id="libResults"></div>';
+      libShellBuilt = true;
+      $("libSearch").addEventListener("input", function(ev){
+        libQuery = ev.target.value.trim();
+        renderLibraryResults();
+      });
+      studyLibraryEl.querySelectorAll("[data-filter]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          libFilter = btn.getAttribute("data-filter");
+          studyLibraryEl.querySelectorAll("[data-filter]").forEach(function(b){
+            b.setAttribute("aria-pressed",
+              b.getAttribute("data-filter") === libFilter ? "true" : "false");
+          });
+          renderLibraryResults();
+        });
+      });
+    }
+    renderLibraryResults();
+  }
+  function libraryGroups(){
+    if (studyLevel !== "all"){
+      var pack = PACKS.filter(function(p){ return p.id === studyLevel; })[0];
+      return [{label:pack.label, words:pack.words}];
+    }
+    var groups = PACKS.map(function(p){ return {label:p.label, words:p.words}; });
+    var mine = myWords.filter(function(w){
+      return !BUILTIN.some(function(b){ return wordKey(b) === wordKey(w); });
+    });
+    if (mine.length) groups.push({label:"我的單字", words:mine});
+    return groups;
+  }
+  function renderLibraryResults(){
+    var box = $("libResults");
+    if (!box) return;
+    var q = libQuery.toLowerCase();
+    var html = "";
+    var shown = 0;
+    libraryGroups().forEach(function(g){
+      var words = g.words.filter(function(w){
+        if (libFilter !== "all" && statusOf(w) !== libFilter) return false;
+        if (!q) return true;
+        return w.word.toLowerCase().indexOf(q) >= 0 ||
+          w.kana.toLowerCase().indexOf(q) >= 0 ||
+          String(w.meaning || "").toLowerCase().indexOf(q) >= 0;
+      });
+      if (!words.length) return;
+      shown += words.length;
+      var counts = studyCounts(g.words);
+      html += '<div class="lib-group"><h3>' + escapeHtml(g.label) +
+        '<span class="g-meta">已學 ' + counts.learned + " / " + counts.total +
+        (words.length !== g.words.length ? "・顯示 " + words.length + " 個" : "") +
+        "</span></h3>" + '<div class="lib-grid">' +
+        words.map(function(w){
+          return '<button type="button" class="lib-word" data-word="' +
+            escapeHtml(wordKey(w)) + '">' +
+            '<span class="w">' + escapeHtml(w.word) + "</span>" +
+            '<span class="k">' + escapeHtml(w.kana) + "</span>" +
+            '<span class="m">' + escapeHtml(w.meaning || "") + "</span>" +
+            statusPillHtml(statusOf(w)) + "</button>";
+        }).join("") + "</div></div>";
+    });
+    if (!shown){
+      html = '<p class="lib-empty">這個等級裡沒有符合的單字。換個關鍵字，或把篩選切回「全部」。</p>';
+    }
+    box.innerHTML = html;
+    var byKey = {};
+    allStudyWords().forEach(function(w){ byKey[wordKey(w)] = w; });
+    box.querySelectorAll("[data-word]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var w = byKey[btn.getAttribute("data-word")];
+        if (w) openDetail(w, btn);
+      });
+    });
+  }
+
+  /* ---- word detail ---- */
+  function openDetail(w, opener){
+    detailWord = w;
+    detailOpener = opener || null;
+    renderDetail();
+    detailModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var closeBtn = $("detailCloseBtn");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeDetail(){
+    detailModal.hidden = true;
+    document.body.style.overflow = "";
+    detailWord = null;
+    if (detailOpener) detailOpener.focus();
+    detailOpener = null;
+  }
+  function renderDetail(){
+    var w = detailWord;
+    if (!w) return;
+    var info = wordInfo(w);
+    var c = cardOf(w);
+    var hint = conjugationHint(w, info);
+    detailCard.innerHTML =
+      '<button type="button" class="detail-close" id="detailCloseBtn" aria-label="關閉">✕</button>' +
+      '<div class="fc-tags" style="justify-content:flex-start;padding-right:52px">' +
+        '<span class="fc-tag">' + escapeHtml(w.pack ? sourceLabel(w.pack) : "我的單字") + "</span>" +
+        '<span class="fc-tag">' + escapeHtml(info.pos) + "</span>" +
+        statusPillHtml(statusOf(w)) +
+      "</div>" +
+      '<div class="fc-word" style="text-align:left;font-size:clamp(44px,8vw,60px)">' +
+        escapeHtml(w.word) + "</div>" +
+      '<div class="fc-kana" style="text-align:left">' + escapeHtml(w.kana) + "</div>" +
+      (c && c.due
+        ? '<div class="fc-next" style="text-align:left">下次複習：' + fmtDateStr(c.due) +
+          "（" + weekdayLabel(c.due) + "）</div>"
+        : '<div class="fc-next" style="text-align:left">還沒排進複習</div>') +
+      '<div class="fc-back">' +
+        '<div class="fc-meaning" style="text-align:left">' +
+          escapeHtml(w.meaning || "（還沒寫中文意思）") + "</div>" +
+        (info.note || hint
+          ? '<div class="fc-section"><h4>用法</h4><p>' + escapeHtml(info.note) +
+            (hint ? (info.note ? " " : "") + escapeHtml(hint) : "") + "</p></div>"
+          : "") +
+        (info.example
+          ? '<div class="fc-section"><h4>例句</h4>' +
+            '<p class="fc-example">' + escapeHtml(info.example) + "</p>" +
+            '<p class="fc-example-tr">' + escapeHtml(info.exampleTr) + "</p></div>"
+          : "") +
+        speakRowHtml(w.word, "單字", true) +
+        (info.example ? speakRowHtml(info.example, "例句", true) : "") +
+        '<div class="mark-row">' +
+          '<button type="button" class="mark-btn mark-known" id="detailKnownBtn">✓ 已學會</button>' +
+          '<button type="button" class="mark-btn mark-review" id="detailReviewBtn">↻ 需複習</button>' +
+        "</div>" +
+      "</div>";
+    bindSpeakButtons(detailCard);
+    $("detailCloseBtn").addEventListener("click", closeDetail);
+    $("detailKnownBtn").addEventListener("click", function(){
+      markWord(w, true);
+      renderDetail();
+      refreshStudy();
+    });
+    $("detailReviewBtn").addEventListener("click", function(){
+      markWord(w, false);
+      renderDetail();
+      refreshStudy();
+    });
+  }
+  detailModal.addEventListener("click", function(ev){
+    if (ev.target === detailModal) closeDetail();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (!detailModal.hidden && ev.key === "Escape"){
+      ev.preventDefault();
+      closeDetail();
+    }
+  });
+
+  /* ---- grammar notes ---- */
+  function renderGrammar(){
+    var groups;
+    if (studyLevel === "all"){
+      groups = PACKS.map(function(p){
+        return {label:p.label, items:GRAMMAR.filter(function(g){ return g.level === p.id; })};
+      });
+    } else {
+      groups = [{label:levelLabel(studyLevel),
+        items:GRAMMAR.filter(function(g){ return g.level === studyLevel; })}];
+    }
+    var scoped = groups.reduce(function(all, g){ return all.concat(g.items); }, []);
+    var known = scoped.filter(function(g){ return grammarStatus(g) === "known"; }).length;
+    var review = scoped.filter(function(g){ return grammarStatus(g) === "review"; }).length;
+    var html = '<div class="grammar-head"><p>' + escapeHtml(levelLabel(studyLevel)) +
+      "文法共 " + scoped.length + " 個・已學會 " + known + "・需複習 " + review +
+      "。點開看接續怎麼變。</p></div>";
+    groups.forEach(function(g){
+      if (!g.items.length) return;
+      var gKnown = g.items.filter(function(x){ return grammarStatus(x) === "known"; }).length;
+      html += '<div class="grammar-group"><h3>' + escapeHtml(g.label) +
+        '<span class="g-meta">已學會 ' + gKnown + " / " + g.items.length + "</span></h3>";
+      g.items.forEach(function(item){
+        var c = studyData.grammar[item.id];
+        html += '<details class="grammar-card" data-grammar="' + item.id + '"' +
+          (grammarOpen[item.id] ? " open" : "") + ">" +
+          "<summary>" +
+            '<span class="grammar-form">' + escapeHtml(item.form) + "</span>" +
+            '<span class="grammar-level">' + escapeHtml(sourceLabel(item.level)) + "</span>" +
+            '<span class="grammar-meaning">' + escapeHtml(item.meaning) + "</span>" +
+            statusPillHtml(grammarStatus(item)) +
+            '<span class="chev" aria-hidden="true">▾</span>' +
+          "</summary>" +
+          '<div class="grammar-body">' +
+            "<h4>接續方式</h4>" +
+            '<ul class="conn-list">' +
+              item.connections.map(function(line){
+                return "<li>" + escapeHtml(line) + "</li>";
+              }).join("") +
+            "</ul>" +
+            "<h4>怎麼用</h4><p>" + escapeHtml(item.explanation) + "</p>" +
+            "<h4>例句</h4>" +
+            '<div class="grammar-example">' +
+              '<p class="fc-example">' + escapeHtml(item.example) + "</p>" +
+              '<p class="fc-example-tr">' + escapeHtml(item.exampleTr) + "</p>" +
+            "</div>" +
+            speakRowHtml(item.example, "例句") +
+            (c && c.due
+              ? '<div class="grammar-next">下次複習：' + fmtDateStr(c.due) +
+                "（" + weekdayLabel(c.due) + "）</div>"
+              : "") +
+            '<div class="mark-row">' +
+              '<button type="button" class="mark-btn mark-known" data-gknown="' +
+                item.id + '">✓ 已學會</button>' +
+              '<button type="button" class="mark-btn mark-review" data-greview="' +
+                item.id + '">↻ 需複習</button>' +
+            "</div>" +
+          "</div></details>";
+      });
+      html += "</div>";
+    });
+    studyGrammarEl.innerHTML = html;
+    bindSpeakButtons(studyGrammarEl);
+    studyGrammarEl.querySelectorAll(".grammar-card").forEach(function(card){
+      card.addEventListener("toggle", function(){
+        grammarOpen[card.getAttribute("data-grammar")] = card.open;
+      });
+    });
+    function grammarById(id){
+      return GRAMMAR.filter(function(g){ return g.id === id; })[0];
+    }
+    studyGrammarEl.querySelectorAll("[data-gknown]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var g = grammarById(btn.getAttribute("data-gknown"));
+        if (g){ grammarOpen[g.id] = true; markGrammar(g, true); renderGrammar(); }
+      });
+    });
+    studyGrammarEl.querySelectorAll("[data-greview]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var g = grammarById(btn.getAttribute("data-greview"));
+        if (g){ grammarOpen[g.id] = true; markGrammar(g, false); renderGrammar(); }
+      });
+    });
+  }
+
+  /* ---- 學習 / 測驗 switch ---- */
+  function setView(view){
+    var current = document.body.getAttribute("data-view");
+    settings.view = view;
+    saveJSON(LS_SETTINGS, settings);
+    document.body.setAttribute("data-view", view);
+    viewStudyBtn.setAttribute("aria-pressed", view === "study" ? "true" : "false");
+    viewQuizBtn.setAttribute("aria-pressed", view === "quiz" ? "true" : "false");
+    studyViewEl.hidden = view !== "study";
+    quizViewEl.hidden = view !== "quiz";
+    var howBtn = $("howBtn");
+    howBtn.hidden = view === "study";
+    mistakeTopBtn.hidden = view === "study";
+    if (view === "study"){
+      kanaToggle.hidden = true;
+      pauseBtn.hidden = true;
+      if (game && game.playing && !game.paused) setPaused(true);
+      stopDemo(); stopCardsDemo();
+      logoFishEl.hidden = false;
+      logoCardEl.hidden = true;
+      gameTitle.innerHTML = '撈字<span class="cut">金魚</span>';
+      document.title = "撈字金魚";
+      gameTagline.textContent = "慢慢看，把單字記起來";
+      refreshStudy();
+      if (studyTab === "today" && !studyQueue) renderStudyHome();
+    } else {
+      applyVisualMode(selectedMode);
+      pauseBtn.hidden = !(game && game.playing);
+      if (current !== "quiz" && !startOverlay.hidden && !(game && game.playing)){
+        if (selectedMode === "kingyo") startDemo(); else startCardsDemo();
+      }
+    }
+  }
+  viewStudyBtn.addEventListener("click", function(){ setView("study"); });
+  viewQuizBtn.addEventListener("click", function(){ setView("quiz"); });
+
+  studyReady = true;
+  renderStudyLevels();
+  showStudyTab("today");
+  setView(settings.view === "study" ? "study" : "quiz");
+
 })();
 </script>
 </body>
