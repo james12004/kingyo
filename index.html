@@ -1601,7 +1601,7 @@
       <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
     </div>
     <ul class="how-list">
-      <li><strong>程度測驗</strong>：20 題，測完跟你說從哪一級開始。想自己選也可以，點下面的等級就好。</li>
+      <li><strong>程度測驗</strong>：10 題，測完跟你說從哪一級開始。想自己選也可以，點下面的等級就好。</li>
       <li><strong>今日份量</strong>：先把到期的複習掉，再看新字。會了標已學會，不會標需複習，之後哪天再出現它會自己排。</li>
       <li><strong>單字札</strong>：這級的單字都在這裡，可以搜尋，點開有例句跟用法。</li>
       <li><strong>文法札</strong>：這級的文法，點開看怎麼接、例句長怎樣。</li>
@@ -4263,7 +4263,7 @@
   }
 
   /* ---- 程度測驗 (placement test) ----
-     20 words, 4 from each JLPT level, shuffled together so the
+     10 words, 2 from each JLPT level, shuffled together so the
      difficulty isn't obvious. Pick the Chinese meaning, or say
      不知道. No right/wrong feedback while answering, and answers
      never touch proficiency / mistake book / review schedule --
@@ -4290,9 +4290,12 @@
       studyData.placement = null;
       return;
     }
+    /* per = questions asked per level; results saved before the
+       test shrank to 10 have no per and were scored out of 4 */
+    p.per = (p.per === 2 || p.per === 4) ? p.per : 4;
     PACKS.forEach(function(pk){
       var s = p.scores[pk.id];
-      p.scores[pk.id] = (typeof s === "number" && s >= 0 && s <= 4) ? s : 0;
+      p.scores[pk.id] = (typeof s === "number" && s >= 0 && s <= p.per) ? s : 0;
     });
     if (typeof p.date !== "string") p.date = "";
   })();
@@ -4307,7 +4310,7 @@
           '<div class="pe-sub">' +
             (p.date ? fmtDateStr(p.date) + " 測的・" : "") +
             PACKS.map(function(pk){
-              return pk.label + " " + p.scores[pk.id] + "/4";
+              return pk.label + " " + p.scores[pk.id] + "/" + p.per;
             }).join("・") +
           "</div></div>" +
         '<button type="button" class="btn" id="placementBtn">重測</button>';
@@ -4315,9 +4318,9 @@
       placementEntryEl.className = "placement-entry";
       placementEntryEl.innerHTML =
         '<div class="pe-text"><div class="pe-title">第一次來？先測一下你在哪一級</div>' +
-          '<div class="pe-sub">20 題而已，測你大概在哪一級。' +
+          '<div class="pe-sub">10 題而已，測你大概在哪一級。' +
           "不會就按不知道，不要用猜的，猜對了也不準。</div></div>" +
-        '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（20 題）</button>';
+        '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（10 題）</button>';
     }
     var btn = $("placementBtn");
     btn.addEventListener("click", function(){ openPlacement(btn); });
@@ -4336,7 +4339,7 @@
   function buildPlacementQuestions(){
     var questions = [];
     PACKS.forEach(function(pack, pi){
-      shuffle(pack.words.slice()).slice(0, 4).forEach(function(w){
+      shuffle(pack.words.slice()).slice(0, 2).forEach(function(w){
         var pool = [];
         [pi - 1, pi, pi + 1].forEach(function(i){
           if (PACKS[i]) pool = pool.concat(PACKS[i].words);
@@ -4394,7 +4397,7 @@
       '<button type="button" class="detail-close" id="placementCloseBtn" aria-label="關閉">✕</button>' +
       '<h2 class="placement-title" id="placementTitle">第一次來？</h2>' +
       '<p class="placement-prompt-text">' +
-        "要不要先測一下你大概在哪一級？20 題而已，" +
+        "要不要先測一下你大概在哪一級？10 題而已，" +
         "測完會跟你說從哪一級開始學比較剛好。</p>" +
       '<div class="btn-row placement-actions">' +
         '<button type="button" class="btn btn-red" id="placementPromptYesBtn">好，測一下</button>' +
@@ -4466,17 +4469,18 @@
     else renderPlacementQuestion();
   }
 
-  /* first level under 3/4 is where to start; all 3+ means N1 */
+  /* first level not answered fully (under 2/2) is where to
+     start; a clean sweep means N1 */
   function recommendedLevel(scores){
     for (var i = 0; i < PACKS.length; i++){
-      if (scores[PACKS[i].id] < 3) return PACKS[i].id;
+      if (scores[PACKS[i].id] < 2) return PACKS[i].id;
     }
     return PACKS[PACKS.length - 1].id;
   }
   function placementConclusion(scores, level){
     var idx = 0;
     PACKS.forEach(function(pk, i){ if (pk.id === level) idx = i; });
-    if (PACKS.every(function(pk){ return scores[pk.id] >= 3; })){
+    if (PACKS.every(function(pk){ return scores[pk.id] >= 2; })){
       return "都答得出來，那就直接 N1 吧。";
     }
     if (idx === 0) return "先從 N5 開始吧。";
@@ -4489,7 +4493,7 @@
   function finishPlacement(){
     var scores = placement.scores;
     var level = recommendedLevel(scores);
-    studyData.placement = {date:todayStr(), scores:scores, level:level};
+    studyData.placement = {date:todayStr(), scores:scores, level:level, per:2};
     saveStudy();
     renderPlacementEntry();
     /* the entry button was just rebuilt; point focus restore at it */
@@ -4509,8 +4513,8 @@
           return '<div class="placement-row' + (rec ? " is-rec" : "") + '">' +
             '<span class="pr-name">' + pk.label + "</span>" +
             '<span class="pr-bar"><i style="width:' +
-              (scores[pk.id] / 4 * 100) + '%"></i></span>' +
-            '<span class="pr-score">' + scores[pk.id] + " / 4</span>" +
+              (scores[pk.id] / 2 * 100) + '%"></i></span>' +
+            '<span class="pr-score">' + scores[pk.id] + " / 2</span>" +
             (rec ? '<span class="pr-badge">就從這級開始吧</span>' : "") +
           "</div>";
         }).join("") +
