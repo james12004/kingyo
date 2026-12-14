@@ -907,6 +907,58 @@
   .study-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
   .study-head h2{font-size:28px}
   .study-head p{margin:0;color:var(--muted);font-weight:700;font-size:14.5px}
+  /* 程度測驗 : entry strip above the level tags, test in a paper modal */
+  .placement-entry{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;
+    background:#fdf3cf;border-radius:14px;padding:16px 20px;margin-bottom:18px;
+    box-shadow:inset 0 0 0 2px var(--gold)}
+  .placement-entry.is-done{background:#fffdf6;box-shadow:inset 0 0 0 2px var(--line)}
+  .placement-entry .pe-text{flex:1 1 260px;min-width:0}
+  .pe-title{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:20px;line-height:1.4;color:var(--night2);letter-spacing:.03em}
+  .pe-sub{margin-top:3px;color:#7a6428;font-weight:700;font-size:14px;line-height:1.65}
+  .placement-entry.is-done .pe-sub{color:var(--muted)}
+  .placement-entry .btn{flex:none}
+  .placement-top{display:flex;align-items:center;gap:14px;padding-right:54px}
+  .placement-count{font-weight:900;color:#46586a;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .placement-title{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:24px;letter-spacing:.05em;color:var(--night2);margin:14px 0 0}
+  .placement-word{font-family:"Shippori Mincho B1","Noto Serif TC",serif;font-weight:800;
+    font-size:clamp(48px,10vw,68px);line-height:1.3;text-align:center;color:var(--ink);
+    margin:16px 0 24px;word-break:break-all}
+  .placement-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .placement-opt{border:0;border-radius:14px;background:#fffdf6;color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a;min-height:58px;
+    padding:10px 16px;font-size:17.5px;font-weight:800;line-height:1.45}
+  .placement-opt:hover{background:#fdf3cf}
+  .placement-opt:active{transform:translateY(2px);
+    box-shadow:inset 0 0 0 2px var(--line),0 1px 0 #c4b28a}
+  .placement-opt.is-unknown{grid-column:1/-1;min-height:52px;background:transparent;
+    color:var(--muted);border:2px dashed var(--line);box-shadow:none}
+  .placement-opt.is-unknown:hover{background:#fdf3cf;color:#46586a}
+  .placement-opt:focus-visible,.placement-entry .btn:focus-visible,
+  .placement-actions .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .placement-conclusion{font-size:18px;font-weight:800;color:var(--night2);
+    line-height:1.7;margin:12px 0 16px}
+  .placement-rows{border-top:2px dotted var(--line)}
+  .placement-row{display:grid;grid-template-columns:46px minmax(0,1fr) 54px;
+    gap:3px 12px;align-items:center;padding:10px 2px;border-bottom:2px dotted var(--line)}
+  .pr-name{font-weight:900;color:var(--night2);font-size:16px}
+  .placement-row.is-rec .pr-name{color:var(--shu-dark)}
+  .pr-bar{height:12px;border-radius:999px;background:var(--paper2);
+    box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .pr-bar i{display:block;height:100%;background:var(--gold)}
+  .placement-row.is-rec .pr-bar i{background:var(--shu)}
+  .pr-score{font-weight:900;color:#46586a;text-align:right;font-variant-numeric:tabular-nums}
+  .pr-badge{grid-column:2;color:#8e2f26;font-weight:900;font-size:13px}
+  .placement-actions{margin-top:22px}
+  @media (max-width:640px){
+    .placement-entry{padding:14px 16px}
+    .placement-entry .btn{flex:1 1 100%}
+    .placement-opts{grid-template-columns:1fr}
+    .placement-opt{min-height:56px}
+    .placement-word{margin:12px 0 20px}
+  }
   /* level tags */
   .study-levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
   .study-level{position:relative;border:0;border-radius:12px;background:#fffdf6;color:var(--ink);
@@ -1193,8 +1245,9 @@
   <section class="study" id="studyView" hidden aria-label="學習區">
     <div class="study-head">
       <h2>學習紙卡</h2>
-      <p>先選等級。已學會的往後排，需複習的明天再出現。</p>
+      <p>已學會的往後排，需複習的明天再出現。</p>
     </div>
+    <div class="placement-entry" id="placementEntry"></div>
     <div class="study-levels" id="studyLevels" role="group" aria-label="選 JLPT 等級"></div>
     <div class="study-subtabs" role="group" aria-label="學習區分頁">
       <button type="button" class="study-subtab" id="subTodayBtn" aria-pressed="true">今日份量</button>
@@ -1541,17 +1594,22 @@
     <div class="level-head">
       <div>
         <h2 id="studyHowTitle">日文札記怎麼用</h2>
-        <p>先選等級，再看今日份量。</p>
+        <p>不知道從哪級開始，先測程度。</p>
       </div>
       <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
     </div>
     <ul class="how-list">
+      <li><strong>程度測驗</strong>：20 個單字，測完會建議你從哪一級開始學。下面的等級標籤也可以自己切。</li>
       <li><strong>今日份量</strong>：到期的先複習，再看新字。記住標「已學會」，沒記住標「需複習」，下次出現的日子會自動排。</li>
       <li><strong>單字札</strong>：這個等級的單字都在這。可以搜尋、篩狀態，點開看例句和用法。</li>
       <li><strong>文法札</strong>：這個等級的文法。點開看接續和例句。</li>
       <li>需複習的字會進錯字本。測驗答錯的字，明天會排進複習。兩邊用同一份紀錄。</li>
     </ul>
   </div>
+</div>
+
+<div class="detail-modal" id="placementModal" hidden>
+  <div class="detail-card" id="placementCard" role="dialog" aria-modal="true" aria-labelledby="placementTitle"></div>
 </div>
 
 <script>
@@ -4202,6 +4260,250 @@
     });
   }
 
+  /* ---- 程度測驗 (placement test) ----
+     20 words, 4 from each JLPT level, shuffled together so the
+     difficulty isn't obvious. Pick the Chinese meaning, or say
+     不知道. No right/wrong feedback while answering, and answers
+     never touch proficiency / mistake book / review schedule --
+     this only decides where to start. The result (date, per-level
+     scores, recommended level) is kept in studyData.placement so
+     the entry strip can show the last result. Leaving mid-test
+     saves nothing. */
+  var placementEntryEl = $("placementEntry"),
+      placementModal = $("placementModal"),
+      placementCard = $("placementCard");
+  var placement = null;        /* running test state */
+  var placementOpener = null;
+
+  (function sanitizePlacement(){
+    var p = studyData.placement;
+    if (!p || typeof p !== "object" || !p.scores ||
+        !PACKS.some(function(pk){ return pk.id === p.level; })){
+      studyData.placement = null;
+      return;
+    }
+    PACKS.forEach(function(pk){
+      var s = p.scores[pk.id];
+      p.scores[pk.id] = (typeof s === "number" && s >= 0 && s <= 4) ? s : 0;
+    });
+    if (typeof p.date !== "string") p.date = "";
+  })();
+
+  function renderPlacementEntry(){
+    var p = studyData.placement;
+    if (p){
+      placementEntryEl.className = "placement-entry is-done";
+      placementEntryEl.innerHTML =
+        '<div class="pe-text"><div class="pe-title">上次測：建議從 ' +
+          escapeHtml(sourceLabel(p.level)) + " 開始</div>" +
+          '<div class="pe-sub">' +
+            (p.date ? fmtDateStr(p.date) + " 測的・" : "") +
+            PACKS.map(function(pk){
+              return pk.label + " " + p.scores[pk.id] + "/4";
+            }).join("・") +
+          "</div></div>" +
+        '<button type="button" class="btn" id="placementBtn">重測</button>';
+    } else {
+      placementEntryEl.className = "placement-entry";
+      placementEntryEl.innerHTML =
+        '<div class="pe-text"><div class="pe-title">不知道從哪級開始？</div>' +
+          '<div class="pe-sub">測 20 個單字，看你適合從哪一級學。' +
+          "不會的就按「不知道」，不用猜。</div></div>" +
+        '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（20 題）</button>';
+    }
+    var btn = $("placementBtn");
+    btn.addEventListener("click", function(){ openPlacement(btn); });
+  }
+
+  /* meanings like 「問題／提問」 count as both parts, so a distractor
+     sharing either part would be a second correct answer */
+  function meaningParts(m){
+    return String(m || "").split(/[／/]/).map(function(s){ return s.trim(); })
+      .filter(function(s){ return s; });
+  }
+  function meaningsClash(a, b){
+    var pb = meaningParts(b);
+    return meaningParts(a).some(function(x){ return pb.indexOf(x) >= 0; });
+  }
+  function buildPlacementQuestions(){
+    var questions = [];
+    PACKS.forEach(function(pack, pi){
+      shuffle(pack.words.slice()).slice(0, 4).forEach(function(w){
+        var pool = [];
+        [pi - 1, pi, pi + 1].forEach(function(i){
+          if (PACKS[i]) pool = pool.concat(PACKS[i].words);
+        });
+        pool = shuffle(pool.filter(function(x){
+          return x.word !== w.word && !meaningsClash(x.meaning, w.meaning);
+        }));
+        var options = [w.meaning];
+        for (var i = 0; i < pool.length && options.length < 4; i++){
+          var m = pool[i].meaning;
+          if (!options.some(function(o){ return meaningsClash(o, m); })){
+            options.push(m);
+          }
+        }
+        questions.push({level:pack.id, word:w.word, meaning:w.meaning,
+          options:shuffle(options)});
+      });
+    });
+    return shuffle(questions);
+  }
+
+  function openPlacement(opener){
+    placementOpener = opener || null;
+    placement = {questions:buildPlacementQuestions(), idx:0,
+      locked:true, scores:{}};
+    unlockPlacementSoon(placement);
+    PACKS.forEach(function(pk){ placement.scores[pk.id] = 0; });
+    placementModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderPlacementQuestion();
+  }
+  function closePlacement(skipFocus){
+    placementModal.hidden = true;
+    document.body.style.overflow = "";
+    placement = null;
+    if (!skipFocus && placementOpener) placementOpener.focus();
+    placementOpener = null;
+  }
+  function renderPlacementQuestion(){
+    var q = placement.questions[placement.idx];
+    var total = placement.questions.length;
+    placementCard.innerHTML =
+      '<button type="button" class="detail-close" id="placementCloseBtn" aria-label="離開測驗">✕</button>' +
+      '<div class="placement-top">' +
+        '<span class="placement-count" role="status">' +
+          (placement.idx + 1) + " / " + total + "</span>" +
+        '<div class="queue-progress"><i style="width:' +
+          Math.round(placement.idx / total * 100) + '%"></i></div>' +
+      "</div>" +
+      '<h2 class="placement-title" id="placementTitle">這個字是什麼意思？</h2>' +
+      '<div class="placement-word">' + escapeHtml(q.word) + "</div>" +
+      '<div class="placement-opts">' +
+        q.options.map(function(m){
+          return '<button type="button" class="placement-opt" data-meaning="' +
+            escapeHtml(m) + '">' + escapeHtml(m) + "</button>";
+        }).join("") +
+        '<button type="button" class="placement-opt is-unknown" data-unknown="1">不知道</button>' +
+      "</div>";
+    $("placementCloseBtn").addEventListener("click", function(){
+      closePlacement();
+    });
+    placementCard.querySelectorAll(".placement-opt").forEach(function(btn){
+      btn.addEventListener("click", function(){ answerPlacement(btn); });
+    });
+    var first = placementCard.querySelector(".placement-opt");
+    if (first) first.focus({preventScroll:true});
+  }
+  /* brief lock after each answer so a double-click can't skip a
+     question; timer-based, not clock-based */
+  function unlockPlacementSoon(p){
+    setTimeout(function(){ p.locked = false; }, 400);
+  }
+  function answerPlacement(btn){
+    if (!placement || placement.locked) return;
+    placement.locked = true;
+    unlockPlacementSoon(placement);
+    var q = placement.questions[placement.idx];
+    if (!btn.hasAttribute("data-unknown") &&
+        btn.getAttribute("data-meaning") === q.meaning){
+      placement.scores[q.level]++;
+    }
+    placement.idx++;
+    if (placement.idx >= placement.questions.length) finishPlacement();
+    else renderPlacementQuestion();
+  }
+
+  /* first level under 3/4 is where to start; all 3+ means N1 */
+  function recommendedLevel(scores){
+    for (var i = 0; i < PACKS.length; i++){
+      if (scores[PACKS[i].id] < 3) return PACKS[i].id;
+    }
+    return PACKS[PACKS.length - 1].id;
+  }
+  function placementConclusion(scores, level){
+    var idx = 0;
+    PACKS.forEach(function(pk, i){ if (pk.id === level) idx = i; });
+    if (PACKS.every(function(pk){ return scores[pk.id] >= 3; })){
+      return "五級都答得不錯，建議從 N1 開始。";
+    }
+    if (idx === 0) return "建議從 N5 開始，把基礎打好再往上。";
+    var passed = PACKS.slice(0, idx).map(function(pk){ return pk.label; });
+    var passedText = passed.length >= 4
+      ? passed[0] + " 到 " + passed[passed.length - 1]
+      : passed.join("、");
+    return passedText + " 大致沒問題，建議從 " + PACKS[idx].label + " 開始。";
+  }
+  function finishPlacement(){
+    var scores = placement.scores;
+    var level = recommendedLevel(scores);
+    studyData.placement = {date:todayStr(), scores:scores, level:level};
+    saveStudy();
+    renderPlacementEntry();
+    /* the entry button was just rebuilt; point focus restore at it */
+    placementOpener = $("placementBtn");
+    renderPlacementResult(scores, level);
+  }
+  function renderPlacementResult(scores, level){
+    var label = sourceLabel(level);
+    placementCard.innerHTML =
+      '<button type="button" class="detail-close" id="placementCloseBtn" aria-label="關閉">✕</button>' +
+      '<h2 class="placement-title" id="placementTitle">測完了</h2>' +
+      '<p class="placement-conclusion">' +
+        escapeHtml(placementConclusion(scores, level)) + "</p>" +
+      '<div class="placement-rows">' +
+        PACKS.map(function(pk){
+          var rec = pk.id === level;
+          return '<div class="placement-row' + (rec ? " is-rec" : "") + '">' +
+            '<span class="pr-name">' + pk.label + "</span>" +
+            '<span class="pr-bar"><i style="width:' +
+              (scores[pk.id] / 4 * 100) + '%"></i></span>' +
+            '<span class="pr-score">' + scores[pk.id] + " / 4</span>" +
+            (rec ? '<span class="pr-badge">建議從這級開始</span>' : "") +
+          "</div>";
+        }).join("") +
+      "</div>" +
+      '<div class="btn-row placement-actions">' +
+        '<button type="button" class="btn btn-red" id="placementStartBtn">從 ' +
+          escapeHtml(label) + " 開始學</button>" +
+        '<button type="button" class="btn" id="placementRetryBtn">再測一次</button>' +
+        '<button type="button" class="btn" id="placementPickBtn">自己選等級</button>' +
+      "</div>";
+    $("placementCloseBtn").addEventListener("click", function(){
+      closePlacement();
+    });
+    $("placementStartBtn").addEventListener("click", function(){
+      studyLevel = level;
+      settings.studyLevel = level;
+      saveJSON(LS_SETTINGS, settings);
+      studyQueue = null;
+      closePlacement(true);
+      showStudyTab("today");
+      refreshStudy();
+      studyTodayEl.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+    $("placementRetryBtn").addEventListener("click", function(){
+      openPlacement(placementOpener);
+    });
+    $("placementPickBtn").addEventListener("click", function(){
+      closePlacement(true);
+      studyLevelsEl.scrollIntoView({behavior:"smooth", block:"center"});
+      var pressed = studyLevelsEl.querySelector('[aria-pressed="true"]');
+      if (pressed) pressed.focus({preventScroll:true});
+    });
+    $("placementStartBtn").focus({preventScroll:true});
+  }
+  placementModal.addEventListener("click", function(ev){
+    if (ev.target === placementModal) closePlacement();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (!placementModal.hidden && ev.key === "Escape"){
+      ev.preventDefault();
+      closePlacement();
+    }
+  });
+
   function renderStudyHome(){
     var today = todayStr();
     var all = allStudyWords();
@@ -4386,6 +4688,7 @@
     if (studyRefreshing) return;
     studyRefreshing = true;
     try {
+      renderPlacementEntry();
       renderStudyLevels();
       if (studyTab === "today" && !studyQueue) renderStudyHome();
       if (studyTab === "library" && libShellBuilt) renderLibraryResults();
@@ -4820,6 +5123,7 @@
   viewQuizBtn.addEventListener("click", function(){ setView("quiz"); });
 
   studyReady = true;
+  renderPlacementEntry();
   renderStudyLevels();
   showStudyTab("today");
   setView(settings.view === "study" ? "study" : "quiz");
