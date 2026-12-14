@@ -34,8 +34,8 @@
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
   .logo{display:flex;align-items:center;gap:11px;min-width:0}
-  .logo-fish,.logo-card{width:62px;height:44px;flex:none}
-  .logo-fish svg,.logo-card svg{width:100%;height:100%;display:block;overflow:visible}
+  .logo-fish{width:62px;height:44px;flex:none}
+  .logo-fish svg{width:100%;height:100%;display:block;overflow:visible}
   .topbar h1{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
     font-size:clamp(28px,4.5vw,38px);font-weight:800;letter-spacing:.14em;line-height:1.1}
   .topbar h1 .cut{color:#f0917f}
@@ -81,7 +81,16 @@
     box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #c4b28a}
   .panel .level-btn:hover{background:#fdf3cf}
   .panel .level-btn:active{box-shadow:inset 0 0 0 2px var(--line),0 1px 0 #c4b28a}
-  .settings .spacer{flex:1}
+  /* kana toggle + speed + level, pinned to the right edge with the
+     level button last, so hiding kana/speed in cards mode never
+     moves the level button */
+  .settings-controls{display:flex;align-items:center;gap:12px;margin-left:auto;min-width:0}
+  .settings .kana-toggle{min-height:40px;padding:0 16px;background:#163453;color:#a9c2da;flex:none;white-space:nowrap}
+  .settings .kana-toggle:hover{background:#1d4066}
+  .settings .kana-toggle[aria-pressed="true"]{background:#163453;color:#f2d492;border-color:var(--gold)}
+  .settings-controls .level-btn{flex:none}
+  .settings-controls .group{min-width:0;flex-wrap:nowrap}
+  .settings-controls select{min-width:0}
   /* mode switch tabs : always visible above the frame */
   .mode-tabs{display:flex;gap:6px;background:#0a1f36;
     border:1.5px solid rgba(217,164,65,.45);border-radius:14px;padding:5px}
@@ -453,6 +462,11 @@
   }
   .level-opt.is-selected .level-check{display:flex}
   .level-note{flex:none;margin:14px 0 0;font-size:14px;font-weight:800;line-height:1.65;color:#8e2f26}
+  .how-list{margin:16px 0 4px;padding:0;list-style:none;overflow-y:auto;min-height:0}
+  .how-list li{font-size:15.5px;line-height:1.75;color:#46586a;padding:9px 2px;
+    border-bottom:2px dotted var(--line)}
+  .how-list li:last-child{border-bottom:0}
+  .how-list strong{color:var(--ink)}
   .level-note:empty{display:none}
   @media (max-width:560px){
     .level-modal{align-items:flex-end;padding:0}
@@ -842,8 +856,10 @@
     .card.demo-card h1{font-size:24px;margin-bottom:8px}
     .mode-picker{margin-bottom:10px;gap:9px}
     .top-btn{padding:0 14px;font-size:13.5px;min-height:38px}
-    .settings{padding:8px 12px;gap:6px 14px}
-    .settings select{min-height:34px;font-size:13.5px}
+    .settings{padding:8px 12px;gap:8px 10px}
+    .settings select{min-height:34px;font-size:13.5px;padding:0 8px}
+    .settings-controls{flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-end;gap:8px}
+    .settings .kana-toggle{padding:0 11px;font-size:13px;min-height:38px}
     .btn-row{margin-top:12px;gap:9px}
     .btn{font-size:15px;padding:2px 18px}
     .final-score{font-size:46px}
@@ -1121,26 +1137,19 @@
 <body data-mode="kingyo">
 <div class="wrap">
 
+  <!-- fixed site header: same logo, title, tagline and buttons in
+       學習, 測驗撈字金魚 and 測驗字卡猜猜樂; never rewritten per mode -->
   <header class="topbar">
     <div class="logo">
       <span class="logo-fish" id="logoFish" aria-hidden="true"></span>
-      <span class="logo-card" id="logoCard" aria-hidden="true" hidden>
-        <svg viewBox="0 0 62 44">
-          <rect x="6" y="8" width="34" height="30" rx="5" fill="#efe3c8" transform="rotate(-8 23 23)"/>
-          <rect x="20" y="5" width="36" height="32" rx="5" fill="#fffdf4" stroke="#d9c9a3" stroke-width="2"/>
-          <rect x="20" y="5" width="36" height="7" rx="3" fill="#c93a2e"/>
-          <text x="38" y="33" text-anchor="middle" font-size="19" font-weight="800" fill="#1d2b3a" font-family="'M PLUS Rounded 1c',sans-serif">あ</text>
-        </svg>
-      </span>
       <div>
-        <h1 id="gameTitle">撈字<span class="cut">金魚</span></h1>
-        <p class="tagline" id="gameTagline">打出讀音，把金魚撈起來</p>
+        <h1>撈字<span class="cut">金魚</span></h1>
+        <p class="tagline">慢慢學，把單字記起來</p>
       </div>
     </div>
     <div class="spacer"></div>
     <button class="top-btn" id="howBtn">怎麼玩</button>
     <button class="top-btn" id="mistakeTopBtn">錯字本 · 0</button>
-    <button class="top-btn" id="kanaToggle" aria-pressed="true" title="顯示或隱藏假名讀音">假名讀音：開</button>
     <button class="top-btn" id="pauseBtn" hidden>暫停</button>
   </header>
 
@@ -1187,18 +1196,20 @@
         <span class="mode-desc">看中文點假名</span>
       </button>
     </div>
-    <div class="spacer"></div>
-    <button type="button" class="level-btn" id="levelBtn" aria-haspopup="dialog" aria-expanded="false">
-      <span>單字等級：<span class="level-btn-value" id="levelBtnValue">N5</span></span>
-      <span class="level-btn-chev" aria-hidden="true">▾</span>
-    </button>
-    <label class="group" id="speedGroup"><span class="lbl">速度</span>
-      <select id="speedSelect" aria-label="遊戲速度">
-        <option value="slow">慢一點</option>
-        <option value="standard">標準</option>
-        <option value="fast">快一點</option>
-      </select>
-    </label>
+    <div class="settings-controls">
+      <button type="button" class="top-btn kana-toggle" id="kanaToggle" aria-pressed="true" title="顯示或隱藏假名讀音">假名讀音：開</button>
+      <label class="group" id="speedGroup"><span class="lbl">速度</span>
+        <select id="speedSelect" aria-label="遊戲速度">
+          <option value="slow">慢一點</option>
+          <option value="standard">標準</option>
+          <option value="fast">快一點</option>
+        </select>
+      </label>
+      <button type="button" class="level-btn" id="levelBtn" aria-haspopup="dialog" aria-expanded="false">
+        <span>單字等級：<span class="level-btn-value" id="levelBtnValue">N5</span></span>
+        <span class="level-btn-chev" aria-hidden="true">▾</span>
+      </button>
+    </div>
   </div>
 
   <div class="play-layout">
@@ -1500,6 +1511,24 @@
   </div>
 </div>
 
+<div class="level-modal" id="studyHowModal" hidden>
+  <div class="level-card" role="dialog" aria-modal="true" aria-labelledby="studyHowTitle">
+    <div class="level-head">
+      <div>
+        <h2 id="studyHowTitle">學習怎麼用</h2>
+        <p>先選等級，再照今天的份量一張一張看。</p>
+      </div>
+      <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
+    </div>
+    <ul class="how-list">
+      <li><strong>今日份量</strong>：到期複習先來，再加今天的新字。一張一張翻，記住的標「已學會」，沒記住的標「需複習」，系統會排下次出現的日子。</li>
+      <li><strong>單字札</strong>：這個等級的全部單字，可以搜尋、篩狀態，點開看例句跟用法。</li>
+      <li><strong>文法札</strong>：這個等級的文法，點開看接續怎麼變、例句怎麼用。</li>
+      <li>標「需複習」的字會進錯字本；測驗答錯的字也會排進明天的複習，兩邊共用同一份紀錄。</li>
+    </ul>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -1797,9 +1826,7 @@
       levelNote=$("levelNote"), levelCloseBtn=$("levelCloseBtn");
   var mistakeTopBtn=$("mistakeTopBtn"), startMistakeBtn=$("startMistakeBtn"),
       reviewMistakeBtn=$("reviewMistakeBtn");
-  var logoFishEl=$("logoFish"), logoCardEl=$("logoCard"),
-      gameTitle=$("gameTitle"), gameTagline=$("gameTagline"),
-      speedGroup=$("speedGroup"),
+  var speedGroup=$("speedGroup"),
       cardsBoard=$("cardsBoard"), cardsMat=$("cardsMat"),
       promptMeaning=$("promptMeaning"), promptPack=$("promptPack"),
       wordCardsEl=$("wordCards"),
@@ -2381,19 +2408,10 @@
     });
   }
 
+  /* Stage only: the site header (logo, title, tagline, document.title)
+     is fixed and never follows the game mode. */
   function applyVisualMode(mode){
     document.body.setAttribute("data-mode", mode);
-    logoFishEl.hidden = mode === "cards";
-    logoCardEl.hidden = mode !== "cards";
-    if (mode === "cards"){
-      gameTitle.innerHTML = '字卡<span class="cut">猜猜樂</span>';
-      gameTagline.textContent = "看中文，點對的假名";
-      document.title = "字卡猜猜樂";
-    } else {
-      gameTitle.innerHTML = '撈字<span class="cut">金魚</span>';
-      gameTagline.textContent = "打出讀音，把金魚撈起來";
-      document.title = "撈字金魚";
-    }
     speedGroup.hidden = mode === "cards";
     typeForm.hidden = mode === "cards";
     kanaToggle.hidden = mode === "cards";
@@ -3199,6 +3217,8 @@
   });
   mistakeTopBtn.addEventListener("click", function(){
     if (game && game.playing && !game.paused) setPaused(true);
+    /* the mistake book lives in the quiz view; from 學習, go there first */
+    if (document.body.getAttribute("data-view") === "study") setView("quiz");
     $("profPanel").scrollIntoView({behavior:"smooth"});
   });
   $("againBtn").addEventListener("click", function(){
@@ -3214,7 +3234,22 @@
     setFeedback('<span class="placeholder">還沒開始。按上面的按鈕就能玩。</span>');
     selectMode(selectedMode);
   });
+  var studyHowModal = $("studyHowModal");
+  function closeStudyHow(){ studyHowModal.hidden = true; }
+  $("studyHowCloseBtn").addEventListener("click", closeStudyHow);
+  studyHowModal.addEventListener("click", function(ev){
+    if (ev.target === studyHowModal) closeStudyHow();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !studyHowModal.hidden) closeStudyHow();
+  });
   $("howBtn").addEventListener("click", function(){
+    /* 學習 gets its own explanation; 測驗 opens the current mode's
+       how-to start card */
+    if (document.body.getAttribute("data-view") === "study"){
+      studyHowModal.hidden = false;
+      return;
+    }
     if (game && game.playing && !game.paused) setPaused(true);
     pauseOverlay.hidden = true;
     overOverlay.hidden = true;
@@ -4648,19 +4683,12 @@
     viewQuizBtn.setAttribute("aria-pressed", view === "quiz" ? "true" : "false");
     studyViewEl.hidden = view !== "study";
     quizViewEl.hidden = view !== "quiz";
-    var howBtn = $("howBtn");
-    howBtn.hidden = view === "study";
-    mistakeTopBtn.hidden = view === "study";
+    /* header stays identical in both views: 怎麼玩 / 錯字本 always
+       visible, title/logo/tagline untouched */
     if (view === "study"){
-      kanaToggle.hidden = true;
       pauseBtn.hidden = true;
       if (game && game.playing && !game.paused) setPaused(true);
       stopDemo(); stopCardsDemo();
-      logoFishEl.hidden = false;
-      logoCardEl.hidden = true;
-      gameTitle.innerHTML = '撈字<span class="cut">金魚</span>';
-      document.title = "撈字金魚";
-      gameTagline.textContent = "慢慢看，把單字記起來";
       refreshStudy();
       if (studyTab === "today" && !studyQueue) renderStudyHome();
     } else {
