@@ -952,6 +952,8 @@
   .pr-score{font-weight:900;color:#46586a;text-align:right;font-variant-numeric:tabular-nums}
   .pr-badge{grid-column:2;color:#8e2f26;font-weight:900;font-size:13px}
   .placement-actions{margin-top:22px}
+  .placement-prompt-text{font-size:16.5px;font-weight:700;color:#46586a;
+    line-height:1.8;margin:12px 0 4px}
   @media (max-width:640px){
     .placement-entry{padding:14px 16px}
     .placement-entry .btn{flex:1 1 100%}
@@ -1245,7 +1247,7 @@
   <section class="study" id="studyView" hidden aria-label="學習區">
     <div class="study-head">
       <h2>學習紙卡</h2>
-      <p>已學會的往後排，需複習的明天再出現。</p>
+      <p>標已學會的，隔幾天才會再出現；標需複習的，明天就來。</p>
     </div>
     <div class="placement-entry" id="placementEntry"></div>
     <div class="study-levels" id="studyLevels" role="group" aria-label="選 JLPT 等級"></div>
@@ -1393,10 +1395,10 @@
             <div class="demo-type" aria-hidden="true"><span id="demoTypeText"></span><span class="demo-caret"></span><span class="demo-enter" id="demoEnter" hidden>Enter ↵</span></div>
           </div>
           <div class="demo-side">
-            <p>金魚帶著單字游過去。</p>
-            <p>把讀音打完，按 Enter，就撈起來了。</p>
-            <p>游出畫面記一個 ✕。三個 ✕，結束。</p>
-            <p class="note">單字照 JLPT 分級，點上面「單字等級」可以換。答錯或游走的字進錯字本，連對兩次畢業。</p>
+            <p>金魚身上掛著單字，會一直往前游。</p>
+            <p>讀音打完按 Enter，就撈到了。</p>
+            <p>讓它游出去就記一個 ✕，三個就結束。</p>
+            <p class="note">等級在上面可以換。沒撈到的字會進錯字本，之後連對兩次就移出來。</p>
           </div>
         </div>
         </div>
@@ -1432,10 +1434,10 @@
               <div class="preview-score" id="previewScore">+100</div>
             </div>
             <div class="demo-side">
-              <p>左邊是中文，點右邊對的假名。</p>
-              <p>答對會翻出漢字寫法。</p>
-              <p>答錯記一個 ✕。三個 ✕，結束。</p>
-              <p class="note">單字照 JLPT 分級，點上面「單字等級」可以換。答錯的字進錯字本，連對兩次畢業。</p>
+              <p>左邊是中文意思，右邊點對的假名那張。</p>
+              <p>答對了，卡片會翻過來給你看漢字。</p>
+              <p>點錯記一個 ✕，三個就結束。</p>
+              <p class="note">等級在上面可以換。答錯的字會進錯字本，之後連對兩次就移出來。</p>
             </div>
           </div>
         </div>
@@ -1499,7 +1501,7 @@
   </div>
 
   <div class="control-bar">
-    <div class="feedback" id="feedbackBox"><span class="placeholder">還沒開始。按上面的按鈕就能玩。</span></div>
+    <div class="feedback" id="feedbackBox"><span class="placeholder">還沒開始，按上面開始玩吧。</span></div>
     <form class="type-form" id="typeForm">
       <input id="typeInput" type="text" placeholder="打讀音，打完按 Enter 撈" autocomplete="off" enterkeyhint="send" aria-label="打字輸入讀音">
       <button type="submit">撈！</button>
@@ -1510,7 +1512,7 @@
   <div class="manager">
     <section class="panel" aria-labelledby="addTitle">
       <h2 id="addTitle">加單字</h2>
-      <p class="sub">最近學到什麼就加什麼，兩種玩法都會出到它。存在這台裝置，下次打開還在。</p>
+      <p class="sub">自己加的字，兩種玩法都會出。存在這台裝置裡，下次打開還在。</p>
       <form id="addForm">
         <div class="field">
           <label for="fWord">日文</label>
@@ -1531,7 +1533,7 @@
         <button type="button" id="importBtn">匯入單字包</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
-      <p class="sub" style="margin:12px 0 0">匯出的檔案傳給朋友，他匯入就能用你的單字玩。</p>
+      <p class="sub" style="margin:12px 0 0">匯出來傳給朋友，他匯入就能用同一批字玩。</p>
     </section>
 
     <section class="panel" aria-labelledby="listTitle">
@@ -1542,7 +1544,7 @@
           <span class="level-btn-chev" aria-hidden="true">▾</span>
         </button>
       </div>
-      <p class="sub">照 JLPT 等級分：N5、N4、N3、N2、N1。學到哪就練哪一級。</p>
+      <p class="sub">照 JLPT 分的，N5 到 N1。你學到哪就選哪一級。</p>
       <p class="sub" id="wordCount"></p>
       <ul class="word-list" id="myWordList"></ul>
       <div id="builtinList"></div>
@@ -1550,13 +1552,13 @@
 
     <section class="panel panel-wide" id="profPanel" aria-labelledby="profTitle">
       <h2 id="profTitle">熟練度與錯字本</h2>
-      <p class="sub">答對和答錯都會記下來。答錯的字進錯字本，之後會多出現；連續答對兩次，就從錯字本畢業。快游出去才撈到的，也會多出現一點。</p>
+      <p class="sub">答對答錯都有記。答錯的進錯字本，之後會比較常出現，連對兩次就移出來。快游出去才撈到的，也會多出現幾次。</p>
       <div class="prof-summary" id="profSummary"></div>
       <div class="level-bars" id="levelBars"></div>
       <p class="prof-legend">
         <span class="swatch mastered"></span>熟了
         <span class="swatch practiced"></span>練過
-        <span>熟練度照連續答對算，答錯會掉下來。</span>
+        <span>連對越多越熟，答錯就掉回去。</span>
       </p>
       <h3 class="prof-subhead">錯字本</h3>
       <ul class="mistake-list" id="mistakeList"></ul>
@@ -1580,7 +1582,7 @@
     <div class="level-head">
       <div>
         <h2 id="levelModalTitle">選單字等級</h2>
-        <p>點一個就換好。遊戲中換的話，下一題／下一條魚開始用新等級。</p>
+        <p>點了就換。玩到一半換也行，下一題開始用新的。</p>
       </div>
       <button type="button" class="level-close" id="levelCloseBtn" aria-label="關閉">✕</button>
     </div>
@@ -1594,16 +1596,16 @@
     <div class="level-head">
       <div>
         <h2 id="studyHowTitle">日文札記怎麼用</h2>
-        <p>不知道從哪級開始，先測程度。</p>
+        <p>第一次來先測一下，比較知道從哪開始。</p>
       </div>
       <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
     </div>
     <ul class="how-list">
-      <li><strong>程度測驗</strong>：20 個單字，測完會建議你從哪一級開始學。下面的等級標籤也可以自己切。</li>
-      <li><strong>今日份量</strong>：到期的先複習，再看新字。記住標「已學會」，沒記住標「需複習」，下次出現的日子會自動排。</li>
-      <li><strong>單字札</strong>：這個等級的單字都在這。可以搜尋、篩狀態，點開看例句和用法。</li>
-      <li><strong>文法札</strong>：這個等級的文法。點開看接續和例句。</li>
-      <li>需複習的字會進錯字本。測驗答錯的字，明天會排進複習。兩邊用同一份紀錄。</li>
+      <li><strong>程度測驗</strong>：20 題，測完跟你說從哪一級開始。想自己選也可以，點下面的等級就好。</li>
+      <li><strong>今日份量</strong>：先把到期的複習掉，再看新字。會了標已學會，不會標需複習，之後哪天再出現它會自己排。</li>
+      <li><strong>單字札</strong>：這級的單字都在這裡，可以搜尋，點開有例句跟用法。</li>
+      <li><strong>文法札</strong>：這級的文法，點開看怎麼接、例句長怎樣。</li>
+      <li>標需複習的字會進錯字本；測驗答錯的，明天會排進來複習。兩邊是同一份紀錄。</li>
     </ul>
   </div>
 </div>
@@ -2626,7 +2628,7 @@
       el.classList.remove("lost");
     });
     setMsg("");
-    setFeedback('<span class="placeholder">還沒開始。按上面的按鈕就能玩。</span>');
+    setFeedback('<span class="placeholder">還沒開始，按上面開始玩吧。</span>');
     selectMode(mode);
   }
   tabKingyoBtn.addEventListener("click", function(){ switchMode("kingyo"); });
@@ -2773,7 +2775,7 @@
   function nextCardQuestion(){
     if (!game || !game.playing || game.mode !== "cards") return;
     if (!game.pool.length){
-      setMsg("這個單字池沒有能出題的單字，先換一個等級。");
+      setMsg("這批字沒辦法出題，換個等級吧。");
       endGame();
       return;
     }
@@ -2833,7 +2835,7 @@
     updateHUD();
     setFeedback("第 " + game.questionNo + " 題：看中文，點對的假名。" +
       (game.cardSupplement && game.questionNo === 1
-        ? "單字不多，其他字卡先從內建單字補。" : ""));
+        ? "字不夠，其他張先拿內建的來湊。" : ""));
   }
   function answerCard(btn, opt){
     if (!game || !game.playing || game.mode !== "cards" ||
@@ -2938,11 +2940,11 @@
     if (!questionPool.length){
       applyVisualMode(mode);
       if (settings.source === "mistakes"){
-        setMsg("錯字本是空的，答錯的字才會進來。先選一個等級玩一局。");
+        setMsg("錯字本現在是空的，答錯的字才會進來。先選個等級玩一局吧。");
       } else if (poolWords.length){
-        setMsg("這些單字還沒寫中文意思。先補上意思，或上面換一個等級。");
+        setMsg("這些字還沒寫中文意思，補一下，或是換個等級。");
       } else {
-        setMsg("你還沒加自己的單字。先在下面加一個，或上面換一個等級。");
+        setMsg("你還沒加自己的字，下面先加一個，或是換個等級。");
       }
       overOverlay.hidden = true;
       pauseOverlay.hidden = true;
@@ -3375,7 +3377,7 @@
     overOverlay.hidden = true;
     startOverlay.hidden = false;
     demoResumeBtn.hidden = true;
-    setFeedback('<span class="placeholder">還沒開始。按上面的按鈕就能玩。</span>');
+    setFeedback('<span class="placeholder">還沒開始，按上面開始玩吧。</span>');
     selectMode(selectedMode);
   });
   var studyHowModal = $("studyHowModal");
@@ -3531,10 +3533,10 @@
       settings.source = prev;
       renderLevelButton();
       setMsg(value === "mistakes"
-        ? "錯字本是空的，答錯的字才會進來。這局先照舊玩。"
+        ? "錯字本是空的，答錯的字才會進來。這局先照原本的玩。"
         : poolWords.length
-          ? "這些單字還沒寫中文意思，沒辦法出題。這局先照舊玩。"
-          : "你還沒加自己的單字，先在左邊加幾個。這局先照舊玩。");
+          ? "這些字還沒寫中文意思，沒辦法出題。這局先照原本的玩。"
+          : "你還沒加自己的字，左邊先加幾個。這局先照原本的玩。");
       return false;
     }
     saveJSON(LS_SETTINGS, settings);
@@ -3559,11 +3561,11 @@
     if (!poolWords.length){
       setMsg(value === "mistakes"
         ? "錯字本是空的，答錯的字才會進來。"
-        : "你還沒加自己的單字，先在左邊加幾個。");
+        : "你還沒加自己的字，左邊先加幾個。");
     } else if (value === "mistakes"){
-      setMsg("換好了：錯字本，共 " + poolWords.length + " 個，連對兩次畢業。");
+      setMsg("好，換成錯字本了，共 " + poolWords.length + " 個，連對兩次就畢業。");
     } else {
-      setMsg("換好了：" + sourceLabel(value) + "，共 " + poolWords.length + " 個單字。");
+      setMsg("好，換成 " + sourceLabel(value) + " 了，共 " + poolWords.length + " 個字。");
     }
     return true;
   }
@@ -3770,7 +3772,7 @@
     if (!weak.length){
       var li = document.createElement("li");
       li.className = "empty-row";
-      li.innerHTML = '<span class="empty">錯字本是空的。答錯的字會進來。</span>';
+      li.innerHTML = '<span class="empty">錯字本現在空的，答錯的字會進來。</span>';
       mistakeList.appendChild(li);
     } else {
       weak.forEach(function(w){
@@ -3804,8 +3806,8 @@
 
   function renderWordLists(){
     $("wordCount").textContent =
-      "現在用的是「" + sourceLabel(settings.source) + "」。內建全部 " +
-      BUILTIN.length + " 個，我的 " + myWords.length + " 個。";
+      "現在選的是「" + sourceLabel(settings.source) + "」。內建 " +
+      BUILTIN.length + " 個，你加的 " + myWords.length + " 個。";
     myWordList.innerHTML = "";
     if (!myWords.length){
       var li=document.createElement("li");
@@ -3946,9 +3948,9 @@
           game.deck = [];
         }
         setMsg("匯入好了，加了 " + added + " 個" +
-          (skipped ? "，跳過 " + skipped + " 個（重複或不完整）" : "") + "。");
+          (skipped ? "，有 " + skipped + " 個沒加進去（重複或是資料不完整）" : "") + "。");
       } catch(e){
-        setMsg("這個檔案讀不起來。要用這個遊戲匯出的單字包才行。");
+        setMsg("這個檔案讀不起來，要用這裡匯出的單字包才行。");
       }
     };
     reader.readAsText(file);
@@ -4268,14 +4270,20 @@
      this only decides where to start. The result (date, per-level
      scores, recommended level) is kept in studyData.placement so
      the entry strip can show the last result. Leaving mid-test
-     saves nothing. */
+     saves nothing.
+     First time into 學習 (never tested, never said no) a prompt
+     asks whether to test now; either answer is remembered in
+     studyData.placementDismissed so it only ever asks once. The
+     entry strip stays for anyone who wants it later. */
   var placementEntryEl = $("placementEntry"),
       placementModal = $("placementModal"),
       placementCard = $("placementCard");
   var placement = null;        /* running test state */
   var placementOpener = null;
+  var placementPromptOpen = false;
 
   (function sanitizePlacement(){
+    studyData.placementDismissed = studyData.placementDismissed === true;
     var p = studyData.placement;
     if (!p || typeof p !== "object" || !p.scores ||
         !PACKS.some(function(pk){ return pk.id === p.level; })){
@@ -4294,7 +4302,7 @@
     if (p){
       placementEntryEl.className = "placement-entry is-done";
       placementEntryEl.innerHTML =
-        '<div class="pe-text"><div class="pe-title">上次測：建議從 ' +
+        '<div class="pe-text"><div class="pe-title">上次測完是叫你從 ' +
           escapeHtml(sourceLabel(p.level)) + " 開始</div>" +
           '<div class="pe-sub">' +
             (p.date ? fmtDateStr(p.date) + " 測的・" : "") +
@@ -4306,9 +4314,9 @@
     } else {
       placementEntryEl.className = "placement-entry";
       placementEntryEl.innerHTML =
-        '<div class="pe-text"><div class="pe-title">不知道從哪級開始？</div>' +
-          '<div class="pe-sub">測 20 個單字，看你適合從哪一級學。' +
-          "不會的就按「不知道」，不用猜。</div></div>" +
+        '<div class="pe-text"><div class="pe-title">第一次來？先測一下你在哪一級</div>' +
+          '<div class="pe-sub">20 題而已，測你大概在哪一級。' +
+          "不會就按不知道，不要用猜的，猜對了也不準。</div></div>" +
         '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（20 題）</button>';
     }
     var btn = $("placementBtn");
@@ -4361,11 +4369,54 @@
     renderPlacementQuestion();
   }
   function closePlacement(skipFocus){
+    /* closing the first-visit ask -- 不用, ✕, backdrop, or Esc --
+       counts as a no: remember it, never ask again */
+    if (placementPromptOpen){
+      placementPromptOpen = false;
+      studyData.placementDismissed = true;
+      saveStudy();
+    }
     placementModal.hidden = true;
     document.body.style.overflow = "";
     placement = null;
     if (!skipFocus && placementOpener) placementOpener.focus();
     placementOpener = null;
+  }
+
+  /* first visit to 學習: ask once, don't make them find the strip */
+  function maybeShowPlacementAsk(){
+    if (studyData.placement || studyData.placementDismissed) return;
+    if (!placementModal.hidden || !detailModal.hidden ||
+        !studyHowModal.hidden) return;
+    placementPromptOpen = true;
+    placementOpener = $("placementBtn");
+    placementCard.innerHTML =
+      '<button type="button" class="detail-close" id="placementCloseBtn" aria-label="關閉">✕</button>' +
+      '<h2 class="placement-title" id="placementTitle">第一次來？</h2>' +
+      '<p class="placement-prompt-text">' +
+        "要不要先測一下你大概在哪一級？20 題而已，" +
+        "測完會跟你說從哪一級開始學比較剛好。</p>" +
+      '<div class="btn-row placement-actions">' +
+        '<button type="button" class="btn btn-red" id="placementPromptYesBtn">好，測一下</button>' +
+        '<button type="button" class="btn" id="placementPromptNoBtn">不用，我自己選</button>' +
+      "</div>";
+    placementModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    $("placementCloseBtn").addEventListener("click", function(){
+      closePlacement();
+    });
+    $("placementPromptNoBtn").addEventListener("click", function(){
+      closePlacement();
+    });
+    $("placementPromptYesBtn").addEventListener("click", function(){
+      /* asked and answered: don't prompt again even if they bail
+         out mid-test; the entry strip is still there */
+      placementPromptOpen = false;
+      studyData.placementDismissed = true;
+      saveStudy();
+      openPlacement($("placementBtn"));
+    });
+    $("placementPromptYesBtn").focus({preventScroll:true});
   }
   function renderPlacementQuestion(){
     var q = placement.questions[placement.idx];
@@ -4426,14 +4477,14 @@
     var idx = 0;
     PACKS.forEach(function(pk, i){ if (pk.id === level) idx = i; });
     if (PACKS.every(function(pk){ return scores[pk.id] >= 3; })){
-      return "五級都答得不錯，建議從 N1 開始。";
+      return "都答得出來，那就直接 N1 吧。";
     }
-    if (idx === 0) return "建議從 N5 開始，把基礎打好再往上。";
+    if (idx === 0) return "先從 N5 開始吧。";
     var passed = PACKS.slice(0, idx).map(function(pk){ return pk.label; });
     var passedText = passed.length >= 4
       ? passed[0] + " 到 " + passed[passed.length - 1]
       : passed.join("、");
-    return passedText + " 大致沒問題，建議從 " + PACKS[idx].label + " 開始。";
+    return passedText + " 你應該都還行，從 " + PACKS[idx].label + " 開始剛好。";
   }
   function finishPlacement(){
     var scores = placement.scores;
@@ -4460,15 +4511,15 @@
             '<span class="pr-bar"><i style="width:' +
               (scores[pk.id] / 4 * 100) + '%"></i></span>' +
             '<span class="pr-score">' + scores[pk.id] + " / 4</span>" +
-            (rec ? '<span class="pr-badge">建議從這級開始</span>' : "") +
+            (rec ? '<span class="pr-badge">就從這級開始吧</span>' : "") +
           "</div>";
         }).join("") +
       "</div>" +
       '<div class="btn-row placement-actions">' +
-        '<button type="button" class="btn btn-red" id="placementStartBtn">從 ' +
-          escapeHtml(label) + " 開始學</button>" +
+        '<button type="button" class="btn btn-red" id="placementStartBtn">好，從 ' +
+          escapeHtml(label) + " 開始</button>" +
         '<button type="button" class="btn" id="placementRetryBtn">再測一次</button>' +
-        '<button type="button" class="btn" id="placementPickBtn">自己選等級</button>' +
+        '<button type="button" class="btn" id="placementPickBtn">我自己選</button>' +
       "</div>";
     $("placementCloseBtn").addEventListener("click", function(){
       closePlacement();
@@ -4521,10 +4572,10 @@
       var left = diffDaysStr(today, studyData.goalDate);
       var dayNo = studyData.planStart
         ? Math.max(1, diffDaysStr(studyData.planStart, today) + 1) : 1;
-      goalHtml = '<span class="plan-text">離目標日 ' +
+      goalHtml = '<span class="plan-text">目標日' +
         (left > 0 ? "還有 <b>" + left + "</b> 天" :
          left === 0 ? "就是<b>今天</b>" : "已經過了 <b>" + (-left) + "</b> 天") +
-        "・計畫第 <b>" + dayNo + "</b> 天</span>" +
+        "，第 <b>" + dayNo + "</b> 天了</span>" +
         '<button type="button" class="text-btn" id="goalClearBtn">清除</button>';
     } else {
       goalHtml = '<span class="plan-text">還沒選日期</span>';
@@ -4573,10 +4624,10 @@
           "</div>" +
           '<p class="today-note">' +
             (queueSize > 0
-              ? "到期的先複習，再看新字。標需複習的，明天再出現一次。"
+              ? "先複習到期的，再看新字。標需複習的，明天還會再來一次。"
               : unstarted.length > 0
-                ? "今天的新字看完了，已學 " + introduced + " 個。還想看就再多學一組。"
-                : "這個等級的單字都學過了。到期了會自動排進複習。") +
+                ? "今天的新字看完了，看了 " + introduced + " 個。還想看的話，下面再按一組。"
+                : "這級的字都看過了。之後到期會自己排進複習。") +
           "</p>" +
           '<div class="today-actions">' + startHtml + "</div>" +
         "</div>" +
@@ -4915,7 +4966,7 @@
         }).join("") + "</div></div>";
     });
     if (!shown){
-      html = '<p class="lib-empty">沒有符合的單字。換個關鍵字，或切回「全部」。</p>';
+      html = '<p class="lib-empty">找不到。換個關鍵字，或是切回全部看看。</p>';
     }
     box.innerHTML = html;
     var byKey = {};
@@ -5022,8 +5073,8 @@
     var known = scoped.filter(function(g){ return grammarStatus(g) === "known"; }).length;
     var review = scoped.filter(function(g){ return grammarStatus(g) === "review"; }).length;
     var html = '<div class="grammar-head"><p>' + escapeHtml(levelLabel(studyLevel)) +
-      "文法共 " + scoped.length + " 個・已學會 " + known + "・需複習 " + review +
-      "。點開看接續。</p></div>";
+      " 文法 " + scoped.length + " 個，已學會 " + known + " 個，需複習 " + review + " 個" +
+      "。點開看怎麼接。</p></div>";
     groups.forEach(function(g){
       if (!g.items.length) return;
       var gKnown = g.items.filter(function(x){ return grammarStatus(x) === "known"; }).length;
@@ -5111,6 +5162,7 @@
       stopDemo(); stopCardsDemo();
       refreshStudy();
       if (studyTab === "today" && !studyQueue) renderStudyHome();
+      maybeShowPlacementAsk();
     } else {
       applyVisualMode(selectedMode);
       pauseBtn.hidden = !(game && game.playing);
