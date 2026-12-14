@@ -31,15 +31,19 @@
   button{min-height:42px;cursor:pointer}
   .wrap{max-width:1256px;margin:0 auto;padding:18px 16px 44px}
 
-  /* ---------- top bar ---------- */
-  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:#f2ead6}
-  .logo{display:flex;align-items:center;gap:11px;min-width:0}
-  .logo-fish{width:62px;height:44px;flex:none}
-  .logo-fish svg{width:100%;height:100%;display:block;overflow:visible}
-  .topbar h1{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;
+  /* ---------- top bar : logo/title/tagline follow the current
+       section （日文札記 / 撈字金魚 / 字卡猜猜樂）; the buttons on the
+       right never move, so the bar keeps one height and no wrap ---------- */
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-height:66px;
+    margin-bottom:10px;color:#f2ead6}
+  .logo{display:flex;align-items:center;gap:11px;min-width:0;flex:none}
+  .logo-mark{width:62px;height:44px;flex:none}
+  .logo-mark svg{width:100%;height:100%;display:block;overflow:visible}
+  .topbar h1{margin:0;font-family:"Shippori Mincho B1","Noto Serif TC",serif;white-space:nowrap;
     font-size:clamp(28px,4.5vw,38px);font-weight:800;letter-spacing:.14em;line-height:1.1}
   .topbar h1 .cut{color:#f0917f}
-  .topbar .tagline{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9c2da;letter-spacing:.04em}
+  .topbar .tagline{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9c2da;
+    letter-spacing:.04em;white-space:nowrap}
   .topbar .spacer{flex:1}
   .top-btn{
     border:1.5px solid rgba(217,164,65,.5);border-radius:999px;padding:0 18px;font-weight:900;font-size:14.5px;
@@ -814,8 +818,11 @@
   }
   @media (max-width:560px){
     .wrap{padding:10px 8px 36px}
+    .topbar{gap:8px;min-height:44px}
     .topbar .tagline{display:none}
-    .logo-fish{width:50px;height:36px}
+    .logo{gap:8px}
+    .logo-mark{width:46px;height:33px}
+    .topbar h1{font-size:23px;letter-spacing:.06em}
     .stage{height:68vh;min-height:500px;border-radius:14px}
     .pool-frame{left:1.6%;right:1.6%;top:15.5%;bottom:2.6%;padding:10px;border-radius:13px}
     .stage-hud{gap:8px 18px;padding-top:12px;margin-top:12px}
@@ -855,7 +862,7 @@
     .demo-side p.note{font-size:11.5px;line-height:1.5}
     .card.demo-card h1{font-size:24px;margin-bottom:8px}
     .mode-picker{margin-bottom:10px;gap:9px}
-    .top-btn{padding:0 14px;font-size:13.5px;min-height:38px}
+    .top-btn{padding:0 11px;font-size:13px;min-height:38px;white-space:nowrap;flex:none}
     .settings{padding:8px 12px;gap:8px 10px}
     .settings select{min-height:34px;font-size:13.5px;padding:0 8px}
     .settings-controls{flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-end;gap:8px}
@@ -964,9 +971,19 @@
     display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
   .plan-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .plan-item .p-label{font-weight:900;color:#46586a;font-size:14.5px}
-  .plan-item input[type="date"]{min-height:42px;border-radius:12px;border:2px solid #c9d4e2;
-    background:#fffdf6;color:var(--ink);padding:0 12px;font-size:15px;font-weight:700}
-  .plan-item input[type="date"]:focus{outline:3px solid var(--gold);outline-offset:1px}
+  /* date field that looks like a button; the real date input sits
+     invisibly over it so a tap anywhere opens the native picker */
+  .date-field{position:relative;display:inline-flex}
+  .date-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    border-radius:12px;border:2px solid #c9d4e2;background:#fffdf6;color:var(--ink);
+    padding:0 14px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #c4b28a}
+  .date-btn svg{width:18px;height:18px;flex:none;color:#8e2f26}
+  .date-btn .date-placeholder{color:var(--muted)}
+  .date-field:hover .date-btn{border-color:var(--gold);background:#fdf3cf}
+  .date-field:active .date-btn{transform:translateY(2px);box-shadow:0 1px 0 #c4b28a}
+  .date-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .date-field input[type="date"]{position:absolute;inset:0;width:100%;height:100%;
+    margin:0;padding:0;border:0;opacity:0;cursor:pointer}
   .plan-text{font-weight:800;color:var(--night2);font-size:15px}
   .plan-text b{color:var(--shu);font-variant-numeric:tabular-nums}
   .seg{display:inline-flex;gap:4px;background:var(--paper2);border-radius:999px;padding:4px;
@@ -1128,6 +1145,13 @@
     .grammar-body{padding:14px 14px 18px}
     .today-sheet{padding:18px 16px}
   }
+  @media (max-width:380px){
+    .topbar{gap:6px}
+    .logo{gap:6px}
+    .logo-mark{width:38px;height:27px}
+    .topbar h1{font-size:19px;letter-spacing:.03em}
+    .top-btn{padding:0 8px;font-size:12px}
+  }
   @media (prefers-reduced-motion:reduce){
     .queue-progress i,.grammar-card summary .chev{transition:none}
   }
@@ -1137,14 +1161,15 @@
 <body data-mode="kingyo">
 <div class="wrap">
 
-  <!-- fixed site header: same logo, title, tagline and buttons in
-       學習, 測驗撈字金魚 and 測驗字卡猜猜樂; never rewritten per mode -->
+  <!-- header identity follows the current section: 學習 is 日文札記
+       with a notebook logo, each quiz mode has its own logo/title.
+       怎麼玩 / 錯字本 stay put on the right in all three states. -->
   <header class="topbar">
     <div class="logo">
-      <span class="logo-fish" id="logoFish" aria-hidden="true"></span>
+      <span class="logo-mark" id="logoMark" aria-hidden="true"></span>
       <div>
-        <h1>撈字<span class="cut">金魚</span></h1>
-        <p class="tagline">慢慢學，把單字記起來</p>
+        <h1 id="siteTitle">撈字<span class="cut">金魚</span></h1>
+        <p class="tagline" id="siteTagline">打讀音，撈金魚</p>
       </div>
     </div>
     <div class="spacer"></div>
@@ -1157,7 +1182,7 @@
   <nav class="view-tabs" aria-label="學習或測驗">
     <button type="button" class="view-tab" id="viewStudyBtn" aria-pressed="false">
       <span class="view-name">學習</span>
-      <span class="view-desc">看紙卡，慢慢記</span>
+      <span class="view-desc">今日份量、單字、文法</span>
     </button>
     <button type="button" class="view-tab" id="viewQuizBtn" aria-pressed="true">
       <span class="view-name">測驗</span>
@@ -1168,7 +1193,7 @@
   <section class="study" id="studyView" hidden aria-label="學習區">
     <div class="study-head">
       <h2>學習紙卡</h2>
-      <p>照等級一張一張看，記住的就往後排，沒記住的明天再來。</p>
+      <p>先選等級。已學會的往後排，需複習的明天再出現。</p>
     </div>
     <div class="study-levels" id="studyLevels" role="group" aria-label="選 JLPT 等級"></div>
     <div class="study-subtabs" role="group" aria-label="學習區分頁">
@@ -1515,16 +1540,16 @@
   <div class="level-card" role="dialog" aria-modal="true" aria-labelledby="studyHowTitle">
     <div class="level-head">
       <div>
-        <h2 id="studyHowTitle">學習怎麼用</h2>
-        <p>先選等級，再照今天的份量一張一張看。</p>
+        <h2 id="studyHowTitle">日文札記怎麼用</h2>
+        <p>先選等級，再看今日份量。</p>
       </div>
       <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
     </div>
     <ul class="how-list">
-      <li><strong>今日份量</strong>：到期複習先來，再加今天的新字。一張一張翻，記住的標「已學會」，沒記住的標「需複習」，系統會排下次出現的日子。</li>
-      <li><strong>單字札</strong>：這個等級的全部單字，可以搜尋、篩狀態，點開看例句跟用法。</li>
-      <li><strong>文法札</strong>：這個等級的文法，點開看接續怎麼變、例句怎麼用。</li>
-      <li>標「需複習」的字會進錯字本；測驗答錯的字也會排進明天的複習，兩邊共用同一份紀錄。</li>
+      <li><strong>今日份量</strong>：到期的先複習，再看新字。記住標「已學會」，沒記住標「需複習」，下次出現的日子會自動排。</li>
+      <li><strong>單字札</strong>：這個等級的單字都在這。可以搜尋、篩狀態，點開看例句和用法。</li>
+      <li><strong>文法札</strong>：這個等級的文法。點開看接續和例句。</li>
+      <li>需複習的字會進錯字本。測驗答錯的字，明天會排進複習。兩邊用同一份紀錄。</li>
     </ul>
   </div>
 </div>
@@ -1883,7 +1908,67 @@
     { name:"黑出目", body:"#3d434e", belly:"#5c646f", tail:"#4a515c", tailLight:"#6a727e", fin:"#565e69" }
   ];
   FISH.forEach(function(c){ c.svg = goldfishSVG(c); });
-  $("logoFish").innerHTML = FISH[0].svg;
+
+  /* ---------------- Header identity ----------------
+     學習 is 日文札記 (paper notebook, red binding, 札 seal), the two
+     quiz modes keep their own logo/title. Called from selectMode()
+     and setView(); the right-hand buttons are never touched. */
+  var NOTEBOOK_SVG =
+    '<svg viewBox="0 0 160 112">' +
+      '<rect x="38" y="9" width="94" height="98" rx="7" fill="#efe3c8"/>' +
+      '<rect x="30" y="4" width="98" height="102" rx="7" fill="#f7f0dd" ' +
+        'stroke="#d9c9a3" stroke-width="3"/>' +
+      '<path d="M30 11 a7 7 0 0 1 7-7 h11 v102 H37 a7 7 0 0 1-7-7Z" fill="#c93a2e"/>' +
+      '<circle cx="39" cy="24" r="3.6" fill="#8e2f26"/>' +
+      '<circle cx="39" cy="46" r="3.6" fill="#8e2f26"/>' +
+      '<circle cx="39" cy="68" r="3.6" fill="#8e2f26"/>' +
+      '<circle cx="39" cy="90" r="3.6" fill="#8e2f26"/>' +
+      '<g stroke="#cbb98f" stroke-width="3.5" stroke-linecap="round">' +
+        '<line x1="60" y1="30" x2="114" y2="30"/>' +
+        '<line x1="60" y1="48" x2="114" y2="48"/>' +
+        '<line x1="60" y1="66" x2="100" y2="66"/></g>' +
+      '<rect x="92" y="74" width="27" height="27" rx="4" fill="#c93a2e"/>' +
+      '<text x="105.5" y="94" text-anchor="middle" font-size="19" font-weight="800" ' +
+        'fill="#f7f0dd" font-family="\'Shippori Mincho B1\',\'Noto Serif TC\',serif">札</text>' +
+    '</svg>';
+  var CARDS_SVG =
+    '<svg viewBox="0 0 160 112">' +
+      '<g transform="rotate(-9 58 58)">' +
+        '<rect x="24" y="16" width="66" height="84" rx="9" fill="#efe3c8" ' +
+          'stroke="#d9c9a3" stroke-width="3"/>' +
+        '<text x="57" y="72" text-anchor="middle" font-size="34" font-weight="800" ' +
+          'fill="#8a6414" font-family="\'M PLUS Rounded 1c\',sans-serif">か</text></g>' +
+      '<g transform="rotate(6 104 56)">' +
+        '<rect x="70" y="10" width="70" height="90" rx="9" fill="#fffdf4" ' +
+          'stroke="#e3d3ac" stroke-width="3"/>' +
+        '<path d="M70 19 a9 9 0 0 1 9-9 h52 a9 9 0 0 1 9 9 v5 H70Z" fill="#c93a2e"/>' +
+        '<text x="105" y="70" text-anchor="middle" font-size="40" font-weight="800" ' +
+          'fill="#1d2b3a" font-family="\'M PLUS Rounded 1c\',sans-serif">あ</text>' +
+        '<line x1="86" y1="84" x2="124" y2="84" stroke="#e3d3ac" stroke-width="3" ' +
+          'stroke-dasharray="1 6" stroke-linecap="round"/></g>' +
+    '</svg>';
+  var HEADER_ID = {
+    study: { logo: NOTEBOOK_SVG, title: "日文", cut: "札記",
+             tagline: "今日份量・單字札・文法札", doc: "日文札記" },
+    kingyo:{ logo: FISH[0].svg, title: "撈字", cut: "金魚",
+             tagline: "打讀音，撈金魚", doc: "撈字金魚" },
+    cards: { logo: CARDS_SVG, title: "字卡", cut: "猜猜樂",
+             tagline: "看中文，點假名", doc: "字卡猜猜樂" }
+  };
+  var headerState = "";
+  function updateHeader(){
+    var view = document.body.getAttribute("data-view");
+    var mode = (typeof selectedMode !== "undefined" && selectedMode)
+      ? selectedMode : settings.mode;
+    var key = view === "study" ? "study" : (mode === "cards" ? "cards" : "kingyo");
+    if (key === headerState) return;
+    headerState = key;
+    var id = HEADER_ID[key];
+    $("logoMark").innerHTML = id.logo;
+    $("siteTitle").innerHTML = id.title + '<span class="cut">' + id.cut + "</span>";
+    $("siteTagline").textContent = id.tagline;
+    document.title = id.doc;
+  }
 
   /* paper lanterns strung over the stall */
   (function lanterns(){
@@ -2408,8 +2493,7 @@
     });
   }
 
-  /* Stage only: the site header (logo, title, tagline, document.title)
-     is fixed and never follows the game mode. */
+  /* Stage only; the header identity is handled by updateHeader(). */
   function applyVisualMode(mode){
     document.body.setAttribute("data-mode", mode);
     speedGroup.hidden = mode === "cards";
@@ -2432,6 +2516,7 @@
     settings.mode = mode;
     saveJSON(LS_SETTINGS, settings);
     syncModeTabs(mode);
+    updateHeader();
     modeKingyoBtn.setAttribute("aria-pressed", mode === "kingyo" ? "true" : "false");
     modeCardsBtn.setAttribute("aria-pressed", mode === "cards" ? "true" : "false");
     kingyoHow.hidden = mode !== "kingyo";
@@ -2789,6 +2874,7 @@
     settings.mode = mode;
     saveJSON(LS_SETTINGS, settings);
     syncModeTabs(mode);
+    updateHeader();
     var poolWords = wordPool();
     var questionPool = mode === "cards" ? cardQuestionPool(poolWords) : poolWords;
     if (!questionPool.length){
@@ -4133,13 +4219,13 @@
       var left = diffDaysStr(today, studyData.goalDate);
       var dayNo = studyData.planStart
         ? Math.max(1, diffDaysStr(studyData.planStart, today) + 1) : 1;
-      goalHtml = '<span class="plan-text">距離目標日 ' +
+      goalHtml = '<span class="plan-text">離目標日 ' +
         (left > 0 ? "還有 <b>" + left + "</b> 天" :
          left === 0 ? "就是<b>今天</b>" : "已經過了 <b>" + (-left) + "</b> 天") +
-        "，計畫第 <b>" + dayNo + "</b> 天</span>" +
+        "・計畫第 <b>" + dayNo + "</b> 天</span>" +
         '<button type="button" class="text-btn" id="goalClearBtn">清除</button>';
     } else {
-      goalHtml = '<span class="plan-text">還沒設定目標日</span>';
+      goalHtml = '<span class="plan-text">還沒選日期</span>';
     }
 
     var levelRows = PACKS.map(function(p){
@@ -4168,7 +4254,7 @@
     } else if (unstarted.length > 0){
       startHtml = '<button type="button" class="btn btn-red" id="queueExtraBtn">再多學一組</button>';
     } else {
-      startHtml = '<button type="button" class="btn btn-primary" id="queueQuizBtn">去測驗玩一局</button>';
+      startHtml = '<button type="button" class="btn btn-primary" id="queueQuizBtn">去測驗</button>';
     }
 
     studyTodayEl.innerHTML =
@@ -4176,7 +4262,7 @@
         '<div class="today-sheet">' +
           '<div class="today-date">' + fmtDateStr(today) + "（" + weekdayLabel(today) +
             "）・" + escapeHtml(levelLabel(studyLevel)) + "</div>" +
-          "<h3>今天這一份</h3>" +
+          "<h3>今日份量</h3>" +
           '<div class="today-rows">' +
             '<div class="today-row"><span class="t-label">到期複習</span>' +
               '<span class="t-num">' + due.length + '</span><span class="t-unit">個</span></div>' +
@@ -4185,15 +4271,15 @@
           "</div>" +
           '<p class="today-note">' +
             (queueSize > 0
-              ? "先複習到期的，再看新字。一張一張來，標「需複習」的明天還會再出現。"
+              ? "到期的先複習，再看新字。標需複習的，明天再出現一次。"
               : unstarted.length > 0
-                ? "今天的新字份量看完了（已學 " + introduced + " 個）。想繼續的話，可以再多學一組。"
-                : "這個等級的單字都學過了。到期複習會自己排進來，先去測驗玩一局吧。") +
+                ? "今天的新字看完了，已學 " + introduced + " 個。還想看就再多學一組。"
+                : "這個等級的單字都學過了。到期了會自動排進複習。") +
           "</p>" +
           '<div class="today-actions">' + startHtml + "</div>" +
         "</div>" +
         '<div class="ledger">' +
-          "<h3>學到哪裡了</h3>" +
+          "<h3>進度</h3>" +
           '<div class="ledger-total"><strong>' + total.learned + "</strong>" +
             "<span>/ " + total.total + " 個單字</span></div>" +
           '<div class="big-bar"><i style="width:' + pct + '%"></i></div>' +
@@ -4207,8 +4293,24 @@
       "</div>" +
       '<div class="plan-strip">' +
         '<div class="plan-item"><span class="p-label">目標日</span>' +
-          '<input type="date" id="goalDateInput" aria-label="目標日" value="' +
-            escapeHtml(studyData.goalDate) + '">' + goalHtml + "</div>" +
+          '<span class="date-field" id="goalDateField">' +
+            '<button type="button" class="date-btn" id="goalDateBtn" ' +
+              'aria-haspopup="dialog" aria-label="目標日，' +
+              (studyData.goalDate ? "目前選 " + escapeHtml(studyData.goalDate) + "，點一下換日期"
+                                  : "點一下選日期") + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+                '<rect x="3" y="5" width="18" height="16" rx="3"/>' +
+                '<path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+              (studyData.goalDate
+                ? "<span>" + escapeHtml(studyData.goalDate.slice(0, 4) + "/" +
+                    fmtDateStr(studyData.goalDate) + "（" +
+                    weekdayLabel(studyData.goalDate) + "）") + "</span>"
+                : '<span class="date-placeholder">選日期</span>') +
+            "</button>" +
+            '<input type="date" id="goalDateInput" tabindex="-1" aria-label="目標日" value="' +
+              escapeHtml(studyData.goalDate) + '">' +
+          "</span>" + goalHtml + "</div>" +
         '<div class="plan-item"><span class="p-label">每天新字</span>' +
           '<span class="seg" role="group" aria-label="每天新字數量">' +
             [10, 20, 30].map(function(n){
@@ -4225,6 +4327,20 @@
     var quizBtn = $("queueQuizBtn");
     if (quizBtn) quizBtn.addEventListener("click", function(){ setView("quiz"); });
     var goalInput = $("goalDateInput");
+    /* whole field is the button: pop the browser's date picker.
+       The invisible input covers the button, so on phones a tap
+       lands on the input itself and opens the native wheel; on
+       desktop showPicker() does it. Without showPicker, leave the
+       native click alone. */
+    $("goalDateField").addEventListener("click", function(ev){
+      if (typeof goalInput.showPicker !== "function"){
+        if (ev.target !== goalInput) goalInput.focus();
+        return;
+      }
+      ev.preventDefault();
+      try { goalInput.showPicker(); }
+      catch (e){ goalInput.focus(); }
+    });
     goalInput.addEventListener("change", function(){
       studyData.goalDate = goalInput.value || "";
       if (studyData.goalDate && !studyData.planStart) studyData.planStart = todayStr();
@@ -4396,12 +4512,12 @@
     }).length;
     studyQueueEl.innerHTML =
       '<div class="queue"><div class="flashcard"><div class="queue-done">' +
-        "<h3>今天這一份看完了</h3>" +
+        "<h3>今日份量看完了</h3>" +
         "<p>新字 " + newDone + " 個・複習 " + dueDone + " 個<br>" +
         "已學會 " + known + " 個・需複習 " + review + " 個<br>" +
         "明天到期 " + tomorrowDue + " 個</p>" +
         '<div class="btn-row">' +
-          '<button type="button" class="btn btn-red" id="doneQuizBtn">去測驗玩一局</button>' +
+          '<button type="button" class="btn btn-red" id="doneQuizBtn">去測驗</button>' +
           '<button type="button" class="btn" id="doneHomeBtn">回今日份量</button>' +
         "</div>" +
       "</div></div></div>";
@@ -4496,7 +4612,7 @@
         }).join("") + "</div></div>";
     });
     if (!shown){
-      html = '<p class="lib-empty">這個等級裡沒有符合的單字。換個關鍵字，或把篩選切回「全部」。</p>';
+      html = '<p class="lib-empty">沒有符合的單字。換個關鍵字，或切回「全部」。</p>';
     }
     box.innerHTML = html;
     var byKey = {};
@@ -4604,7 +4720,7 @@
     var review = scoped.filter(function(g){ return grammarStatus(g) === "review"; }).length;
     var html = '<div class="grammar-head"><p>' + escapeHtml(levelLabel(studyLevel)) +
       "文法共 " + scoped.length + " 個・已學會 " + known + "・需複習 " + review +
-      "。點開看接續怎麼變。</p></div>";
+      "。點開看接續。</p></div>";
     groups.forEach(function(g){
       if (!g.items.length) return;
       var gKnown = g.items.filter(function(x){ return grammarStatus(x) === "known"; }).length;
@@ -4683,8 +4799,9 @@
     viewQuizBtn.setAttribute("aria-pressed", view === "quiz" ? "true" : "false");
     studyViewEl.hidden = view !== "study";
     quizViewEl.hidden = view !== "quiz";
-    /* header stays identical in both views: 怎麼玩 / 錯字本 always
-       visible, title/logo/tagline untouched */
+    /* logo/title/tagline/document.title follow the section;
+       怎麼玩 / 錯字本 stay visible in the same spot either way */
+    updateHeader();
     if (view === "study"){
       pauseBtn.hidden = true;
       if (game && game.playing && !game.paused) setPaused(true);
