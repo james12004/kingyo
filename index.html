@@ -477,6 +477,8 @@
   }
   .level-opt.is-selected .level-check{display:flex}
   .level-note{flex:none;margin:14px 0 0;font-size:14px;font-weight:800;line-height:1.65;color:var(--danger)}
+  .level-card.confirm-card{max-width:440px}
+  .confirm-actions{justify-content:flex-end}
   .how-list{margin:16px 0 4px;padding:0;list-style:none;overflow-y:auto;min-height:0}
   .how-list li{font-size:15.5px;line-height:1.75;color:var(--text-2);padding:9px 2px;
     border-bottom:2px dotted var(--line)}
@@ -1089,7 +1091,6 @@
   .speak-btn:hover{background:var(--accent-soft)}
   .speak-btn:active{transform:translateY(1px)}
   .speak-btn svg{width:17px;height:17px;flex:none}
-  .fc-reveal-btn{margin-top:22px}
   .fc-back{margin-top:22px;border-top:2px dotted var(--line);padding-top:20px;text-align:left}
   .fc-meaning{font-family:inherit;font-weight:800;
     font-size:30px;color:var(--night2);text-align:center;line-height:1.35}
@@ -1984,7 +1985,7 @@
               <div class="preview-score" id="previewScore">+100</div>
             </div>
             <div class="demo-side">
-              <p>左邊是中文意思，右邊點對的假名那張。</p>
+              <p>看中文意思，點對的假名那張。</p>
               <p>答對了，卡片會翻過來給你看漢字。</p>
               <p>點錯記一個 ✕，三個就結束。</p>
               <p class="note">等級在上面可以換。答錯的字會進錯字本，之後連對兩次就移出來。</p>
@@ -2162,6 +2163,22 @@
 
 <div class="detail-modal" id="placementModal" hidden>
   <div class="detail-card" id="placementCard" role="dialog" aria-modal="true" aria-labelledby="placementTitle"></div>
+</div>
+
+<div class="level-modal" id="levelSwitchModal" hidden>
+  <div class="level-card confirm-card" role="dialog" aria-modal="true"
+       aria-labelledby="levelSwitchTitle" aria-describedby="levelSwitchText">
+    <div class="level-head">
+      <div>
+        <h2 id="levelSwitchTitle">確定要換等級嗎？</h2>
+        <p id="levelSwitchText">目前這輪還沒學完。</p>
+      </div>
+    </div>
+    <div class="btn-row confirm-actions">
+      <button type="button" class="btn" id="levelSwitchCancelBtn">取消</button>
+      <button type="button" class="btn btn-red" id="levelSwitchConfirmBtn">確定</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -4065,7 +4082,7 @@
         ? "錯字本是空的，答錯的字才會進來。這局先照原本的玩。"
         : poolWords.length
           ? "這些字還沒寫中文意思，沒辦法出題。這局先照原本的玩。"
-          : "你還沒加自己的字，左邊先加幾個。這局先照原本的玩。");
+          : "你還沒加自己的字，先加幾個。這局先照原本的玩。");
       return false;
     }
     saveJSON(LS_SETTINGS, settings);
@@ -4090,7 +4107,7 @@
     if (!poolWords.length){
       setMsg(value === "mistakes"
         ? "錯字本是空的，答錯的字才會進來。"
-        : "你還沒加自己的字，左邊先加幾個。");
+        : "你還沒加自己的字，先加幾個。");
     } else if (value === "mistakes"){
       setMsg("好，換成錯字本了，共 " + poolWords.length + " 個，連對兩次就畢業。");
     } else {
@@ -4340,7 +4357,7 @@
     myWordList.innerHTML = "";
     if (!myWords.length){
       var li=document.createElement("li");
-      li.innerHTML = '<span class="empty">還沒有自己的單字。左邊加幾個吧。</span>';
+      li.innerHTML = '<span class="empty">還沒有自己的單字，先加幾個吧。</span>';
       myWordList.appendChild(li);
     } else {
       myWords.forEach(function(w,i){ myWordList.appendChild(wordRow(w,true,i)); });
@@ -4508,6 +4525,16 @@
   if (!STUDY_LEVELS.some(function(l){ return l.id === studyLevel; })) studyLevel = "n5";
   var studyTab = "today";
   var studyQueue = null;
+  var pendingLevelId = null, pendingLevelOpener = null;
+  /* a double-tap on 已學會/需複習 must mark one card, not two:
+     the next card's button lands under the same finger */
+  var markLocked = false;
+  function markTooFast(){
+    if (markLocked) return true;
+    markLocked = true;
+    setTimeout(function(){ markLocked = false; }, 400);
+    return false;
+  }
   var libQuery = "", libFilter = "all", libShellBuilt = false;
   var grammarOpen = {};
   var detailWord = null, detailOpener = null;
@@ -4520,7 +4547,12 @@
       subGrammarBtn = $("subGrammarBtn"),
       studyTodayEl = $("studyToday"), studyQueueEl = $("studyQueue"),
       studyLibraryEl = $("studyLibrary"), studyGrammarEl = $("studyGrammar"),
-      detailModal = $("detailModal"), detailCard = $("detailCard");
+      detailModal = $("detailModal"), detailCard = $("detailCard"),
+      levelSwitchModal = $("levelSwitchModal"),
+      levelSwitchTitle = $("levelSwitchTitle"),
+      levelSwitchText = $("levelSwitchText"),
+      levelSwitchCancelBtn = $("levelSwitchCancelBtn"),
+      levelSwitchConfirmBtn = $("levelSwitchConfirmBtn");
 
   function pad2(n){ return (n < 10 ? "0" : "") + n; }
   function dateStr(d){
@@ -4780,16 +4812,78 @@
         '<span class="lv-bar"><i style="width:' + pct + '%"></i></span>';
       btn.querySelector(".lv-name").textContent = lv.label;
       btn.addEventListener("click", function(){
-        if (studyLevel === lv.id) return;
-        studyLevel = lv.id;
-        settings.studyLevel = lv.id;
-        saveJSON(LS_SETTINGS, settings);
-        studyQueue = null;
-        refreshStudy();
+        requestStudyLevel(lv.id, btn);
       });
       studyLevelsEl.appendChild(btn);
     });
   }
+
+  /* Switching level mid-queue used to just null the queue and
+     re-render the (hidden) home sheet, leaving the old card on
+     screen with dead buttons. Now: an unfinished 今日份量 asks
+     first, and every switch clears the stale card and re-renders
+     whatever tab is showing, so level, queue and screen always
+     agree. In 單字札/文法札 a level click is only a list filter,
+     so it switches straight away (any half-done queue is dropped;
+     words already marked stay marked). */
+  function queueInProgress(){
+    return !!studyQueue && studyQueue.idx < studyQueue.items.length;
+  }
+  function switchStudyLevel(id, startNewQueue){
+    studyLevel = id;
+    settings.studyLevel = id;
+    saveJSON(LS_SETTINGS, settings);
+    studyQueue = null;
+    studyQueueEl.innerHTML = "";
+    renderStudyLevels();
+    if (startNewQueue && studyTab === "today") startQueue(false);
+    else showStudyTab(studyTab);
+  }
+  function requestStudyLevel(id, opener){
+    if (id === studyLevel) return;
+    if (studyTab !== "today" || !queueInProgress()){
+      switchStudyLevel(id, false);
+      return;
+    }
+    pendingLevelId = id;
+    pendingLevelOpener = opener || null;
+    var label = levelLabel(id);
+    levelSwitchTitle.textContent = "確定要換到 " + label + " 學習嗎？";
+    levelSwitchText.textContent =
+      "目前這輪還沒學完。換過去的話，這輪就先停在這裡，" +
+      "已經標過的都有記下來。";
+    levelSwitchConfirmBtn.textContent = "確定，換到 " + label;
+    levelSwitchModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    levelSwitchCancelBtn.focus({preventScroll:true});
+  }
+  function closeLevelSwitch(){
+    levelSwitchModal.hidden = true;
+    document.body.style.overflow = "";
+    pendingLevelId = null;
+    if (pendingLevelOpener && document.contains(pendingLevelOpener)){
+      pendingLevelOpener.focus({preventScroll:true});
+    }
+    pendingLevelOpener = null;
+  }
+  levelSwitchCancelBtn.addEventListener("click", closeLevelSwitch);
+  levelSwitchConfirmBtn.addEventListener("click", function(){
+    var id = pendingLevelId;
+    levelSwitchModal.hidden = true;
+    document.body.style.overflow = "";
+    pendingLevelId = null;
+    pendingLevelOpener = null;
+    if (id) switchStudyLevel(id, true);
+  });
+  levelSwitchModal.addEventListener("click", function(ev){
+    if (ev.target === levelSwitchModal) closeLevelSwitch();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (!levelSwitchModal.hidden && ev.key === "Escape"){
+      ev.preventDefault();
+      closeLevelSwitch();
+    }
+  });
 
   /* ---- 程度測驗 (placement test) ----
      10 words, 2 from each JLPT level, shuffled together so the
@@ -5261,6 +5355,9 @@
     studyLibraryEl.hidden = tab !== "library";
     studyGrammarEl.hidden = tab !== "grammar";
     if (tab === "today" && !studyQueue) renderStudyHome();
+    /* re-render the card from queue state every time we come back,
+       so the screen can never show a stale word */
+    if (inQueue) renderQueueCard();
     if (tab === "library") renderLibrary();
     if (tab === "grammar") renderGrammar();
   }
@@ -5274,7 +5371,16 @@
     try {
       renderPlacementEntry();
       renderStudyLevels();
+      /* keep panel visibility in sync with the queue, not just
+         the contents -- a hidden home sheet under a stale card
+         is how the level switch used to get stuck */
+      var inQueue = studyTab === "today" && !!studyQueue;
+      studyTodayEl.hidden = studyTab !== "today" || inQueue;
+      studyQueueEl.hidden = !inQueue;
+      studyLibraryEl.hidden = studyTab !== "library";
+      studyGrammarEl.hidden = studyTab !== "grammar";
       if (studyTab === "today" && !studyQueue) renderStudyHome();
+      if (inQueue) renderQueueCard();
       if (studyTab === "library" && libShellBuilt) renderLibraryResults();
       if (studyTab === "grammar") renderGrammar();
     } finally {
@@ -5293,15 +5399,17 @@
       items.push({w:w, kind:"new", requeued:false, result:""});
     });
     if (!items.length){
-      renderStudyHome();
+      studyQueue = null;
+      studyQueueEl.innerHTML = "";
+      showStudyTab("today");
       return;
     }
-    studyQueue = {items:items, idx:0, revealed:false};
+    studyQueue = {items:items, idx:0};
     showStudyTab("today");
-    renderQueueCard();
   }
   function exitQueue(){
     studyQueue = null;
+    studyQueueEl.innerHTML = "";
     showStudyTab("today");
     renderStudyLevels();
   }
@@ -5315,22 +5423,21 @@
     var c = cardOf(w);
     var pct = Math.round(q.idx / q.items.length * 100);
     var hint = conjugationHint(w, info);
-    var backHtml = "";
-    if (q.revealed){
-      backHtml = '<div class="fc-back">' +
-        '<div class="fc-meaning">' + escapeHtml(w.meaning || "（還沒寫中文意思）") + "</div>" +
-        (info.note || hint
-          ? '<div class="fc-section"><h4>用法</h4><p>' + escapeHtml(info.note) +
-            (hint ? (info.note ? " " : "") + escapeHtml(hint) : "") + "</p></div>"
-          : "") +
-        (info.example
-          ? '<div class="fc-section"><h4>例句</h4>' +
-            '<p class="fc-example">' + escapeHtml(info.example) + "</p>" +
-            '<p class="fc-example-tr">' + escapeHtml(info.exampleTr) + "</p>" +
-            speakRowHtml(info.example, "例句") + "</div>"
-          : "") +
-        "</div>";
-    }
+    /* study card shows everything up front -- meaning, usage and
+       example are the point of the card, not a reward for tapping */
+    var backHtml = '<div class="fc-back">' +
+      '<div class="fc-meaning">' + escapeHtml(w.meaning || "（還沒寫中文意思）") + "</div>" +
+      (info.note || hint
+        ? '<div class="fc-section"><h4>用法</h4><p>' + escapeHtml(info.note) +
+          (hint ? (info.note ? " " : "") + escapeHtml(hint) : "") + "</p></div>"
+        : "") +
+      (info.example
+        ? '<div class="fc-section"><h4>例句</h4>' +
+          '<p class="fc-example">' + escapeHtml(info.example) + "</p>" +
+          '<p class="fc-example-tr">' + escapeHtml(info.exampleTr) + "</p>" +
+          speakRowHtml(info.example, "例句") + "</div>"
+        : "") +
+      "</div>";
     studyQueueEl.innerHTML =
       '<div class="queue">' +
         '<div class="queue-top">' +
@@ -5349,8 +5456,7 @@
           (c && c.due && item.kind === "due"
             ? '<div class="fc-next">原本排在 ' + fmtDateStr(c.due) + " 複習</div>" : "") +
           speakRowHtml(w.word, "單字") +
-          (q.revealed ? backHtml
-            : '<button type="button" class="btn btn-primary fc-reveal-btn" id="fcRevealBtn">看意思</button>') +
+          backHtml +
           '<div class="mark-row">' +
             '<button type="button" class="mark-btn mark-known" id="fcKnownBtn">✓ 已學會</button>' +
             '<button type="button" class="mark-btn mark-review" id="fcReviewBtn">↻ 需複習</button>' +
@@ -5359,18 +5465,13 @@
         '<div class="queue-exit"><button type="button" class="text-btn" id="queueExitBtn">先停在這裡</button></div>' +
       "</div>";
     bindSpeakButtons(studyQueueEl);
-    var revealBtn = $("fcRevealBtn");
-    if (revealBtn) revealBtn.addEventListener("click", function(){
-      q.revealed = true;
-      renderQueueCard();
-    });
     $("fcKnownBtn").addEventListener("click", function(){ markCurrent(true); });
     $("fcReviewBtn").addEventListener("click", function(){ markCurrent(false); });
     $("queueExitBtn").addEventListener("click", exitQueue);
   }
   function markCurrent(known){
     var q = studyQueue;
-    if (!q || q.idx >= q.items.length) return;
+    if (!q || q.idx >= q.items.length || markTooFast()) return;
     var item = q.items[q.idx];
     markWord(item.w, known);
     item.result = known ? "known" : "review";
@@ -5378,7 +5479,6 @@
       q.items.push({w:item.w, kind:item.kind, requeued:true, result:""});
     }
     q.idx += 1;
-    q.revealed = false;
     renderStudyLevels();
     renderQueueCard();
   }
@@ -5571,11 +5671,13 @@
     bindSpeakButtons(detailCard);
     $("detailCloseBtn").addEventListener("click", closeDetail);
     $("detailKnownBtn").addEventListener("click", function(){
+      if (markTooFast()) return;
       markWord(w, true);
       renderDetail();
       refreshStudy();
     });
     $("detailReviewBtn").addEventListener("click", function(){
+      if (markTooFast()) return;
       markWord(w, false);
       renderDetail();
       refreshStudy();
@@ -5664,12 +5766,14 @@
     }
     studyGrammarEl.querySelectorAll("[data-gknown]").forEach(function(btn){
       btn.addEventListener("click", function(){
+        if (markTooFast()) return;
         var g = grammarById(btn.getAttribute("data-gknown"));
         if (g){ grammarOpen[g.id] = true; markGrammar(g, true); renderGrammar(); }
       });
     });
     studyGrammarEl.querySelectorAll("[data-greview]").forEach(function(btn){
       btn.addEventListener("click", function(){
+        if (markTooFast()) return;
         var g = grammarById(btn.getAttribute("data-greview"));
         if (g){ grammarOpen[g.id] = true; markGrammar(g, false); renderGrammar(); }
       });
