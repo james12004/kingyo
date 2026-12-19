@@ -2326,7 +2326,7 @@
       <button type="button" class="level-close" id="studyHowCloseBtn" aria-label="關閉">✕</button>
     </div>
     <ul class="how-list">
-      <li><strong>程度測驗</strong>：12 題，答對變難、答錯變簡單，測完跟你說從哪一級開始。想自己選也可以，點下面的等級就好。</li>
+      <li><strong>程度測驗</strong>：15 題，單字跟文法都有，連續答對才變難、答錯就變簡單。測完是建議你從哪一級開始學，不是幫你定程度。想自己選也可以，點下面的等級就好。</li>
       <li><strong>今日份量</strong>：先把到期的複習掉，再看新字。會了標已學會，不會標需複習，之後哪天再出現它會自己排。</li>
       <li><strong>單字札</strong>：這級的單字都在這裡，可以搜尋，點開有例句跟用法。</li>
       <li><strong>文法札</strong>：這級的文法，點開看怎麼接、例句長怎樣。</li>
@@ -5867,18 +5867,25 @@
   });
 
   /* ---- 程度測驗 (placement test) ----
-     Adaptive, 12 questions: start at N3, a correct answer steps
-     one level harder (cap N1), a wrong answer or 不知道 steps one
-     level easier (floor N5), so the questions pile up around the
-     test-taker's boundary instead of spreading 2 per level (where
-     one lucky guess moved the result a whole level). Two thirds
-     are word questions (pick the Chinese meaning), every third
-     question is a grammar cloze from the same pools as 文法挖空.
-     Only progress (x/12) is shown -- no right/wrong feedback, no
-     hint of which level is being tested. Answers never touch
-     proficiency / mistake book / review schedule; this only
-     decides where to start. The result (date, per-level asked /
-     correct counts, recommended level) is kept in
+     Adaptive, 15 questions: start at N3. The staircase is
+     deliberately asymmetric -- two correct answers in a row at
+     the same level step one level harder (cap N1), while a
+     single wrong answer or 不知道 steps one level easier
+     (floor N5) right away. One lucky guess used to move the
+     test up a whole level and the result came out too high;
+     now a level has to be answered twice in a row before the
+     test believes it. 8 questions are words (pick the Chinese
+     meaning) and 7 are grammar cloze from the same pools as
+     文法挖空, alternating, because word meanings are too easy
+     for a Chinese reader to guess from the kanji alone --
+     grammar is what actually separates the levels. The result
+     is worded as a suggested starting level, not a verdict on
+     the test-taker's level, and the scoring below errs low.
+     Only progress (x/15) is shown -- no right/wrong feedback,
+     no hint of which level is being tested. Answers never
+     touch proficiency / mistake book / review schedule; this
+     only decides where to start. The result (date, per-level
+     asked / correct counts, recommended level) is kept in
      studyData.placement so the entry strip can show the last
      result. Leaving mid-test saves nothing.
      First time into 學習 (never tested, never said no) a prompt
@@ -5929,8 +5936,8 @@
     if (p){
       placementEntryEl.className = "placement-entry is-done";
       placementEntryEl.innerHTML =
-        '<div class="pe-text"><div class="pe-title">上次測完是叫你從 ' +
-          escapeHtml(sourceLabel(p.level)) + " 開始</div>" +
+        '<div class="pe-text"><div class="pe-title">上次測完，建議你從 ' +
+          escapeHtml(sourceLabel(p.level)) + " 開始學</div>" +
           '<div class="pe-sub">' +
             (p.date ? fmtDateStr(p.date) + " 測的・" : "") +
             (p.asked
@@ -5947,10 +5954,11 @@
     } else {
       placementEntryEl.className = "placement-entry";
       placementEntryEl.innerHTML =
-        '<div class="pe-text"><div class="pe-title">第一次來？先測一下你在哪一級</div>' +
-          '<div class="pe-sub">12 題，答對變難、答錯變簡單，單字跟文法都有，' +
-          "測你大概在哪一級。不會就按不知道，不要用猜的，猜對了也不準。</div></div>" +
-        '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（12 題）</button>';
+        '<div class="pe-text"><div class="pe-title">第一次來？先測一下從哪一級開始學</div>' +
+          '<div class="pe-sub">15 題，單字跟文法各半左右，連續答對才變難、答錯就變簡單。' +
+          "測完是建議你從哪一級開始學，不是說你的程度就剛好是那一級。" +
+          "不會就按不知道，不要用猜的，猜對了也不準。</div></div>" +
+        '<button type="button" class="btn btn-red" id="placementBtn">測一下程度（15 題）</button>';
     }
     var btn = $("placementBtn");
     btn.addEventListener("click", function(){ openPlacement(btn); });
@@ -5966,7 +5974,67 @@
     var pb = meaningParts(b);
     return meaningParts(a).some(function(x){ return pb.indexOf(x) >= 0; });
   }
-  var PLACEMENT_TOTAL = 12;
+  var PLACEMENT_TOTAL = 15;
+  /* Word distractors have to be hard to eliminate. Random
+     meanings from neighbouring levels could mostly be deleted
+     on sight (a verb's meaning among nouns, a meaning with no
+     character in common with the word), which let guessing --
+     especially kanji-guessing -- inflate the score. So every
+     candidate from this level and its neighbours is scored:
+     same part of speech first, then shared kanji with the
+     target word, then shared characters with the target
+     meaning, with same-level candidates ahead of neighbours.
+     A little random jitter keeps the same word from always
+     drawing the identical three distractors. */
+  function placementPosFamily(pos){
+    if (pos.indexOf("名詞・する動詞") === 0) return "suru";
+    if (pos.indexOf("動詞") === 0) return "verb";
+    if (pos.indexOf("い形容詞") === 0) return "i-adj";
+    if (pos.indexOf("な形容詞") === 0 ||
+        pos.indexOf("形容動詞") === 0 || pos === "形容詞") return "na-adj";
+    if (pos.indexOf("名詞") === 0) return "noun";
+    if (pos.indexOf("副詞") === 0) return "adverb";
+    return pos;
+  }
+  function kanjiSet(text){
+    var set = {};
+    String(text || "").split("").forEach(function(ch){
+      if (ch >= "一" && ch <= "鿿") set[ch] = true;
+    });
+    return set;
+  }
+  function meaningCharSet(meaning){
+    var set = {};
+    String(meaning || "").replace(/[（）()・\s／/]/g, "")
+      .split("").forEach(function(ch){ set[ch] = true; });
+    return set;
+  }
+  function sharedCharCount(a, b){
+    var n = 0;
+    Object.keys(a).forEach(function(ch){ if (b[ch]) n++; });
+    return n;
+  }
+  function placementDistractorScore(target, candidate, sameLevel){
+    var score = sameLevel ? 20 : 5;
+    var targetPos = wordInfo(target).pos;
+    var candidatePos = wordInfo(candidate).pos;
+    if (targetPos === candidatePos) score += 50;
+    else if (placementPosFamily(targetPos) ===
+             placementPosFamily(candidatePos)) score += 35;
+    score += sharedCharCount(kanjiSet(target.word),
+      kanjiSet(candidate.word)) * 25;
+    var first = target.word.charAt(0);
+    if (first && first === candidate.word.charAt(0) &&
+        kanjiSet(first)[first]) score += 10;
+    score += sharedCharCount(meaningCharSet(target.meaning),
+      meaningCharSet(candidate.meaning)) * 12;
+    if (Math.abs(target.meaning.length - candidate.meaning.length) <= 1){
+      score += 4;
+    }
+    if (target.kana && candidate.kana &&
+        target.kana.charAt(0) === candidate.kana.charAt(0)) score += 3;
+    return score;
+  }
   function buildPlacementWordQuestion(levelIdx){
     var pack = PACKS[levelIdx];
     var candidates = shuffle(pack.words.filter(function(w){
@@ -5974,18 +6042,24 @@
     }));
     var w = candidates[0] || pack.words[0];
     placement.usedWords[w.word] = true;
-    /* distractors from this level and its neighbours, never
-       sharing a meaning part with the answer or each other */
+    /* distractors from this level and its neighbours, hardest
+       first, never sharing a meaning part with the answer or
+       each other (that would make a second correct answer) */
     var pool = [];
     [levelIdx - 1, levelIdx, levelIdx + 1].forEach(function(i){
-      if (PACKS[i]) pool = pool.concat(PACKS[i].words);
+      if (!PACKS[i]) return;
+      PACKS[i].words.forEach(function(x){
+        if (x.word === w.word || meaningsClash(x.meaning, w.meaning)){
+          return;
+        }
+        pool.push({word:x, rank:placementDistractorScore(w, x,
+          i === levelIdx) + Math.random() * 18});
+      });
     });
-    pool = shuffle(pool.filter(function(x){
-      return x.word !== w.word && !meaningsClash(x.meaning, w.meaning);
-    }));
+    pool.sort(function(a, b){ return b.rank - a.rank; });
     var options = [w.meaning];
     for (var i = 0; i < pool.length && options.length < 4; i++){
-      var m = pool[i].meaning;
+      var m = pool[i].word.meaning;
       if (!options.some(function(o){ return meaningsClash(o, m); })){
         options.push(m);
       }
@@ -6009,12 +6083,13 @@
     }
     return null;
   }
-  /* questions 3 / 6 / 9 / 12 are grammar, the rest words; if a
-     level somehow has no usable grammar card, fall back to a word
-     so the test never stalls */
+  /* even-numbered questions are grammar (7 of the 15), the rest
+     words, alternating so neither kind clusters at one level;
+     if a level somehow has no usable grammar card, fall back
+     to a word so the test never stalls */
   function nextPlacementQuestion(){
     var q = null;
-    if ((placement.idx + 1) % 3 === 0){
+    if ((placement.idx + 1) % 2 === 0){
       q = buildPlacementGrammarQuestion(placement.levelIdx);
     }
     if (!q) q = buildPlacementWordQuestion(placement.levelIdx);
@@ -6024,9 +6099,12 @@
 
   function openPlacement(opener){
     placementOpener = opener || null;
-    /* levelIdx 2 = N3, the middle; answers walk it up or down */
-    placement = {idx:0, total:PLACEMENT_TOTAL, levelIdx:2, locked:true,
-      asked:{}, scores:{}, usedWords:{}, usedGrammar:{}, current:null};
+    /* levelIdx 2 = N3, the middle; answers walk it up or down.
+       streak counts consecutive correct answers at the current
+       level -- it takes two in a row to step up. */
+    placement = {idx:0, total:PLACEMENT_TOTAL, levelIdx:2, streak:0,
+      locked:true, asked:{}, scores:{}, usedWords:{},
+      usedGrammar:{}, current:null};
     unlockPlacementSoon(placement);
     PACKS.forEach(function(pk){
       placement.asked[pk.id] = 0;
@@ -6064,8 +6142,8 @@
       '<button type="button" class="detail-close" id="placementCloseBtn" aria-label="關閉">✕</button>' +
       '<h2 class="placement-title" id="placementTitle">第一次來？</h2>' +
       '<p class="placement-prompt-text">' +
-        "要不要先測一下你大概在哪一級？12 題而已，答對會變難、答錯會變簡單，" +
-        "測完會跟你說從哪一級開始學比較剛好。</p>" +
+        "要不要先測一下從哪一級開始學比較剛好？15 題而已，單字跟文法都有，" +
+        "連續答對才會變難、答錯會變簡單。測完是建議起點，不是幫你定程度。</p>" +
       '<div class="btn-row placement-actions">' +
         '<button type="button" class="btn btn-red" id="placementPromptYesBtn">好，測一下</button>' +
         '<button type="button" class="btn" id="placementPromptNoBtn">不用，我自己選</button>' +
@@ -6146,26 +6224,51 @@
       btn.getAttribute("data-answer") === q.answer;
     placement.asked[q.level]++;
     if (correct) placement.scores[q.level]++;
-    /* the staircase: right steps harder, wrong / 不知道 steps
-       easier, clamped at N1 / N5 so a run of one kind just piles
-       up more evidence at the end level */
-    placement.levelIdx = Math.max(0, Math.min(PACKS.length - 1,
-      placement.levelIdx + (correct ? 1 : -1)));
+    /* the asymmetric staircase: two correct in a row at the
+       same level step harder, one wrong / 不知道 steps easier
+       immediately and clears the streak. Clamped at N1 / N5,
+       so a run of one kind just piles up more evidence at the
+       end level. A single guessed-right answer never moves
+       the test up on its own. */
+    if (correct){
+      placement.streak++;
+      if (placement.streak >= 2){
+        placement.levelIdx = Math.min(PACKS.length - 1,
+          placement.levelIdx + 1);
+        placement.streak = 0;
+      }
+    } else {
+      placement.levelIdx = Math.max(0, placement.levelIdx - 1);
+      placement.streak = 0;
+    }
     placement.idx++;
     if (placement.idx >= placement.total) finishPlacement();
     else nextPlacementQuestion();
   }
 
-  /* Boundary from the per-level correct rates. A level's rate is
-     roughly how much of it is already solid, so the rates add up
-     to "how many levels are mastered" and the whole-number part
-     is where to start: solid N5+N4 and shaky N3 sums to about
-     2.x, starting at N3. Levels the staircase never reached take
-     the nearest tested level's rate -- easier untested levels
-     count as solid as the easiest level actually tested, harder
-     ones as shaky as the hardest -- which is what lands an
-     all-correct run on N1 and an all-不知道 run on N5 without
-     ever asking them N5 or N1 questions. */
+  /* Boundary from the per-level correct rates, scored
+     conservatively. Each level earns "credit" for how solid
+     it looks: a rate at or below 35% earns nothing (that is
+     guessing range on four options), 90% or above earns a
+     full level, and in between scales linearly. The old
+     version summed the raw rates, so partial knowledge at
+     harder levels (40% at N2, 25% at N1) still added up to
+     most of a level and pushed the recommendation too high.
+     Credits are summed against thresholds, and the top two
+     thresholds ask for a quarter level of extra credit, so a
+     boundary case lands on the lower level -- starting a
+     level too low costs a few easy days, starting too high
+     means everything is a struggle. Levels the staircase
+     never reached take the nearest tested level's rate --
+     easier untested levels count as solid as the easiest
+     level actually tested, harder ones as shaky as the
+     hardest -- which is what lands an all-correct run on N1
+     and an all-不知道 run on N5 without ever asking them N5
+     or N1 questions. */
+  var PLACEMENT_THRESHOLDS = [0, 0.95, 1.95, 3.2, 4.2];
+  function placementCredit(rate){
+    return Math.max(0, Math.min(1, (rate - 0.35) / 0.55));
+  }
   function recommendedLevel(asked, scores){
     var rates = PACKS.map(function(pk){
       return asked[pk.id] > 0 ? scores[pk.id] / asked[pk.id] : null;
@@ -6175,11 +6278,15 @@
       if (r !== null){ if (lo < 0) lo = i; hi = i; }
     });
     if (lo < 0) return PACKS[0].id;
-    var mastered = 0;
+    var credit = 0;
     rates.forEach(function(r, i){
-      mastered += (r !== null) ? r : (i < lo ? rates[lo] : rates[hi]);
+      credit += placementCredit(
+        (r !== null) ? r : (i < lo ? rates[lo] : rates[hi]));
     });
-    var idx = Math.min(PACKS.length - 1, Math.floor(mastered + 1e-9));
+    var idx = 0;
+    PLACEMENT_THRESHOLDS.forEach(function(t, i){
+      if (credit + 1e-9 >= t) idx = i;
+    });
     return PACKS[idx].id;
   }
   function placementConclusion(asked, scores, level){
@@ -6190,12 +6297,14 @@
       totalCorrect += scores[pk.id];
     });
     if (totalCorrect === totalAsked){
-      return "幾乎都答得出來，那就直接 N1 吧。";
+      return "幾乎都答得出來，那就直接從 N1 開始學吧。";
     }
     if (totalCorrect === 0){
-      return "沒關係，大家都是從這裡開始的。先從 N5 開始吧。";
+      return "沒關係，大家都是從這裡開始的。建議先從 N5 開始學。";
     }
-    if (idx === 0) return "先從 N5 開始吧，基礎打好，後面就快了。";
+    if (idx === 0){
+      return "建議先從 N5 開始學，基礎打好，後面就快了。";
+    }
     /* a shaky level below the recommendation means the answers
        were inconsistent (guessing, or strong in one area only);
        don't claim those levels are fine */
@@ -6203,15 +6312,17 @@
       return asked[pk.id] > 0 && scores[pk.id] / asked[pk.id] < 0.5;
     });
     if (shakyBelow){
-      return "測起來大概落在 " + PACKS[idx].label + " 附近，就先從 " +
-        PACKS[idx].label + " 開始吧。學一陣子覺得太簡單或太難，再換一級就好。";
+      return "答案有點跳，測起來大概落在 " + PACKS[idx].label +
+        " 附近。建議先從 " + PACKS[idx].label +
+        " 開始學，寧可先補穩一點；學一陣子覺得太簡單或太難，再換一級就好。";
     }
     var passed = PACKS.slice(0, idx).map(function(pk){ return pk.label; });
     var passedText = passed.length >= 3
       ? passed[0] + " 到 " + passed[passed.length - 1]
       : passed.join("、");
-    return passedText + " 你應該都還行，" + PACKS[idx].label +
-      " 開始有點卡，就從 " + PACKS[idx].label + " 開始剛好。";
+    return passedText + " 你答得比較穩，" + PACKS[idx].label +
+      " 開始比較不穩。建議從 " + PACKS[idx].label +
+      " 開始學，先把這級補穩，覺得太簡單再往上換就好。";
   }
   function finishPlacement(){
     var asked = placement.asked, scores = placement.scores;
